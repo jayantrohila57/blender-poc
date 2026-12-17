@@ -2,6 +2,7 @@
   "extends": "@workspace/typescript-config/react-library.json",
   "compilerOptions": {
     "paths": {
+      "@workspace/three": ["./src/index.ts"],
       "@workspace/three/*": ["./src/*"]
     }
   },

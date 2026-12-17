@@ -1,0 +1,32 @@
+---
+description: Error, loading, and data states for every interactive component
+globs: "**/*.tsx"
+alwaysApply: false
+---
+
+# Component states (required)
+
+Every user-facing or async component **must** handle:
+
+| State | Requirement |
+|-------|-------------|
+| **Loading** | Dedicated skeleton or spinner; fixed dimensions (see SOLID rule). |
+| **Error** | User-safe message + recovery (`retry` or `reset`); log details in dev only. |
+| **Empty** | When data can be absent, explicit empty UI (not blank). |
+| **Success** | Normal render; assume data typed on discriminated union. |
+
+## Patterns
+
+- **Orchestrator** (parent): `ErrorBoundary` + `Suspense` + state union from hooks/fetchers.
+- **Leaf**: receives resolved props only, or handles its own narrow error via try/catch → `onError`.
+- **3D / client-only**: `ssr: false` dynamic import at app boundary; skeleton at page level matches canvas `100dvh`.
+
+```tsx
+// Discriminated union example
+type SceneViewState =
+  | { status: "loading" }
+  | { status: "error"; error: { message: string; code?: string } }
+  | { status: "ready"; theme: SceneTheme }
+```
+
+Never ship a feature component with only the happy path.

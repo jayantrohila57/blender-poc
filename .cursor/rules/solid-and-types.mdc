@@ -1,0 +1,25 @@
+---
+description: SOLID, strict TypeScript, and layout-stable skeletons
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# SOLID and strict types
+
+- **S**: One reason to change per file/module; split orchestrators, views, and side-effects.
+- **O**: Extend via composition and module facades, not editing unrelated modules.
+- **L**: Subtypes honor parent contracts (props, state unions, error types).
+- **I**: Small prop types and hooks; avoid god-props.
+- **D**: Depend on types/interfaces and module APIs, not concrete paths.
+
+## TypeScript
+
+- **`strict: true`** always; no `any`, no unchecked `@ts-expect-error` without comment.
+- Use **`discriminated unions`** for UI state: `{ status: 'loading' } | { status: 'error'; error: SceneError } | { status: 'success'; data: T }`.
+- Export types from `*.types.ts`; constants from `*.constants.ts` — no magic strings in components.
+
+## Layout shift (CLS)
+
+- Skeletons **must match final layout** (same `width`, `height`, `min-height`, grid slots).
+- Use **`min-h-*` / fixed aspect wrappers** for canvas and media; reserve space before dynamic import resolves.
+- Loading UI and success UI share the same outer wrapper dimensions.

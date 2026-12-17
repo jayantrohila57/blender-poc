@@ -3,11 +3,11 @@
 import { useThree } from "@react-three/fiber"
 import { useEffect } from "react"
 
-type CanvasBackgroundProps = {
+type SceneCanvasBackgroundProps = {
   color: string
 }
 
-export function CanvasBackground({ color }: CanvasBackgroundProps) {
+export function SceneCanvasBackground({ color }: SceneCanvasBackgroundProps) {
   const { gl } = useThree()
 
   useEffect(() => {

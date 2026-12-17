@@ -4,10 +4,7 @@ function normalizeVariableName(variable: string): string {
   return variable.startsWith("--") ? variable : `--${variable}`
 }
 
-/**
- * Resolve a shadcn/Tailwind CSS variable (including OKLCH) to `rgb(...)` / `rgba(...)`.
- */
-export function resolveCssColorVariable(variable: string): string {
+export function themeResolveCssColorVariable(variable: string): string {
   if (typeof document === "undefined") {
     return "transparent"
   }
@@ -23,9 +20,8 @@ export function resolveCssColorVariable(variable: string): string {
   return resolved
 }
 
-/** Resolve a CSS variable to a mutable Three.js `Color`. */
-export function resolveThreeColorFromCssVariable(variable: string): Color {
+export function themeResolveThreeColorFromCssVariable(variable: string): Color {
   const color = new Color()
-  color.setStyle(resolveCssColorVariable(variable))
+  color.setStyle(themeResolveCssColorVariable(variable))
   return color
 }

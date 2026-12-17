@@ -1,5 +1,5 @@
-import { GameCanvas } from "@workspace/three"
+import { ScenePageClient } from "@modules/scene"
 
 export default function Page() {
-  return <GameCanvas />
+  return <ScenePageClient />
 }

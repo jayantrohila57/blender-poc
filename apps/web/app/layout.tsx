@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { Geist_Mono, Instrument_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
+import { ThemeProvider } from "@modules/theme"
 import { cn } from "@workspace/ui/lib/utils"
-import { ThemeProvider } from "@/components/theme-provider"
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],

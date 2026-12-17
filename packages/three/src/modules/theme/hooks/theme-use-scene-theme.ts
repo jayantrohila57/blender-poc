@@ -1,27 +1,24 @@
 "use client"
 
-import {
-  readSceneTheme,
-  type SceneTheme,
-} from "@workspace/three/lib/theme/read-scene-theme"
+import type { ThemeSceneColors } from "@workspace/three/modules/theme/theme.types"
+import { themeReadSceneColors } from "@workspace/three/modules/theme/utils/theme-read-scene-theme"
 import { useLayoutEffect, useState } from "react"
 
-const emptySceneTheme: SceneTheme = {
+const emptyThemeSceneColors: ThemeSceneColors = {
   background: "transparent",
   muted: "transparent",
 }
 
-/**
- * Keeps scene colours aligned with `:root` / `.dark` CSS variables without remounting R3F.
- */
-export function useSceneTheme(): SceneTheme {
-  const [theme, setTheme] = useState<SceneTheme>(() =>
-    typeof document === "undefined" ? emptySceneTheme : readSceneTheme()
+export function useThemeSceneColors(): ThemeSceneColors {
+  const [colors, setColors] = useState<ThemeSceneColors>(() =>
+    typeof document === "undefined"
+      ? emptyThemeSceneColors
+      : themeReadSceneColors()
   )
 
   useLayoutEffect(() => {
     const sync = () => {
-      setTheme(readSceneTheme())
+      setColors(themeReadSceneColors())
     }
 
     sync()
@@ -41,5 +38,5 @@ export function useSceneTheme(): SceneTheme {
     }
   }, [])
 
-  return theme
+  return colors
 }

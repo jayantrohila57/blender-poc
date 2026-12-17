@@ -1,0 +1,28 @@
+---
+description: Modular folders, module-prefixed names, and package boundaries
+alwaysApply: true
+---
+
+# Modular architecture
+
+## Layout
+
+- Put **web app feature code** under **`modules/<module-name>/`** at the repo root; put **Three/R3F code** under **`packages/three/src/modules/<module-name>/`**. No loose `components/`, `lib/`, or `utils/` at app root.
+- Each module owns: **`components/`**, **`hooks/`**, **`utils/`**, **`constants/`**, **`types/`**, and optional **`index.ts`** (public API).
+- Shared cross-module code lives in `modules/_shared/` only when at least two modules need it.
+
+## Naming (strict)
+
+- **Folder**: `modules/scene/`, `modules/theme/` (kebab-case module id).
+- **Files**: `<module>-<purpose>.<ext>` — e.g. `scene-game-canvas.tsx`, `theme-resolve-css-color.ts`, `scene.constants.ts`, `theme.types.ts`.
+- **Exported symbols**: PascalCase with module prefix when ambiguous — `SceneGameCanvas`, `ThemeUseSceneTheme` hook → `useThemeSceneTheme` or `useSceneTheme` inside `theme` module only.
+
+## Imports
+
+- App/pages import module **facades** (`@modules/scene`, `@modules/theme`, `@workspace/three/modules/scene`) or package exports — not deep private paths across modules.
+- Do not import private files from another module; expose via that module's `index.ts`.
+
+## Child components
+
+- **Every child UI/scene component** is loaded with **`next/dynamic`** (app) or **`React.lazy` + `Suspense`** (packages). No static imports for sibling/child feature components in route shells or parent orchestrators.
+- Parent holds **loading / error / empty / success** UI; children assume success path only when appropriate.

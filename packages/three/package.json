@@ -29,9 +29,14 @@
   "exports": {
     "./package.json": "./package.json",
     ".": "./src/index.ts",
-    "./game-canvas": "./src/components/game-canvas.tsx",
-    "./components/*": "./src/components/*.tsx",
-    "./lib/*": "./src/lib/*.ts",
-    "./lib/theme": "./src/lib/theme/index.ts"
+    "./modules/scene": "./src/modules/scene/index.ts",
+    "./modules/theme": "./src/modules/theme/index.ts",
+    "./modules/scene/*": "./src/modules/scene/*.ts",
+    "./modules/scene/components/*": "./src/modules/scene/components/*.tsx",
+    "./modules/scene/hooks/*": "./src/modules/scene/hooks/*.ts",
+    "./modules/scene/utils/*": "./src/modules/scene/utils/*.ts",
+    "./modules/theme/*": "./src/modules/theme/*.ts",
+    "./modules/theme/hooks/*": "./src/modules/theme/hooks/*.ts",
+    "./modules/theme/utils/*": "./src/modules/theme/utils/*.ts"
   }
 }

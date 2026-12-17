@@ -1,0 +1,13 @@
+{
+  "extends": "@workspace/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@modules/*": ["./*"],
+      "@workspace/three": ["../packages/three/src/index.ts"],
+      "@workspace/three/*": ["../packages/three/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}

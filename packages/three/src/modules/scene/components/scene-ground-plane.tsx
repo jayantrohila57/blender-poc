@@ -1,14 +1,16 @@
 "use client"
 
+import { SCENE_CANVAS_LAYOUT } from "@workspace/three/modules/scene/scene.constants"
 import { useEffect, useRef } from "react"
 import type { MeshBasicMaterial } from "three"
 
-type GroundPlaneProps = {
+type SceneGroundPlaneProps = {
   color: string
 }
 
-export function GroundPlane({ color }: GroundPlaneProps) {
+export function SceneGroundPlane({ color }: SceneGroundPlaneProps) {
   const materialRef = useRef<MeshBasicMaterial>(null)
+  const size = SCENE_CANVAS_LAYOUT.planeSize
 
   useEffect(() => {
     materialRef.current?.color.set(color)
@@ -16,7 +18,7 @@ export function GroundPlane({ color }: GroundPlaneProps) {
 
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[100, 100]} />
+      <planeGeometry args={[size, size]} />
       <meshBasicMaterial ref={materialRef} color={color} />
     </mesh>
   )

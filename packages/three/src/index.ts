@@ -1,15 +1,28 @@
 /**
  * `@workspace/three` — shared Three.js stack (three, R3F, Drei).
- * Scene components and loaders are added in later phases.
  */
 export const WORKSPACE_THREE_PACKAGE = "@workspace/three" as const
 
-export { GameCanvas } from "@workspace/three/components/game-canvas"
+export {
+  GameCanvas,
+  SCENE_CANVAS_LAYOUT,
+  type SceneCanvasError,
+  type SceneCanvasViewState,
+  SceneGameCanvas,
+  SceneGameCanvasSkeleton,
+} from "@workspace/three/modules/scene"
+
 export {
   readSceneTheme,
   resolveCssColorVariable,
   resolveThreeColorFromCssVariable,
   SCENE_THEME_CSS_VARIABLES,
   type SceneTheme,
+  THEME_SCENE_CSS_VARIABLES,
+  type ThemeSceneColors,
+  themeReadSceneColors,
+  themeResolveCssColorVariable,
+  themeResolveThreeColorFromCssVariable,
   useSceneTheme,
-} from "@workspace/three/lib/theme"
+  useThemeSceneColors,
+} from "@workspace/three/modules/theme"
