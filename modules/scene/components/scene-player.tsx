@@ -1,5 +1,7 @@
 "use client"
 
+import { usePlayerLogicalMotionSync } from "@modules/player"
+import { usePlayerStore } from "@modules/player/stores/player-store"
 import { SCENE_PLAYER } from "@modules/scene/scene.constants"
 import type { MeshBasicMaterial } from "@workspace/three"
 import { useEffect, useRef } from "react"
@@ -10,7 +12,10 @@ type ScenePlayerProps = Readonly<{
 
 export function ScenePlayer({ color }: ScenePlayerProps) {
   const materialRef = useRef<MeshBasicMaterial>(null)
+  const position = usePlayerStore((state) => state.position)
   const size = SCENE_PLAYER.sizeMeters
+
+  usePlayerLogicalMotionSync()
 
   useEffect(() => {
     if (!materialRef.current || color === "transparent") {
@@ -21,7 +26,7 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   }, [color])
 
   return (
-    <mesh position={SCENE_PLAYER.position} renderOrder={2}>
+    <mesh position={[position.x, position.y, position.z]} renderOrder={2}>
       <boxGeometry args={[size, size, size]} />
       <meshBasicMaterial ref={materialRef} color={color} />
     </mesh>

@@ -9,7 +9,15 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar"
 import { cn } from "@workspace/ui/lib/utils"
-import { PanelRightIcon } from "lucide-react"
+import dynamic from "next/dynamic"
+
+const PlayerInspector = dynamic(
+  () =>
+    import("@modules/player/components/player-inspector").then((module) => ({
+      default: module.PlayerInspector,
+    })),
+  { ssr: false }
+)
 
 export function ShellSecondarySidebar() {
   return (
@@ -17,11 +25,8 @@ export function ShellSecondarySidebar() {
       <SidebarHeader className={cn(SHELL_SIDEBAR_HEADER_CLASS, "justify-end")}>
         <ShellSidebarTrigger side="right" />
       </SidebarHeader>
-      <SidebarContent className="items-center justify-center p-2">
-        <PanelRightIcon className="text-muted-foreground size-5 shrink-0" />
-        <span className="text-muted-foreground truncate text-xs group-data-[collapsible=icon]:hidden">
-          Panel
-        </span>
+      <SidebarContent className="gap-0 overflow-y-auto p-3">
+        <PlayerInspector />
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

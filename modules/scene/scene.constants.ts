@@ -1,3 +1,4 @@
+import { PLAYER_WORLD } from "@modules/player"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
 
 export const SCENE_CANVAS_ROOT_ID = "scene-game-canvas-root" as const
@@ -12,10 +13,12 @@ export const SCENE_CANVAS_LAYOUT = {
   groundGridElevationMeters: 0.01,
 } as const
 
+const { x, y, z } = PLAYER_WORLD.initialPosition
+
 export const SCENE_PLAYER = {
-  sizeMeters: 1,
+  sizeMeters: PLAYER_WORLD.sizeMeters,
   /** Box centre — bottom face rests on the ground (y = 0). */
-  position: [0, 0.5, 0] as const,
+  position: [x, y, z] as const,
 } as const
 
 /** Classic isometric angles: 45° yaw, ~35.264° elevation (arctan(1/√2)). */
