@@ -21,6 +21,18 @@ const SceneGroundPlane = lazy(() =>
   )
 )
 
+const SceneGroundGrid = lazy(() =>
+  import("@workspace/three/modules/scene/components/scene-ground-grid").then(
+    (module) => ({ default: module.SceneGroundGrid })
+  )
+)
+
+const SceneIsometricCamera = lazy(() =>
+  import(
+    "@workspace/three/modules/scene/components/scene-isometric-camera"
+  ).then((module) => ({ default: module.SceneIsometricCamera }))
+)
+
 type SceneGameCanvasViewProps = Readonly<{
   placement?: SceneCanvasPlacement
 }>
@@ -32,10 +44,15 @@ export function SceneGameCanvasView({
 
   return (
     <div id={SCENE_CANVAS_ROOT_ID} style={sceneResolveShellStyle(placement)}>
-      <Canvas style={{ width: "100%", height: "100%", display: "block" }}>
+      <Canvas
+        orthographic
+        style={{ width: "100%", height: "100%", display: "block" }}
+      >
         <Suspense fallback={null}>
+          <SceneIsometricCamera />
           <SceneCanvasBackground color={theme.background} />
           <SceneGroundPlane color={theme.muted} />
+          <SceneGroundGrid color={theme.border} />
         </Suspense>
       </Canvas>
     </div>

@@ -4,12 +4,20 @@
 export const WORKSPACE_THREE_PACKAGE = "@workspace/three" as const
 
 export {
+  CameraControls,
   GameCanvas,
+  GroundGrid,
+  IsometricCamera,
+  SCENE_CAMERA_CONTROLS,
   SCENE_CANVAS_LAYOUT,
+  SCENE_ISOMETRIC_CAMERA,
+  SceneCameraControls,
   type SceneCanvasError,
   type SceneCanvasViewState,
   SceneGameCanvas,
   SceneGameCanvasSkeleton,
+  SceneGroundGrid,
+  SceneIsometricCamera,
 } from "@workspace/three/modules/scene"
 
 export {

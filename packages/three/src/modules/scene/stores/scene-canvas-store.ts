@@ -10,6 +10,7 @@ import { create } from "zustand"
 
 const emptyThemeSceneColors: ThemeSceneColors = {
   background: "transparent",
+  border: "transparent",
   muted: "transparent",
 }
 

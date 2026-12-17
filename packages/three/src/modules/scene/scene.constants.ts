@@ -4,7 +4,37 @@ export const SCENE_CANVAS_ROOT_ID = "scene-game-canvas-root" as const
 
 export const SCENE_CANVAS_LAYOUT = {
   viewportHeight: "100dvh",
-  planeSize: 100,
+  /** @deprecated Use `groundSizeMeters` */
+  planeSize: 20,
+  groundSizeMeters: 20,
+  groundGridCellSizeMeters: 1,
+  /** Slight lift above the ground mesh to avoid z-fighting. */
+  groundGridElevationMeters: 0.002,
+} as const
+
+/** Classic isometric angles: 45° yaw, ~35.264° elevation (arctan(1/√2)). */
+export const SCENE_ISOMETRIC_CAMERA = {
+  distanceMeters: 40,
+  elevationRadians: Math.atan(1 / Math.sqrt(2)),
+  far: 200,
+  frustumHeightMeters: 22,
+  horizontalAngleRadians: Math.PI / 4,
+  lookAt: [0, 0, 0] as const,
+  near: 0.1,
+} as const
+
+/** @deprecated Isometric game uses `SCENE_ISOMETRIC_CAMERA`; orbit sandbox only. */
+export const SCENE_CAMERA_CONTROLS = {
+  dampingFactor: 0.08,
+  far: SCENE_ISOMETRIC_CAMERA.far,
+  fov: 50,
+  initialPosition: [14, 11, 14] as const,
+  maxDistance: 45,
+  maxPolarAngleRadians: Math.PI / 2 - 0.08,
+  minDistance: 4,
+  minPolarAngleRadians: 0.12,
+  near: SCENE_ISOMETRIC_CAMERA.near,
+  target: SCENE_ISOMETRIC_CAMERA.lookAt,
 } as const
 
 export const SCENE_SHELL_STYLE = {

@@ -7,6 +7,7 @@ export function themeReadSceneColors(): ThemeSceneColors {
     background: themeResolveCssColorVariable(
       THEME_SCENE_CSS_VARIABLES.background
     ),
+    border: themeResolveCssColorVariable(THEME_SCENE_CSS_VARIABLES.border),
     muted: themeResolveCssColorVariable(THEME_SCENE_CSS_VARIABLES.muted),
   }
 }
