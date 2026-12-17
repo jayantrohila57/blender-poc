@@ -12,8 +12,9 @@ export {
   useThree,
 } from "@react-three/fiber"
 export type {
+  Camera,
   Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
 } from "three"
-export { Color, MOUSE, Vector3 } from "three"
+export { Color, MOUSE, Quaternion, Vector3 } from "three"

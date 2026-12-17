@@ -17,6 +17,12 @@ const SceneCanvasBackground = lazy(() =>
   )
 )
 
+const SceneWorldRig = lazy(() =>
+  import("@modules/scene/components/scene-world-rig").then((module) => ({
+    default: module.SceneWorldRig,
+  }))
+)
+
 const SceneGroundPlane = lazy(() =>
   import("@modules/scene/components/scene-ground-plane").then((module) => ({
     default: module.SceneGroundPlane,
@@ -45,7 +51,11 @@ export function SceneGameCanvasView({
   const theme = useSceneCanvasStore((state) => state.theme)
 
   return (
-    <div id={SCENE_CANVAS_ROOT_ID} style={sceneResolveShellStyle(placement)}>
+    <div
+      id={SCENE_CANVAS_ROOT_ID}
+      style={sceneResolveShellStyle(placement)}
+      tabIndex={-1}
+    >
       <Canvas
         orthographic
         style={{ width: "100%", height: "100%", display: "block" }}
@@ -53,10 +63,12 @@ export function SceneGameCanvasView({
         <SceneIsometricCamera />
         <Suspense fallback={null}>
           <SceneCanvasBackground color={theme.background} />
-          <SceneGroundPlane color={theme.muted} />
-          {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
-            <SceneGroundGrid color={theme.border} />
-          ) : null}
+          <SceneWorldRig>
+            <SceneGroundPlane color={theme.muted} />
+            {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
+              <SceneGroundGrid color={theme.border} />
+            ) : null}
+          </SceneWorldRig>
           <ScenePlayer color={theme.primary} />
         </Suspense>
       </Canvas>

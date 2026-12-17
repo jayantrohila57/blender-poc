@@ -6,14 +6,6 @@ import dynamic from "next/dynamic"
 import { ThemeProvider as NextThemesProvider } from "next-themes"
 import type * as React from "react"
 
-const ThemeHotkey = dynamic(
-  () =>
-    import("@modules/theme/components/theme-hotkey").then((module) => ({
-      default: module.ThemeHotkey,
-    })),
-  { ssr: false }
-)
-
 const ThemeSceneCanvasSync = dynamic(
   () =>
     import("@modules/theme/components/theme-scene-canvas-sync").then(
@@ -38,7 +30,6 @@ function ThemeProvider({
     >
       <ToastProvider>
         <ThemeProviderMount>
-          <ThemeHotkey />
           <ThemeSceneCanvasSync />
           {children}
         </ThemeProviderMount>

@@ -1,9 +1,13 @@
 "use client"
 
-import { usePlayerLogicalMotionSync } from "@modules/player"
-import { usePlayerStore } from "@modules/player/stores/player-store"
+import {
+  usePlayerCubeRoll,
+  usePlayerKeyboardInputListeners,
+  usePlayerLogicalMotionSync,
+} from "@modules/player"
+import { PLAYER_WORLD } from "@modules/player/player.constants"
 import { SCENE_PLAYER } from "@modules/scene/scene.constants"
-import type { MeshBasicMaterial } from "@workspace/three"
+import type { Mesh, MeshBasicMaterial } from "@workspace/three"
 import { useEffect, useRef } from "react"
 
 type ScenePlayerProps = Readonly<{
@@ -11,10 +15,13 @@ type ScenePlayerProps = Readonly<{
 }>
 
 export function ScenePlayer({ color }: ScenePlayerProps) {
+  const meshRef = useRef<Mesh>(null)
   const materialRef = useRef<MeshBasicMaterial>(null)
-  const position = usePlayerStore((state) => state.position)
   const size = SCENE_PLAYER.sizeMeters
+  const anchor = PLAYER_WORLD.initialPosition
 
+  usePlayerKeyboardInputListeners()
+  usePlayerCubeRoll(meshRef)
   usePlayerLogicalMotionSync()
 
   useEffect(() => {
@@ -26,7 +33,11 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   }, [color])
 
   return (
-    <mesh position={[position.x, position.y, position.z]} renderOrder={2}>
+    <mesh
+      position={[anchor.x, anchor.y, anchor.z]}
+      ref={meshRef}
+      renderOrder={2}
+    >
       <boxGeometry args={[size, size, size]} />
       <meshBasicMaterial ref={materialRef} color={color} />
     </mesh>
