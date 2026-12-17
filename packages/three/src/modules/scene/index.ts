@@ -17,6 +17,10 @@ export {
   SceneIsometricCamera,
 } from "@workspace/three/modules/scene/components/scene-isometric-camera"
 export {
+  Player,
+  ScenePlayer,
+} from "@workspace/three/modules/scene/components/scene-player"
+export {
   useSceneCanvasStorePlacement,
   useSceneCanvasStoreThemeSync,
 } from "@workspace/three/modules/scene/hooks/scene-use-canvas-store-sync"
@@ -26,6 +30,7 @@ export {
   SCENE_CANVAS_LAYOUT,
   SCENE_CANVAS_ROOT_ID,
   SCENE_ISOMETRIC_CAMERA,
+  SCENE_PLAYER,
   SCENE_SHELL_STYLE,
 } from "@workspace/three/modules/scene/scene.constants"
 export type {

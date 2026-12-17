@@ -12,6 +12,12 @@ export const SCENE_CANVAS_LAYOUT = {
   groundGridElevationMeters: 0.002,
 } as const
 
+export const SCENE_PLAYER = {
+  sizeMeters: 1,
+  /** Box centre — bottom face rests on the ground (y = 0). */
+  position: [0, 0.5, 0] as const,
+} as const
+
 /** Classic isometric angles: 45° yaw, ~35.264° elevation (arctan(1/√2)). */
 export const SCENE_ISOMETRIC_CAMERA = {
   distanceMeters: 40,
@@ -19,7 +25,7 @@ export const SCENE_ISOMETRIC_CAMERA = {
   far: 200,
   frustumHeightMeters: 22,
   horizontalAngleRadians: Math.PI / 4,
-  lookAt: [0, 0, 0] as const,
+  lookAt: SCENE_PLAYER.position,
   near: 0.1,
 } as const
 

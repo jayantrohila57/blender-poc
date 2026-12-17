@@ -9,5 +9,6 @@ export function themeReadSceneColors(): ThemeSceneColors {
     ),
     border: themeResolveCssColorVariable(THEME_SCENE_CSS_VARIABLES.border),
     muted: themeResolveCssColorVariable(THEME_SCENE_CSS_VARIABLES.muted),
+    primary: themeResolveCssColorVariable(THEME_SCENE_CSS_VARIABLES.primary),
   }
 }

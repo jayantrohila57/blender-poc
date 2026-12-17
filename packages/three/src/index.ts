@@ -8,9 +8,11 @@ export {
   GameCanvas,
   GroundGrid,
   IsometricCamera,
+  Player,
   SCENE_CAMERA_CONTROLS,
   SCENE_CANVAS_LAYOUT,
   SCENE_ISOMETRIC_CAMERA,
+  SCENE_PLAYER,
   SceneCameraControls,
   type SceneCanvasError,
   type SceneCanvasViewState,
@@ -18,6 +20,7 @@ export {
   SceneGameCanvasSkeleton,
   SceneGroundGrid,
   SceneIsometricCamera,
+  ScenePlayer,
 } from "@workspace/three/modules/scene"
 
 export {

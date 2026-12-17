@@ -33,6 +33,12 @@ const SceneIsometricCamera = lazy(() =>
   ).then((module) => ({ default: module.SceneIsometricCamera }))
 )
 
+const ScenePlayer = lazy(() =>
+  import("@workspace/three/modules/scene/components/scene-player").then(
+    (module) => ({ default: module.ScenePlayer })
+  )
+)
+
 type SceneGameCanvasViewProps = Readonly<{
   placement?: SceneCanvasPlacement
 }>
@@ -53,6 +59,7 @@ export function SceneGameCanvasView({
           <SceneCanvasBackground color={theme.background} />
           <SceneGroundPlane color={theme.muted} />
           <SceneGroundGrid color={theme.border} />
+          <ScenePlayer color={theme.primary} />
         </Suspense>
       </Canvas>
     </div>

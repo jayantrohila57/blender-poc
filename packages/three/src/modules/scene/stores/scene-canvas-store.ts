@@ -12,6 +12,7 @@ const emptyThemeSceneColors: ThemeSceneColors = {
   background: "transparent",
   border: "transparent",
   muted: "transparent",
+  primary: "transparent",
 }
 
 type SceneCanvasStoreState = {
