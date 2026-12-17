@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Geist_Mono, Instrument_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
@@ -13,6 +14,31 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: "Cube",
+  description:
+    "A minimal interactive 3D sandbox to explore, interact, and experiment with a virtual world directly in your browser.",
+  applicationName: "Cube",
+  keywords: [
+    "Cube",
+    "3D Sandbox",
+    "Browser Game",
+    "Interactive 3D",
+    "WebGL",
+    "Three.js",
+  ],
+  openGraph: {
+    title: "Cube",
+    description: "Explore an interactive 3D world directly in your browser.",
+    type: "website",
+    siteName: "Cube",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+}
 
 export default function RootLayout({
   children,
