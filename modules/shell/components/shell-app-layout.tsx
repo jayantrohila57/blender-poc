@@ -1,7 +1,6 @@
 "use client"
 
-import { SHELL_INSET_MAIN_CLASS } from "@modules/shell/shell.constants"
-import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
+import { ShellSidebarProviders } from "@modules/shell/components/shell-sidebar-providers"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import dynamic from "next/dynamic"
 
@@ -21,15 +20,25 @@ const ShellSceneInset = dynamic(
   { ssr: false }
 )
 
+const ShellSecondarySidebar = dynamic(
+  () =>
+    import("@modules/shell/components/shell-secondary-sidebar").then(
+      (module) => ({
+        default: module.ShellSecondarySidebar,
+      })
+    ),
+  { ssr: false }
+)
+
 export function ShellAppLayout() {
   return (
     <TooltipProvider>
-      <SidebarProvider className="h-svh min-h-0 w-full">
-        <ShellAppSidebar />
-        <SidebarInset className={SHELL_INSET_MAIN_CLASS}>
-          <ShellSceneInset />
-        </SidebarInset>
-      </SidebarProvider>
+      <ShellSidebarProviders
+        leftSidebar={<ShellAppSidebar />}
+        rightSidebar={<ShellSecondarySidebar />}
+      >
+        <ShellSceneInset />
+      </ShellSidebarProviders>
     </TooltipProvider>
   )
 }
