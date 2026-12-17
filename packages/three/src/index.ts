@@ -12,6 +12,19 @@ export {
   useThree,
 } from "@react-three/fiber"
 export type {
+  CuboidColliderProps,
+  PhysicsProps,
+  RapierRigidBody,
+  RigidBodyProps,
+} from "@workspace/three/rapier"
+export {
+  CuboidCollider,
+  Physics,
+  RigidBody,
+  useAfterPhysicsStep,
+  useRapier,
+} from "@workspace/three/rapier"
+export type {
   Camera,
   Mesh,
   MeshBasicMaterial,

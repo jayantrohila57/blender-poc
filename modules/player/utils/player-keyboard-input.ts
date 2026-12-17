@@ -69,12 +69,30 @@ export function playerKeyboardInputClear(): void {
 
 /** One roll per key press (ignores held-key repeat). */
 export function playerKeyboardInputTakeQueuedRoll(): PlayerInputDirection | null {
+  return playerKeyboardInputTakeQueuedRollIf(() => true)
+}
+
+/** Consume the queued roll only when the direction passes validation (e.g. world bounds). */
+export function playerKeyboardInputTakeQueuedRollIf(
+  canRoll: (direction: PlayerInputDirection) => boolean
+): PlayerInputDirection | null {
   if (!rollQueued) {
     return null
   }
 
+  const direction = playerKeyboardInputCardinalDirection()
+  if (!direction) {
+    rollQueued = false
+    return null
+  }
+
+  if (!canRoll(direction)) {
+    rollQueued = false
+    return null
+  }
+
   rollQueued = false
-  return playerKeyboardInputCardinalDirection()
+  return direction
 }
 
 /** Normalized planar input: `x` strafe (right positive), `z` forward (camera-up positive). */

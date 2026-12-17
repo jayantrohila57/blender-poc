@@ -1,5 +1,6 @@
 "use client"
 
+import { ScenePhysicsProvider } from "@modules/physics"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import {
   SCENE_CANVAS_LAYOUT,
@@ -8,6 +9,7 @@ import {
 } from "@modules/scene/scene.constants"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
 import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
+import { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 import { Canvas } from "@workspace/three"
 import { lazy, Suspense } from "react"
 
@@ -63,13 +65,16 @@ export function SceneGameCanvasView({
         <SceneIsometricCamera />
         <Suspense fallback={null}>
           <SceneCanvasBackground color={theme.background} />
-          <SceneWorldRig>
-            <SceneGroundPlane color={theme.muted} />
-            {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
-              <SceneGroundGrid color={theme.border} />
-            ) : null}
-            <ScenePlayer color={theme.primary} />
-          </SceneWorldRig>
+          <ScenePhysicsProvider>
+            <SceneWorldRig>
+              <WorldPhysicsPlayfield />
+              <SceneGroundPlane color={theme.muted} />
+              {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
+                <SceneGroundGrid color={theme.border} />
+              ) : null}
+              <ScenePlayer color={theme.primary} />
+            </SceneWorldRig>
+          </ScenePhysicsProvider>
         </Suspense>
       </Canvas>
     </div>

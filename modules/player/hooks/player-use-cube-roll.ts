@@ -9,8 +9,9 @@ import {
   playerTileDeltaToWorldDirection,
 } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
-import { playerKeyboardInputTakeQueuedRoll } from "@modules/player/utils/player-keyboard-input"
+import { playerKeyboardInputTakeQueuedRollIf } from "@modules/player/utils/player-keyboard-input"
 import { playerLerpWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
+import { worldCanApplyTileDelta } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
 import type { Mesh } from "@workspace/three"
 import { Quaternion, useFrame, Vector3 } from "@workspace/three"
@@ -20,6 +21,12 @@ import { useRef } from "react"
 const HALF_PI = Math.PI / 2
 const moveWorld = new Vector3()
 const identityQuaternion = new Quaternion()
+
+function playerCanRollCardinal(direction: PlayerInputDirection): boolean {
+  const tile = usePlayerStore.getState().tilePosition
+  const delta = playerIsometricCardinalToTileDelta(direction)
+  return worldCanApplyTileDelta(tile, delta)
+}
 
 export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
   const setPosition = usePlayerStore((state) => state.setPosition)
@@ -110,7 +117,9 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
 
     applyRestPose(mesh)
 
-    const queuedRoll = playerKeyboardInputTakeQueuedRoll()
+    const queuedRoll = playerKeyboardInputTakeQueuedRollIf(
+      playerCanRollCardinal
+    )
     if (queuedRoll) {
       beginRoll(queuedRoll)
     }
