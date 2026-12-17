@@ -9,6 +9,8 @@ import {
   type PlayerInputDirection,
   playerKeyboardInputCardinalDirection,
 } from "@modules/player/utils/player-keyboard-input"
+import { playerResolveGridRollStep } from "@modules/player/utils/player-resolve-grid-roll-step"
+import { playerLerpWorldBetweenTiles } from "@modules/player/utils/player-tile-world-coordinates"
 import type { Camera, Mesh } from "@workspace/three"
 import { Quaternion, useFrame, useThree, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"
@@ -38,20 +40,23 @@ function playerPlanarInputToWorldDirection(
 export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
   const camera = useThree((state) => state.camera)
   const setPosition = usePlayerStore((state) => state.setPosition)
+  const setTilePosition = usePlayerStore((state) => state.setTilePosition)
   const anchorRef = useRef(PLAYER_WORLD.initialPosition)
   const accumulatedQuaternionRef = useRef(new Quaternion())
   const rollAngleRef = useRef(0)
   const isRollingRef = useRef(false)
-  const activeCardinalRef = useRef<PlayerInputDirection | null>(null)
-  const queuedCardinalRef = useRef<PlayerInputDirection | null>(null)
   const rollMoveWorldRef = useRef(new Vector3())
-  const rollStartLogicalRef = useRef({
-    ...usePlayerStore.getState().position,
+  const rollStartTileRef = useRef({
+    ...usePlayerStore.getState().tilePosition,
+  })
+  const rollEndTileRef = useRef({
+    ...usePlayerStore.getState().tilePosition,
   })
 
-  const halfSize = PLAYER_WORLD.sizeMeters / 2
+  const halfSize = PLAYER_WORLD.cubeHalfExtentMeters
+  const rollDistance = PLAYER_WORLD.rollDistanceMeters
   const rollDurationSeconds =
-    PLAYER_WORLD.sizeMeters / PLAYER_WORLD.moveSpeedMetersPerSecond
+    rollDistance / PLAYER_WORLD.moveSpeedMetersPerSecond
   const rollAngularSpeed = HALF_PI / rollDurationSeconds
 
   function applyRestPose(mesh: Mesh): void {
@@ -62,14 +67,20 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
 
   function beginRoll(cardinal: PlayerInputDirection): void {
     const planarInput = playerCardinalToPlanarInput(cardinal)
-    rollMoveWorldRef.current.copy(
-      playerPlanarInputToWorldDirection(planarInput, camera)
+    const cameraRelative = playerPlanarInputToWorldDirection(
+      planarInput,
+      camera
     )
-    rollStartLogicalRef.current = { ...usePlayerStore.getState().position }
+    const gridStep = playerResolveGridRollStep(cameraRelative)
+
+    rollMoveWorldRef.current.copy(gridStep.direction)
+    rollStartTileRef.current = { ...usePlayerStore.getState().tilePosition }
+    rollEndTileRef.current = {
+      tileX: rollStartTileRef.current.tileX + gridStep.tileDeltaX,
+      tileZ: rollStartTileRef.current.tileZ + gridStep.tileDeltaZ,
+    }
     rollAngleRef.current = 0
     isRollingRef.current = true
-    activeCardinalRef.current = cardinal
-    queuedCardinalRef.current = null
   }
 
   function completeRoll(mesh: Mesh): void {
@@ -80,25 +91,11 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
     const finishRoll = new Quaternion().setFromAxisAngle(rollAxis, HALF_PI)
     accumulatedQuaternionRef.current.multiply(finishRoll)
 
-    const start = rollStartLogicalRef.current
-    const travel = PLAYER_WORLD.sizeMeters
-    setPosition({
-      x: start.x + rollMoveWorldRef.current.x * travel,
-      y: start.y,
-      z: start.z + rollMoveWorldRef.current.z * travel,
-    })
+    setTilePosition({ ...rollEndTileRef.current })
 
     isRollingRef.current = false
-    activeCardinalRef.current = null
     rollAngleRef.current = 0
     applyRestPose(mesh)
-
-    const queued = queuedCardinalRef.current
-    queuedCardinalRef.current = null
-    if (queued) {
-      beginRoll(queued)
-      return
-    }
 
     const held = playerKeyboardInputCardinalDirection()
     if (held) {
@@ -115,31 +112,25 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
     const heldCardinal = playerKeyboardInputCardinalDirection()
 
     if (isRollingRef.current) {
-      if (heldCardinal && heldCardinal !== activeCardinalRef.current) {
-        queuedCardinalRef.current = heldCardinal
-      }
-
       rollAngleRef.current = Math.min(
         HALF_PI,
         rollAngleRef.current + rollAngularSpeed * deltaSeconds
       )
 
       const progress = rollAngleRef.current / HALF_PI
-      const start = rollStartLogicalRef.current
-      const travel = PLAYER_WORLD.sizeMeters * progress
-      const moveDir = rollMoveWorldRef.current
-
-      setPosition({
-        x: start.x + moveDir.x * travel,
-        y: start.y,
-        z: start.z + moveDir.z * travel,
-      })
+      setPosition(
+        playerLerpWorldBetweenTiles(
+          rollStartTileRef.current,
+          rollEndTileRef.current,
+          progress
+        )
+      )
 
       const transform = playerComputeCubeRollTransform({
         anchor: anchorRef.current,
         accumulatedQuaternion: accumulatedQuaternionRef.current,
         halfSizeMeters: halfSize,
-        moveWorld: moveDir,
+        moveWorld: rollMoveWorldRef.current,
         rollAngleRadians: rollAngleRef.current,
       })
       mesh.position.copy(transform.position)

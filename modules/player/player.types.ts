@@ -5,3 +5,8 @@ export type PlayerPosition = {
   y: number
   z: number
 }
+
+export type PlayerTilePosition = {
+  tileX: number
+  tileZ: number
+}

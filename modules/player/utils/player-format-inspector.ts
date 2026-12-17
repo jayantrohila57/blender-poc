@@ -10,6 +10,10 @@ export function playerFormatSpeedMetersPerSecond(
   return `${speedMetersPerSecond.toFixed(2)} m/s`
 }
 
+export function playerFormatTileCoordinate(tile: number): string {
+  return String(tile)
+}
+
 export function playerFormatMovementState(state: PlayerMovementState): string {
   if (state === "idle") {
     return "Idle"

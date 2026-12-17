@@ -6,6 +6,7 @@ export { PLAYER_WORLD } from "@modules/player/player.constants"
 export type {
   PlayerMovementState,
   PlayerPosition,
+  PlayerTilePosition,
 } from "@modules/player/player.types"
 export {
   type PlayerStore,

@@ -5,6 +5,7 @@ import {
   playerFormatAxisMeters,
   playerFormatMovementState,
   playerFormatSpeedMetersPerSecond,
+  playerFormatTileCoordinate,
 } from "@modules/player/utils/player-format-inspector"
 import { Field, FieldItem, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
@@ -52,6 +53,7 @@ function PlayerInspectorSection({
 }
 
 export function PlayerInspector() {
+  const tilePosition = usePlayerStore((state) => state.tilePosition)
   const position = usePlayerStore((state) => state.position)
   const speedMetersPerSecond = usePlayerStore(
     (state) => state.speedMetersPerSecond
@@ -64,6 +66,17 @@ export function PlayerInspector() {
       data-slot="player-inspector"
     >
       <h2 className="text-foreground text-base font-semibold">Player</h2>
+
+      <PlayerInspectorSection title="Tile">
+        <PlayerInspectorReadOnlyField
+          label="X"
+          value={playerFormatTileCoordinate(tilePosition.tileX)}
+        />
+        <PlayerInspectorReadOnlyField
+          label="Z"
+          value={playerFormatTileCoordinate(tilePosition.tileZ)}
+        />
+      </PlayerInspectorSection>
 
       <PlayerInspectorSection title="Position">
         <PlayerInspectorReadOnlyField
