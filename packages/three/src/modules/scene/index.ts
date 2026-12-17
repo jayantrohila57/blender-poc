@@ -45,4 +45,5 @@ export { sceneDeriveCanvasViewState } from "@workspace/three/modules/scene/utils
 export {
   sceneComputeIsometricCameraPosition,
   sceneFitOrthographicFrustum,
+  sceneIsometricFrustumHeightMeters,
 } from "@workspace/three/modules/scene/utils/scene-isometric-camera"

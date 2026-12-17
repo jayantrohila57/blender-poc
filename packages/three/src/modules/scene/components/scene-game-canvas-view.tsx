@@ -1,6 +1,7 @@
 "use client"
 
 import { Canvas } from "@react-three/fiber"
+import { SceneIsometricCamera } from "@workspace/three/modules/scene/components/scene-isometric-camera"
 import {
   SCENE_CANVAS_ROOT_ID,
   sceneResolveShellStyle,
@@ -27,12 +28,6 @@ const SceneGroundGrid = lazy(() =>
   )
 )
 
-const SceneIsometricCamera = lazy(() =>
-  import(
-    "@workspace/three/modules/scene/components/scene-isometric-camera"
-  ).then((module) => ({ default: module.SceneIsometricCamera }))
-)
-
 const ScenePlayer = lazy(() =>
   import("@workspace/three/modules/scene/components/scene-player").then(
     (module) => ({ default: module.ScenePlayer })
@@ -54,8 +49,8 @@ export function SceneGameCanvasView({
         orthographic
         style={{ width: "100%", height: "100%", display: "block" }}
       >
+        <SceneIsometricCamera />
         <Suspense fallback={null}>
-          <SceneIsometricCamera />
           <SceneCanvasBackground color={theme.background} />
           <SceneGroundPlane color={theme.muted} />
           <SceneGroundGrid color={theme.border} />

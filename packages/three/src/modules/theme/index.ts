@@ -23,6 +23,7 @@ export {
   themeResolveCssColorVariable,
   /** @deprecated Use `themeResolveCssColorVariable` */
   themeResolveCssColorVariable as resolveCssColorVariable,
+  themeResolveCssColorVariableOnBackdrop,
   themeResolveThreeColorFromCssVariable,
   /** @deprecated Use `themeResolveThreeColorFromCssVariable` */
   themeResolveThreeColorFromCssVariable as resolveThreeColorFromCssVariable,

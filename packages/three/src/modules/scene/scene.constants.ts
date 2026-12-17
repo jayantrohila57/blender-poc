@@ -9,7 +9,7 @@ export const SCENE_CANVAS_LAYOUT = {
   groundSizeMeters: 20,
   groundGridCellSizeMeters: 1,
   /** Slight lift above the ground mesh to avoid z-fighting. */
-  groundGridElevationMeters: 0.002,
+  groundGridElevationMeters: 0.01,
 } as const
 
 export const SCENE_PLAYER = {
@@ -23,7 +23,8 @@ export const SCENE_ISOMETRIC_CAMERA = {
   distanceMeters: 40,
   elevationRadians: Math.atan(1 / Math.sqrt(2)),
   far: 200,
-  frustumHeightMeters: 22,
+  /** Default; prefer `sceneIsometricFrustumHeightMeters()` for responsive ground fit. */
+  frustumHeightMeters: 36.2,
   horizontalAngleRadians: Math.PI / 4,
   lookAt: SCENE_PLAYER.position,
   near: 0.1,

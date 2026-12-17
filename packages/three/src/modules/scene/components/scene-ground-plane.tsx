@@ -13,11 +13,15 @@ export function SceneGroundPlane({ color }: SceneGroundPlaneProps) {
   const size = SCENE_CANVAS_LAYOUT.groundSizeMeters
 
   useEffect(() => {
-    materialRef.current?.color.set(color)
+    if (!materialRef.current || color === "transparent") {
+      return
+    }
+
+    materialRef.current.color.setStyle(color)
   }, [color])
 
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
       <planeGeometry args={[size, size]} />
       <meshBasicMaterial
         ref={materialRef}

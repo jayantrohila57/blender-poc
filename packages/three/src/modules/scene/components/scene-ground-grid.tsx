@@ -21,6 +21,10 @@ export function SceneGroundGrid({
   const meshRef = useRef<Mesh>(null)
 
   useEffect(() => {
+    if (color === "transparent") {
+      return
+    }
+
     const material = meshRef.current?.material
     if (!material || !("uniforms" in material)) {
       return
@@ -41,7 +45,7 @@ export function SceneGroundGrid({
       args={[sizeMeters, sizeMeters]}
       position={[0, elevationMeters, 0]}
       cellSize={cellSizeMeters}
-      cellThickness={1}
+      cellThickness={1.25}
       sectionSize={sizeMeters}
       sectionThickness={1}
       cellColor={color}

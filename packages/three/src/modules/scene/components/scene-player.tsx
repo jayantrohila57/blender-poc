@@ -13,11 +13,15 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   const size = SCENE_PLAYER.sizeMeters
 
   useEffect(() => {
-    materialRef.current?.color.set(color)
+    if (!materialRef.current || color === "transparent") {
+      return
+    }
+
+    materialRef.current.color.setStyle(color)
   }, [color])
 
   return (
-    <mesh position={SCENE_PLAYER.position}>
+    <mesh position={SCENE_PLAYER.position} renderOrder={2}>
       <boxGeometry args={[size, size, size]} />
       <meshBasicMaterial ref={materialRef} color={color} />
     </mesh>

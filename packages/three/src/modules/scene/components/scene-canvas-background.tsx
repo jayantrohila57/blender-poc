@@ -11,6 +11,10 @@ export function SceneCanvasBackground({ color }: SceneCanvasBackgroundProps) {
   const { gl } = useThree()
 
   useEffect(() => {
+    if (color === "transparent") {
+      return
+    }
+
     gl.setClearColor(color)
   }, [color, gl])
 

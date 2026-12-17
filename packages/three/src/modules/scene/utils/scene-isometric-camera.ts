@@ -1,4 +1,12 @@
+import { SCENE_CANVAS_LAYOUT } from "@workspace/three/modules/scene/scene.constants"
 import type { OrthographicCamera } from "three"
+
+/** Fit the full ground diamond in view with padding (isometric foreshortening). */
+export function sceneIsometricFrustumHeightMeters(
+  groundSizeMeters = SCENE_CANVAS_LAYOUT.groundSizeMeters
+): number {
+  return groundSizeMeters * Math.SQRT2 * 1.28
+}
 
 export function sceneComputeIsometricCameraPosition(
   distanceMeters: number,

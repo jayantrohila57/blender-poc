@@ -5,6 +5,7 @@ import { SCENE_ISOMETRIC_CAMERA } from "@workspace/three/modules/scene/scene.con
 import {
   sceneComputeIsometricCameraPosition,
   sceneFitOrthographicFrustum,
+  sceneIsometricFrustumHeightMeters,
 } from "@workspace/three/modules/scene/utils/scene-isometric-camera"
 import { useLayoutEffect, useMemo, useRef } from "react"
 import type { OrthographicCamera as OrthographicCameraImpl } from "three"
@@ -17,7 +18,7 @@ type SceneIsometricCameraProps = Readonly<{
 const lookAtTarget = new Vector3(...SCENE_ISOMETRIC_CAMERA.lookAt)
 
 export function SceneIsometricCamera({
-  frustumHeightMeters = SCENE_ISOMETRIC_CAMERA.frustumHeightMeters,
+  frustumHeightMeters = sceneIsometricFrustumHeightMeters(),
 }: SceneIsometricCameraProps = {}) {
   const size = useThree((state) => state.size)
   const set = useThree((state) => state.set)
