@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "/home/x/.local/bin/uvx",
+      "args": ["mcp-for-blender"]
+    }
+  }
+}
