@@ -20,6 +20,8 @@ const pressCount: Record<PlayerInputDirection, number> = {
   up: 0,
 }
 
+let rollQueued = false
+
 function directionFromKey(event: KeyboardEvent): PlayerInputDirection | null {
   return KEY_CODE_TO_DIRECTION[event.code] ?? null
 }
@@ -40,6 +42,7 @@ export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
 
   event.preventDefault()
   pressCount[direction] += 1
+  rollQueued = true
 }
 
 export function playerKeyboardInputHandleKeyUp(event: KeyboardEvent): void {
@@ -61,6 +64,17 @@ export function playerKeyboardInputClear(): void {
   pressCount.left = 0
   pressCount.right = 0
   pressCount.up = 0
+  rollQueued = false
+}
+
+/** One roll per key press (ignores held-key repeat). */
+export function playerKeyboardInputTakeQueuedRoll(): PlayerInputDirection | null {
+  if (!rollQueued) {
+    return null
+  }
+
+  rollQueued = false
+  return playerKeyboardInputCardinalDirection()
 }
 
 /** Normalized planar input: `x` strafe (right positive), `z` forward (camera-up positive). */

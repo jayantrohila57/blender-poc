@@ -5,7 +5,10 @@ import type {
   PlayerTilePosition,
 } from "@modules/player/player.types"
 import { playerResolveMovementState } from "@modules/player/utils/player-resolve-movement-state"
-import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
+import {
+  playerTileToWorldPosition,
+  playerWorldToTilePosition,
+} from "@modules/player/utils/player-tile-world-coordinates"
 import { create } from "zustand"
 
 type PlayerKinematics = {
@@ -16,6 +19,7 @@ type PlayerKinematics = {
 type PlayerStoreState = {
   tilePosition: PlayerTilePosition
   position: PlayerPosition
+  isRolling: boolean
   speedMetersPerSecond: number
   movementState: PlayerMovementState
 }
@@ -24,6 +28,8 @@ type PlayerStoreActions = {
   setPosition: (position: PlayerPosition) => void
   setTilePosition: (tilePosition: PlayerTilePosition) => void
   snapWorldPositionToTiles: () => void
+  setRolling: (isRolling: boolean) => void
+  commitRollEnd: (position: PlayerPosition) => void
   setKinematics: (kinematics: PlayerKinematics) => void
 }
 
@@ -32,8 +38,24 @@ export type PlayerStore = PlayerStoreState & PlayerStoreActions
 export const usePlayerStore = create<PlayerStore>((set) => ({
   tilePosition: { ...PLAYER_WORLD.initialTile },
   position: { ...PLAYER_WORLD.initialPosition },
+  isRolling: false,
   speedMetersPerSecond: 0,
   movementState: "idle",
+
+  setRolling: (isRolling) => {
+    set({ isRolling })
+  },
+
+  commitRollEnd: (position) => {
+    const tilePosition = playerWorldToTilePosition(position)
+    set({
+      position: playerTileToWorldPosition(tilePosition),
+      tilePosition,
+      isRolling: false,
+      speedMetersPerSecond: 0,
+      movementState: "idle",
+    })
+  },
 
   setTilePosition: (tilePosition) => {
     set((current) => {

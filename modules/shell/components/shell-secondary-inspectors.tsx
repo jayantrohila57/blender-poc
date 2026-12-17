@@ -19,6 +19,16 @@ const WorldInspector = dynamic(
   { ssr: false }
 )
 
+const SceneViewportInspector = dynamic(
+  () =>
+    import("@modules/scene/components/scene-viewport-inspector").then(
+      (module) => ({
+        default: module.SceneViewportInspector,
+      })
+    ),
+  { ssr: false }
+)
+
 export function ShellSecondaryInspectors() {
   return (
     <div
@@ -28,6 +38,8 @@ export function ShellSecondaryInspectors() {
       <PlayerInspector />
       <Separator />
       <WorldInspector />
+      <Separator />
+      <SceneViewportInspector />
     </div>
   )
 }

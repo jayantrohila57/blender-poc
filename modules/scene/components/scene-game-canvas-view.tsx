@@ -68,8 +68,8 @@ export function SceneGameCanvasView({
             {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
               <SceneGroundGrid color={theme.border} />
             ) : null}
+            <ScenePlayer color={theme.primary} />
           </SceneWorldRig>
-          <ScenePlayer color={theme.primary} />
         </Suspense>
       </Canvas>
     </div>

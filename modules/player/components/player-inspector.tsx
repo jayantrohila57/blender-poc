@@ -7,6 +7,7 @@ import {
   playerFormatSpeedMetersPerSecond,
   playerFormatTileCoordinate,
 } from "@modules/player/utils/player-format-inspector"
+import { playerReadIsometricWasdMapping } from "@modules/player/utils/player-read-isometric-wasd-mapping"
 import { Field, FieldItem, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
@@ -59,6 +60,7 @@ export function PlayerInspector() {
     (state) => state.speedMetersPerSecond
   )
   const movementState = usePlayerStore((state) => state.movementState)
+  const wasd = playerReadIsometricWasdMapping()
 
   return (
     <div
@@ -101,6 +103,28 @@ export function PlayerInspector() {
         <PlayerInspectorReadOnlyField
           label="State"
           value={playerFormatMovementState(movementState)}
+        />
+      </PlayerInspectorSection>
+
+      <PlayerInspectorSection title="Controls (WASD)">
+        <p className="text-muted-foreground text-xs leading-relaxed">
+          One tile per key press. World grid axes (+X / +Z on the ground).
+        </p>
+        <PlayerInspectorReadOnlyField
+          label={wasd.w.keys}
+          value={wasd.w.gridAxis}
+        />
+        <PlayerInspectorReadOnlyField
+          label={wasd.a.keys}
+          value={wasd.a.gridAxis}
+        />
+        <PlayerInspectorReadOnlyField
+          label={wasd.s.keys}
+          value={wasd.s.gridAxis}
+        />
+        <PlayerInspectorReadOnlyField
+          label={wasd.d.keys}
+          value={wasd.d.gridAxis}
         />
       </PlayerInspectorSection>
     </div>

@@ -1,60 +1,80 @@
 "use client"
 
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
-import type { Mesh } from "@workspace/three"
-import { Grid } from "@workspace/three"
-import { useEffect, useRef } from "react"
+import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
+import { useMemo } from "react"
 
 type SceneGroundGridProps = Readonly<{
   color: string
   sizeMeters?: number
-  cellSizeMeters?: number
   elevationMeters?: number
 }>
+
+function sceneBuildGroundGridLinePositions(
+  sizeMeters: number,
+  elevationMeters: number,
+  stepMeters: number
+): Float32Array {
+  const half = sizeMeters / 2
+  const start = Math.ceil(-half / stepMeters) * stepMeters
+  const end = Math.floor(half / stepMeters) * stepMeters
+  const lineCount = Math.floor((end - start) / stepMeters + 1) + 1
+  const positions = new Float32Array(lineCount * 2 * 2 * 3)
+  let index = 0
+
+  for (let coordinate = start; coordinate <= end + 1e-6; coordinate += stepMeters) {
+    positions[index++] = coordinate
+    positions[index++] = elevationMeters
+    positions[index++] = -half
+
+    positions[index++] = coordinate
+    positions[index++] = elevationMeters
+    positions[index++] = half
+
+    positions[index++] = -half
+    positions[index++] = elevationMeters
+    positions[index++] = coordinate
+
+    positions[index++] = half
+    positions[index++] = elevationMeters
+    positions[index++] = coordinate
+  }
+
+  return positions.subarray(0, index)
+}
 
 export function SceneGroundGrid({
   color,
   sizeMeters = SCENE_CANVAS_LAYOUT.groundSizeMeters,
-  cellSizeMeters = SCENE_CANVAS_LAYOUT.groundGridCellSizeMeters,
   elevationMeters = SCENE_CANVAS_LAYOUT.groundGridElevationMeters,
 }: SceneGroundGridProps) {
-  const meshRef = useRef<Mesh>(null)
+  const stepMeters = WORLD_GRID_UNIT.tileSizeMeters
 
-  useEffect(() => {
-    if (color === "transparent") {
-      return
-    }
+  const linePositions = useMemo(
+    () =>
+      sceneBuildGroundGridLinePositions(
+        sizeMeters,
+        elevationMeters,
+        stepMeters
+      ),
+    [elevationMeters, sizeMeters, stepMeters]
+  )
 
-    const material = meshRef.current?.material
-    if (!material || !("uniforms" in material)) {
-      return
-    }
-
-    const uniforms = material.uniforms as {
-      cellColor: { value: { set: (value: string) => void } }
-      sectionColor: { value: { set: (value: string) => void } }
-    }
-
-    uniforms.cellColor.value.set(color)
-    uniforms.sectionColor.value.set(color)
-  }, [color])
+  if (color === "transparent") {
+    return null
+  }
 
   return (
-    <Grid
-      ref={meshRef}
-      args={[sizeMeters, sizeMeters]}
-      position={[0, elevationMeters, 0]}
-      cellSize={cellSizeMeters}
-      cellThickness={1.25}
-      sectionSize={sizeMeters}
-      sectionThickness={1}
-      cellColor={color}
-      sectionColor={color}
-      infiniteGrid={false}
-      fadeDistance={sizeMeters * 4}
-      fadeStrength={0}
-      renderOrder={1}
-    />
+    <lineSegments renderOrder={1}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[linePositions, 3]}
+          count={linePositions.length / 3}
+        />
+      </bufferGeometry>
+      <lineBasicMaterial color={color} linewidth={1} />
+    </lineSegments>
   )
 }
 

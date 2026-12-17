@@ -1,5 +1,6 @@
 import { PLAYER_WORLD } from "@modules/player"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
+import { SCENE_ISOMETRIC_CAMERA_RIG } from "@modules/scene/scene-isometric-camera.constants"
 import { WORLD_LAYOUT } from "@modules/world"
 
 export const SCENE_CANVAS_ROOT_ID = "scene-game-canvas-root" as const
@@ -25,12 +26,10 @@ export const SCENE_PLAYER = {
 
 /** Classic isometric angles: 45° yaw, ~35.264° elevation (arctan(1/√2)). */
 export const SCENE_ISOMETRIC_CAMERA = {
-  distanceMeters: 40,
-  elevationRadians: Math.atan(1 / Math.sqrt(2)),
+  ...SCENE_ISOMETRIC_CAMERA_RIG,
   far: 200,
   /** Default; prefer `sceneIsometricFrustumHeightMeters()` for responsive ground fit. */
   frustumHeightMeters: 36.2,
-  horizontalAngleRadians: Math.PI / 4,
   lookAt: SCENE_PLAYER.position,
   near: 0.1,
 } as const

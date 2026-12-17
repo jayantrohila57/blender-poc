@@ -5,8 +5,7 @@ import {
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
 } from "@modules/player"
-import { PLAYER_WORLD } from "@modules/player/player.constants"
-import { SCENE_PLAYER } from "@modules/scene/scene.constants"
+import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
 import type { Mesh, MeshBasicMaterial } from "@workspace/three"
 import { useEffect, useRef } from "react"
 
@@ -17,8 +16,7 @@ type ScenePlayerProps = Readonly<{
 export function ScenePlayer({ color }: ScenePlayerProps) {
   const meshRef = useRef<Mesh>(null)
   const materialRef = useRef<MeshBasicMaterial>(null)
-  const size = SCENE_PLAYER.sizeMeters
-  const anchor = PLAYER_WORLD.initialPosition
+  const footprintMeters = WORLD_GRID_UNIT.cubeFootprintMeters
 
   usePlayerKeyboardInputListeners()
   usePlayerCubeRoll(meshRef)
@@ -33,12 +31,8 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   }, [color])
 
   return (
-    <mesh
-      position={[anchor.x, anchor.y, anchor.z]}
-      ref={meshRef}
-      renderOrder={2}
-    >
-      <boxGeometry args={[size, size, size]} />
+    <mesh ref={meshRef} renderOrder={2}>
+      <boxGeometry args={[footprintMeters, footprintMeters, footprintMeters]} />
       <meshBasicMaterial ref={materialRef} color={color} />
     </mesh>
   )

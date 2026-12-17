@@ -1,13 +1,17 @@
 "use client"
 
 import { SCENE_ISOMETRIC_CAMERA } from "@modules/scene/scene.constants"
+import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 import {
   sceneComputeIsometricCameraPosition,
   sceneFitOrthographicFrustum,
   sceneIsometricFrustumHeightMeters,
 } from "@modules/scene/utils/scene-isometric-camera"
+import { sceneResolveViewFrustumHeightMeters } from "@modules/scene/utils/scene-resolve-view-frustum-height"
+import { sceneViewportFocusVector } from "@modules/scene/utils/scene-viewport-focus"
 import {
   type OrthographicCamera as OrthographicCameraImpl,
+  useFrame,
   useThree,
   Vector3,
 } from "@workspace/three"
@@ -17,25 +21,27 @@ type SceneIsometricCameraProps = Readonly<{
   frustumHeightMeters?: number
 }>
 
-const lookAtTarget = new Vector3(...SCENE_ISOMETRIC_CAMERA.lookAt)
-
 export function SceneIsometricCamera({
   frustumHeightMeters = sceneIsometricFrustumHeightMeters(),
 }: SceneIsometricCameraProps = {}) {
+  const viewZoom = useSceneViewStore((state) => state.viewZoom)
   const size = useThree((state) => state.size)
   const set = useThree((state) => state.set)
   const defaultCamera = useThree((state) => state.camera)
   const cameraRef = useRef<OrthographicCameraImpl>(null)
+  const focusRef = useRef(sceneViewportFocusVector())
 
-  const position = useMemo(
-    () =>
-      sceneComputeIsometricCameraPosition(
+  const cameraOffset = useMemo(() => {
+    const eye = new Vector3(
+      ...sceneComputeIsometricCameraPosition(
         SCENE_ISOMETRIC_CAMERA.distanceMeters,
         SCENE_ISOMETRIC_CAMERA.horizontalAngleRadians,
         SCENE_ISOMETRIC_CAMERA.elevationRadians
-      ),
-    []
-  )
+      )
+    )
+    const lookAt = new Vector3(...SCENE_ISOMETRIC_CAMERA.lookAt)
+    return eye.sub(lookAt)
+  }, [])
 
   useLayoutEffect(() => {
     const camera = cameraRef.current
@@ -50,26 +56,30 @@ export function SceneIsometricCamera({
     }
   }, [defaultCamera, set])
 
-  useLayoutEffect(() => {
+  useFrame(() => {
     const camera = cameraRef.current
     if (!camera) {
       return
     }
 
-    camera.position.set(...position)
-    camera.lookAt(lookAtTarget)
+    sceneViewportFocusVector(focusRef.current)
+    camera.position.copy(focusRef.current).add(cameraOffset)
+    camera.lookAt(focusRef.current)
     camera.updateMatrixWorld()
 
     const aspect = size.width / Math.max(size.height, 1)
-    sceneFitOrthographicFrustum(camera, aspect, frustumHeightMeters)
-  }, [frustumHeightMeters, position, size.height, size.width])
+    const frustumHeight = sceneResolveViewFrustumHeightMeters(
+      viewZoom,
+      frustumHeightMeters
+    )
+    sceneFitOrthographicFrustum(camera, aspect, frustumHeight)
+  })
 
   return (
     <orthographicCamera
-      ref={cameraRef}
       far={SCENE_ISOMETRIC_CAMERA.far}
       near={SCENE_ISOMETRIC_CAMERA.near}
-      position={position}
+      ref={cameraRef}
       zoom={1}
     />
   )
