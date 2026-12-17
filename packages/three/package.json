@@ -29,6 +29,9 @@
   "exports": {
     "./package.json": "./package.json",
     ".": "./src/index.ts",
-    "./lib/*": "./src/lib/*.ts"
+    "./game-canvas": "./src/components/game-canvas.tsx",
+    "./components/*": "./src/components/*.tsx",
+    "./lib/*": "./src/lib/*.ts",
+    "./lib/theme": "./src/lib/theme/index.ts"
   }
 }
