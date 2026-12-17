@@ -2,23 +2,28 @@
 
 import {
   SCENE_CANVAS_ROOT_ID,
-  SCENE_ERROR_SHELL_STYLE,
+  sceneResolveErrorShellStyle,
 } from "@workspace/three/modules/scene/scene.constants"
-import type { SceneCanvasError } from "@workspace/three/modules/scene/scene.types"
+import type {
+  SceneCanvasError,
+  SceneCanvasPlacement,
+} from "@workspace/three/modules/scene/scene.types"
 
 type SceneGameCanvasErrorProps = Readonly<{
   error: SceneCanvasError
   onRetry?: () => void
+  placement?: SceneCanvasPlacement
 }>
 
 export function SceneGameCanvasError({
   error,
   onRetry,
+  placement = "viewport",
 }: SceneGameCanvasErrorProps) {
   return (
     <div
       id={SCENE_CANVAS_ROOT_ID}
-      style={SCENE_ERROR_SHELL_STYLE}
+      style={sceneResolveErrorShellStyle(placement)}
       role="alert"
       aria-live="assertive"
     >

@@ -10,6 +10,8 @@ export type SceneCanvasViewState =
   | { status: "error"; error: SceneCanvasError }
   | { status: "ready"; theme: ThemeSceneColors }
 
+export type SceneCanvasPlacement = "viewport" | "inset"
+
 export type SceneCanvasShellStyle = {
   position: "fixed"
   inset: number

@@ -1,5 +1,5 @@
-import { ScenePageClient } from "@modules/scene"
+import { ShellPageClient } from "@modules/shell"
 
 export default function Page() {
-  return <ScenePageClient />
+  return <ShellPageClient />
 }

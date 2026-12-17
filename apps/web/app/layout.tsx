@@ -58,7 +58,7 @@ export default function RootLayout({
     >
       <body className="relative">
         <ThemeProvider>
-          <div className="relative isolate flex min-h-svh flex-col">
+          <div className="relative isolate flex h-svh min-h-0 w-full flex-col">
             {children}
           </div>
         </ThemeProvider>

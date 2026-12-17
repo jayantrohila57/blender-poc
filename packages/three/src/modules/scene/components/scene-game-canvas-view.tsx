@@ -3,9 +3,10 @@
 import { Canvas } from "@react-three/fiber"
 import {
   SCENE_CANVAS_ROOT_ID,
-  SCENE_SHELL_STYLE,
+  sceneResolveShellStyle,
 } from "@workspace/three/modules/scene/scene.constants"
-import type { ThemeSceneColors } from "@workspace/three/modules/theme/theme.types"
+import type { SceneCanvasPlacement } from "@workspace/three/modules/scene/scene.types"
+import { useSceneCanvasStore } from "@workspace/three/modules/scene/stores/scene-canvas-store"
 import { lazy, Suspense } from "react"
 
 const SceneCanvasBackground = lazy(() =>
@@ -21,18 +22,17 @@ const SceneGroundPlane = lazy(() =>
 )
 
 type SceneGameCanvasViewProps = Readonly<{
-  theme: ThemeSceneColors
+  placement?: SceneCanvasPlacement
 }>
 
-export function SceneGameCanvasView({ theme }: SceneGameCanvasViewProps) {
+export function SceneGameCanvasView({
+  placement = "viewport",
+}: SceneGameCanvasViewProps) {
+  const theme = useSceneCanvasStore((state) => state.theme)
+
   return (
-    <div id={SCENE_CANVAS_ROOT_ID} style={SCENE_SHELL_STYLE}>
-      <Canvas
-        style={{ width: "100%", height: "100%", display: "block" }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(theme.background)
-        }}
-      >
+    <div id={SCENE_CANVAS_ROOT_ID} style={sceneResolveShellStyle(placement)}>
+      <Canvas style={{ width: "100%", height: "100%", display: "block" }}>
         <Suspense fallback={null}>
           <SceneCanvasBackground color={theme.background} />
           <SceneGroundPlane color={theme.muted} />

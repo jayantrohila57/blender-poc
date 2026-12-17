@@ -13,7 +13,7 @@ export function themeResolveCssColorVariable(variable: string): string {
   const probe = document.createElement("div")
   probe.style.display = "none"
   probe.style.backgroundColor = `var(${name})`
-  document.body.appendChild(probe)
+  document.documentElement.appendChild(probe)
   const resolved = getComputedStyle(probe).backgroundColor
   probe.remove()
 

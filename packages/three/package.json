@@ -11,7 +11,8 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
   },
   "peerDependencies": {
     "react": "^19.3.1",
@@ -34,6 +35,7 @@
     "./modules/scene/*": "./src/modules/scene/*.ts",
     "./modules/scene/components/*": "./src/modules/scene/components/*.tsx",
     "./modules/scene/hooks/*": "./src/modules/scene/hooks/*.ts",
+    "./modules/scene/stores/*": "./src/modules/scene/stores/*.ts",
     "./modules/scene/utils/*": "./src/modules/scene/utils/*.ts",
     "./modules/theme/*": "./src/modules/theme/*.ts",
     "./modules/theme/hooks/*": "./src/modules/theme/hooks/*.ts",

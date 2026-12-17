@@ -14,6 +14,16 @@ const ThemeHotkey = dynamic(
   { ssr: false }
 )
 
+const ThemeSceneCanvasSync = dynamic(
+  () =>
+    import("@modules/theme/components/theme-scene-canvas-sync").then(
+      (module) => ({
+        default: module.ThemeSceneCanvasSync,
+      })
+    ),
+  { ssr: false }
+)
+
 function ThemeProvider({
   children,
   ...props
@@ -29,6 +39,7 @@ function ThemeProvider({
       <ToastProvider>
         <ThemeProviderMount>
           <ThemeHotkey />
+          <ThemeSceneCanvasSync />
           {children}
         </ThemeProviderMount>
       </ToastProvider>

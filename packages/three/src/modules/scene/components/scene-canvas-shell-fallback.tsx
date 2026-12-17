@@ -2,14 +2,21 @@
 
 import {
   SCENE_CANVAS_ROOT_ID,
-  SCENE_SHELL_STYLE,
+  sceneResolveShellStyle,
 } from "@workspace/three/modules/scene/scene.constants"
+import type { SceneCanvasPlacement } from "@workspace/three/modules/scene/scene.types"
 
-export function SceneCanvasShellFallback() {
+type SceneCanvasShellFallbackProps = Readonly<{
+  placement?: SceneCanvasPlacement
+}>
+
+export function SceneCanvasShellFallback({
+  placement = "viewport",
+}: SceneCanvasShellFallbackProps) {
   return (
     <output
       id={SCENE_CANVAS_ROOT_ID}
-      style={{ ...SCENE_SHELL_STYLE, display: "block" }}
+      style={{ ...sceneResolveShellStyle(placement), display: "block" }}
       aria-busy="true"
       aria-label="Loading 3D canvas"
     />

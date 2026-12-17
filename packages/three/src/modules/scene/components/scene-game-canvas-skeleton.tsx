@@ -2,15 +2,22 @@
 
 import {
   SCENE_CANVAS_ROOT_ID,
-  SCENE_SHELL_STYLE,
   SCENE_SKELETON_SHIMMER_STYLE,
+  sceneResolveShellStyle,
 } from "@workspace/three/modules/scene/scene.constants"
+import type { SceneCanvasPlacement } from "@workspace/three/modules/scene/scene.types"
 
-export function SceneGameCanvasSkeleton() {
+type SceneGameCanvasSkeletonProps = Readonly<{
+  placement?: SceneCanvasPlacement
+}>
+
+export function SceneGameCanvasSkeleton({
+  placement = "viewport",
+}: SceneGameCanvasSkeletonProps) {
   return (
     <output
       id={SCENE_CANVAS_ROOT_ID}
-      style={{ ...SCENE_SHELL_STYLE, display: "block" }}
+      style={{ ...sceneResolveShellStyle(placement), display: "block" }}
       aria-busy="true"
       aria-label="Loading 3D canvas"
     >
