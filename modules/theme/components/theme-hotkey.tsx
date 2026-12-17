@@ -16,24 +16,24 @@ function isTypingTarget(target: EventTarget | null) {
   )
 }
 
+function shouldIgnoreThemeHotkey(event: KeyboardEvent) {
+  return (
+    event.defaultPrevented ||
+    event.repeat ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.key.toLowerCase() !== "d" ||
+    isTypingTarget(event.target)
+  )
+}
+
 export function ThemeHotkey() {
   const { resolvedTheme, setTheme } = useTheme()
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat) {
-        return
-      }
-
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
-        return
-      }
-
-      if (isTypingTarget(event.target)) {
+      if (shouldIgnoreThemeHotkey(event)) {
         return
       }
 

@@ -10,6 +10,7 @@
     "includes": [
       "apps/**",
       "packages/**",
+      "modules/**",
       "biome.json",
       "package.json",
       "turbo.json"
@@ -30,6 +31,27 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": { "maxAllowedComplexity": 15 }
+        }
+      },
+      "correctness": {
+        "noNestedComponentDefinitions": "error",
+        "noUnusedImports": "error"
+      },
+      "a11y": {
+        "noSvgWithoutTitle": "error",
+        "useSemanticElements": "warn"
+      },
+      "style": {
+        "noExportedImports": "error",
+        "useExportType": "warn"
+      },
+      "suspicious": {
+        "useAwait": "error"
+      },
       "nursery": {
         "useTailwindSortedClasses": "warn"
       }
@@ -49,5 +71,52 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/ui/src/components/**",
+        "packages/ui/src/hooks/use-composer-editor.ts",
+        "packages/ui/src/hooks/use-media-query.ts",
+        "packages/ui/src/lib/composer-document.ts",
+        "packages/ui/src/lib/composer-editor.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "off"
+          },
+          "correctness": {
+            "noNestedComponentDefinitions": "off",
+            "noComponentHookFactories": "off"
+          },
+          "a11y": {
+            "noStaticElementInteractions": "off",
+            "useSemanticElements": "off",
+            "noSvgWithoutTitle": "off"
+          },
+          "style": {
+            "noExportedImports": "off"
+          },
+          "suspicious": {
+            "useAwait": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/three/src/modules/scene/components/scene-ground-plane.tsx",
+        "packages/three/src/modules/scene/components/scene-canvas-background.tsx",
+        "packages/three/src/modules/scene/components/scene-game-canvas-view.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnknownProperty": "off"
+          }
+        }
+      }
+    }
+  ]
 }

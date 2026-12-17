@@ -1,31 +1,29 @@
-import { useThemeSceneColors } from "@workspace/three/modules/theme/hooks/theme-use-scene-theme"
-import { THEME_SCENE_CSS_VARIABLES } from "@workspace/three/modules/theme/theme.constants"
-import { themeReadSceneColors } from "@workspace/three/modules/theme/utils/theme-read-scene-theme"
-import {
-  themeResolveCssColorVariable,
-  themeResolveThreeColorFromCssVariable,
-} from "@workspace/three/modules/theme/utils/theme-resolve-css-color"
+export {
+  useThemeSceneColors,
+  /** @deprecated Use `useThemeSceneColors` */
+  useThemeSceneColors as useSceneTheme,
+} from "@workspace/three/modules/theme/hooks/theme-use-scene-theme"
 
-/** @deprecated Use `ThemeSceneColors` */
+export {
+  THEME_SCENE_CSS_VARIABLES,
+  /** @deprecated Use `THEME_SCENE_CSS_VARIABLES` */
+  THEME_SCENE_CSS_VARIABLES as SCENE_THEME_CSS_VARIABLES,
+} from "@workspace/three/modules/theme/theme.constants"
 export type {
   ThemeSceneColors,
+  /** @deprecated Use `ThemeSceneColors` */
   ThemeSceneColors as SceneTheme,
 } from "@workspace/three/modules/theme/theme.types"
 export {
-  THEME_SCENE_CSS_VARIABLES,
   themeReadSceneColors,
+  /** @deprecated Use `themeReadSceneColors` */
+  themeReadSceneColors as readSceneTheme,
+} from "@workspace/three/modules/theme/utils/theme-read-scene-theme"
+export {
   themeResolveCssColorVariable,
+  /** @deprecated Use `themeResolveCssColorVariable` */
+  themeResolveCssColorVariable as resolveCssColorVariable,
   themeResolveThreeColorFromCssVariable,
-  useThemeSceneColors,
-}
-/** @deprecated Use `THEME_SCENE_CSS_VARIABLES` */
-export const SCENE_THEME_CSS_VARIABLES = THEME_SCENE_CSS_VARIABLES
-/** @deprecated Use `themeReadSceneColors` */
-export const readSceneTheme = themeReadSceneColors
-/** @deprecated Use `themeResolveCssColorVariable` */
-export const resolveCssColorVariable = themeResolveCssColorVariable
-/** @deprecated Use `themeResolveThreeColorFromCssVariable` */
-export const resolveThreeColorFromCssVariable =
-  themeResolveThreeColorFromCssVariable
-/** @deprecated Use `useThemeSceneColors` */
-export const useSceneTheme = useThemeSceneColors
+  /** @deprecated Use `themeResolveThreeColorFromCssVariable` */
+  themeResolveThreeColorFromCssVariable as resolveThreeColorFromCssVariable,
+} from "@workspace/three/modules/theme/utils/theme-resolve-css-color"

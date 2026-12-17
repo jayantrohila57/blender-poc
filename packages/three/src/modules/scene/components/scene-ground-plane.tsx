@@ -4,9 +4,9 @@ import { SCENE_CANVAS_LAYOUT } from "@workspace/three/modules/scene/scene.consta
 import { useEffect, useRef } from "react"
 import type { MeshBasicMaterial } from "three"
 
-type SceneGroundPlaneProps = {
+type SceneGroundPlaneProps = Readonly<{
   color: string
-}
+}>
 
 export function SceneGroundPlane({ color }: SceneGroundPlaneProps) {
   const materialRef = useRef<MeshBasicMaterial>(null)

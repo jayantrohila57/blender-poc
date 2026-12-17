@@ -20,9 +20,9 @@ const SceneGroundPlane = lazy(() =>
   )
 )
 
-type SceneGameCanvasViewProps = {
+type SceneGameCanvasViewProps = Readonly<{
   theme: ThemeSceneColors
-}
+}>
 
 export function SceneGameCanvasView({ theme }: SceneGameCanvasViewProps) {
   return (

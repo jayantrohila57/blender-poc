@@ -1,6 +1,7 @@
 "use client"
 
 import { ThemeProviderMount } from "@modules/theme/components/theme-provider-mount"
+import { ToastProvider } from "@workspace/ui/components/toast"
 import dynamic from "next/dynamic"
 import { ThemeProvider as NextThemesProvider } from "next-themes"
 import type * as React from "react"
@@ -16,7 +17,7 @@ const ThemeHotkey = dynamic(
 function ThemeProvider({
   children,
   ...props
-}: React.ComponentProps<typeof NextThemesProvider>) {
+}: Readonly<React.ComponentProps<typeof NextThemesProvider>>) {
   return (
     <NextThemesProvider
       attribute="class"
@@ -25,10 +26,12 @@ function ThemeProvider({
       disableTransitionOnChange
       {...props}
     >
-      <ThemeProviderMount>
-        <ThemeHotkey />
-        {children}
-      </ThemeProviderMount>
+      <ToastProvider>
+        <ThemeProviderMount>
+          <ThemeHotkey />
+          {children}
+        </ThemeProviderMount>
+      </ToastProvider>
     </NextThemesProvider>
   )
 }

@@ -2,6 +2,7 @@
 
 import { SceneCanvasShellFallback } from "@workspace/three/modules/scene/components/scene-canvas-shell-fallback"
 import { SceneErrorBoundary } from "@workspace/three/modules/scene/components/scene-error-boundary"
+import { SceneGameCanvasBoundaryFallback } from "@workspace/three/modules/scene/components/scene-game-canvas-boundary-fallback"
 import { useSceneCanvasViewState } from "@workspace/three/modules/scene/hooks/scene-use-canvas-view-state"
 import type { SceneCanvasError } from "@workspace/three/modules/scene/scene.types"
 import { lazy, Suspense } from "react"
@@ -18,11 +19,12 @@ const SceneGameCanvasView = lazy(() =>
   ).then((module) => ({ default: module.SceneGameCanvasView }))
 )
 
-const SceneGameCanvasError = lazy(() =>
-  import(
-    "@workspace/three/modules/scene/components/scene-game-canvas-error"
-  ).then((module) => ({ default: module.SceneGameCanvasError }))
-)
+function renderSceneCanvasBoundaryFallback(
+  error: SceneCanvasError,
+  reset: () => void
+) {
+  return <SceneGameCanvasBoundaryFallback error={error} reset={reset} />
+}
 
 export function SceneGameCanvas() {
   const viewState = useSceneCanvasViewState()
@@ -36,13 +38,7 @@ export function SceneGameCanvas() {
   }
 
   return (
-    <SceneErrorBoundary
-      fallback={(error: SceneCanvasError, reset: () => void) => (
-        <Suspense fallback={<SceneCanvasShellFallback />}>
-          <SceneGameCanvasError error={error} onRetry={reset} />
-        </Suspense>
-      )}
-    >
+    <SceneErrorBoundary fallback={renderSceneCanvasBoundaryFallback}>
       <Suspense fallback={<SceneCanvasShellFallback />}>
         <SceneGameCanvasView theme={viewState.theme} />
       </Suspense>

@@ -6,10 +6,10 @@ import {
 } from "@workspace/three/modules/scene/scene.constants"
 import type { SceneCanvasError } from "@workspace/three/modules/scene/scene.types"
 
-type SceneGameCanvasErrorProps = {
+type SceneGameCanvasErrorProps = Readonly<{
   error: SceneCanvasError
   onRetry?: () => void
-}
+}>
 
 export function SceneGameCanvasError({
   error,

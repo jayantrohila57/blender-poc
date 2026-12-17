@@ -56,8 +56,12 @@ export default function RootLayout({
         instrumentSans.variable
       )}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="relative">
+        <ThemeProvider>
+          <div className="relative isolate flex min-h-svh flex-col">
+            {children}
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   )

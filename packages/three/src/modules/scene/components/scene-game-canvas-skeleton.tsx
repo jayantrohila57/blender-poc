@@ -8,14 +8,13 @@ import {
 
 export function SceneGameCanvasSkeleton() {
   return (
-    <div
+    <output
       id={SCENE_CANVAS_ROOT_ID}
-      style={SCENE_SHELL_STYLE}
+      style={{ ...SCENE_SHELL_STYLE, display: "block" }}
       aria-busy="true"
       aria-label="Loading 3D canvas"
-      role="status"
     >
       <div style={SCENE_SKELETON_SHIMMER_STYLE} />
-    </div>
+    </output>
   )
 }

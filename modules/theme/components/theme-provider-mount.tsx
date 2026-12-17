@@ -4,9 +4,9 @@ import { WEB_PAGE_SHELL_STYLE } from "@modules/_shared/constants/web-page-shell.
 import type { ThemeProviderBootState } from "@modules/theme/theme.types"
 import { useEffect, useState } from "react"
 
-type ThemeProviderMountProps = {
+type ThemeProviderMountProps = Readonly<{
   children: React.ReactNode
-}
+}>
 
 export function ThemeProviderMount({ children }: ThemeProviderMountProps) {
   const [bootState, setBootState] = useState<ThemeProviderBootState>({
@@ -17,16 +17,18 @@ export function ThemeProviderMount({ children }: ThemeProviderMountProps) {
     setBootState({ status: "ready" })
   }, [])
 
-  if (bootState.status === "loading") {
-    return (
-      <div
-        style={{ ...WEB_PAGE_SHELL_STYLE, visibility: "hidden" }}
-        aria-busy="true"
-      >
-        {children}
-      </div>
-    )
-  }
+  const isLoading = bootState.status === "loading"
 
-  return children
+  return (
+    <div
+      style={
+        isLoading
+          ? { ...WEB_PAGE_SHELL_STYLE, visibility: "hidden" }
+          : undefined
+      }
+      aria-busy={isLoading}
+    >
+      {children}
+    </div>
+  )
 }

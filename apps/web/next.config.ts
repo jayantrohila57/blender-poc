@@ -2,7 +2,7 @@ import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@workspace/three", "@workspace/ui"],
-  async redirects() {
+  redirects() {
     return [
       {
         source: "/favicon.ico",

@@ -17,6 +17,8 @@ alwaysApply: false
 - **`strict: true`** always; no `any`, no unchecked `@ts-expect-error` without comment.
 - Use **`discriminated unions`** for UI state: `{ status: 'loading' } | { status: 'error'; error: SceneError } | { status: 'success'; data: T }`.
 - Export types from `*.types.ts`; constants from `*.constants.ts` — no magic strings in components.
+- **Component props** must be read-only: `Readonly<{ ... }>` (Sonar S6759 parity — see `biome-sonar-parity.mdc`).
+- Prefer **`export { x } from "./module"`** re-exports over import-then-export aliases (Biome `noExportedImports`).
 
 ## Layout shift (CLS)
 

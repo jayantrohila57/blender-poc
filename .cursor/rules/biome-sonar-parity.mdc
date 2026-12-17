@@ -1,0 +1,23 @@
+---
+description: Biome rules aligned with former SonarLint findings (first-party code)
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# Biome ↔ Sonar parity (first-party)
+
+Enforced in root `biome.json`. **Do not add ESLint, SonarScanner, or `.sonarlint/` config** — use Biome only.
+
+| Sonar rule | Meaning | Biome enforcement |
+|------------|---------|-------------------|
+| **typescript:S6759** | React props read-only | **Convention** (no Biome rule): `type Props = Readonly<{ ... }>` or `Readonly<ComponentProps<...>>` on every component props type in `modules/`, `apps/`, `packages/three/`. |
+| **typescript:S1077** | SVG accessible name | `a11y/noSvgWithoutTitle` — use `<title>`, `aria-label`, or `role="img"` + label (not `aria-hidden` + title). |
+| **typescript:S7503** | `async` without `await` | `suspicious/useAwait` — remove `async` or add real `await`. |
+| **typescript:S6819** | Prefer semantic elements | `a11y/useSemanticElements` — e.g. `<output>` over `role="status"` where appropriate. |
+| **typescript:S6478** | No nested components | `correctness/noNestedComponentDefinitions` — extract siblings to module-level files. |
+| **typescript:S7763** | Re-export via `export from` | `style/noExportedImports` — `export { x } from "./x"`, not `import` + `export const`. |
+| **typescript:S3776** | Cognitive complexity ≤ 15 | `complexity/noExcessiveCognitiveComplexity` with `maxAllowedComplexity: 15`. |
+| **typescript:S1128** | Unused imports | `correctness/noUnusedImports` (recommended). |
+| **typescript:S6747** | Unknown DOM props (R3F) | **Override off** on Three/R3F scene files only — `@react-three/fiber` extends JSX intrinsics. |
+
+**coss registry** (`packages/ui/src/components/**`, composer libs): Biome Sonar-parity rules are relaxed via `biome.json` overrides — do not weaken first-party rules to match registry code.

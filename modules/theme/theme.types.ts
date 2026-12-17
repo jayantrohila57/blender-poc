@@ -1,3 +1,1 @@
-export type ThemeProviderBootState =
-  | { status: "loading" }
-  | { status: "ready" }
+export type ThemeProviderBootState = { status: "loading" } | { status: "ready" }
