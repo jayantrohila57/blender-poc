@@ -1,11 +1,11 @@
 "use client"
 
-import { SceneCanvasShellFallback } from "@workspace/three/modules/scene"
+import { SceneCanvasShellFallback } from "@modules/scene"
 import dynamic from "next/dynamic"
 
 const SceneGameCanvas = dynamic(
   () =>
-    import("@workspace/three/modules/scene").then((module) => ({
+    import("@modules/scene").then((module) => ({
       default: module.SceneGameCanvas,
     })),
   {

@@ -1,4 +1,4 @@
-import { SceneGameCanvasSkeleton } from "@workspace/three/modules/scene"
+import { SceneGameCanvasSkeleton } from "@modules/scene"
 
 export function ScenePageSkeleton() {
   return <SceneGameCanvasSkeleton />

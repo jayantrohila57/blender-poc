@@ -106,9 +106,9 @@
     },
     {
       "includes": [
-        "packages/three/src/modules/scene/components/scene-ground-plane.tsx",
-        "packages/three/src/modules/scene/components/scene-canvas-background.tsx",
-        "packages/three/src/modules/scene/components/scene-game-canvas-view.tsx"
+        "modules/scene/components/scene-ground-plane.tsx",
+        "modules/scene/components/scene-canvas-background.tsx",
+        "modules/scene/components/scene-game-canvas-view.tsx"
       ],
       "linter": {
         "rules": {

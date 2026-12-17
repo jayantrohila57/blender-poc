@@ -1,28 +1,55 @@
 ---
-description: Modular folders, module-prefixed names, and package boundaries
+description: Monorepo boundaries for packages, modules, and apps
 alwaysApply: true
 ---
 
 # Modular architecture
 
-## Layout
+## Layer boundaries
 
-- Put **web app feature code** under **`modules/<module-name>/`** at the repo root; put **Three/R3F code** under **`packages/three/src/modules/<module-name>/`**. No loose `components/`, `lib/`, or `utils/` at app root.
-- Each module owns: **`components/`**, **`hooks/`**, **`utils/`**, **`constants/`**, **`types/`**, and optional **`index.ts`** (public API).
-- Shared cross-module code lives in `modules/_shared/` only when at least two modules need it.
+| Layer | Path | Owns |
+| ----- | ---- | ---- |
+| **Packages** | `packages/*` | Third-party adapters and generic wrappers only (e.g. `@workspace/ui`, `@workspace/three`). No application or game logic. |
+| **Modules** | `modules/<module-name>/` | Domain logic: components, hooks, state, types, constants, utilities for this app/game. |
+| **Apps** | `apps/*` | Routing, layouts, app config, and **thin composition** of modules. |
+
+### Dependency rules (strict)
+
+- **Packages** must **never** depend on `modules/` or `apps/`.
+- **Modules** must **never** depend on `apps/`.
+- **Apps** compose modules; they do not own domain logic.
+- Cross-workspace imports use **declared public exports** only (`@workspace/*` package entrypoints, `@modules/<module>` facades).
+- Avoid circular dependencies, duplicate implementations, and unnecessary abstractions.
+
+## `packages/`
+
+- Pin and re-export third-party APIs where useful (e.g. R3F `Canvas`, Drei `Grid`, CSS→Three color resolution in `@workspace/three`).
+- No game entities, scene layout, Zustand stores, or shadcn token wiring for the game.
+
+## `modules/`
+
+- One folder per domain: `modules/scene/`, `modules/theme/`, `modules/shell/`, etc.
+- Each module owns: **`components/`**, **`hooks/`**, **`stores/`**, **`utils/`**, **`constants` / `*.constants.ts`**, **`types` / `*.types.ts`**, optional **`index.ts`** (public API).
+- Shared cross-module code lives in `modules/_shared/` only when **at least two** modules need it.
+- Modules may import other modules via facades; prefer one direction (e.g. `theme` → `scene` for sync hooks, not the reverse unless unavoidable).
+
+## `apps/`
+
+- Pages and layouts import **`@modules/*`** facades — not deep private paths across modules.
+- Keep `apps/web` thin: wire providers, shell, and routes only.
 
 ## Naming (strict)
 
 - **Folder**: `modules/scene/`, `modules/theme/` (kebab-case module id).
-- **Files**: `<module>-<purpose>.<ext>` — e.g. `scene-game-canvas.tsx`, `theme-resolve-css-color.ts`, `scene.constants.ts`, `theme.types.ts`.
-- **Exported symbols**: PascalCase with module prefix when ambiguous — `SceneGameCanvas`, `ThemeUseSceneTheme` hook → `useThemeSceneTheme` or `useSceneTheme` inside `theme` module only.
-
-## Imports
-
-- App/pages import module **facades** (`@modules/scene`, `@modules/theme`, `@workspace/three/modules/scene`) or package exports — not deep private paths across modules.
-- Do not import private files from another module; expose via that module's `index.ts`.
+- **Files**: `<module>-<purpose>.<ext>` — e.g. `scene-game-canvas.tsx`, `theme-read-scene-theme.ts`, `scene.constants.ts`.
+- **Exported symbols**: PascalCase with module prefix when ambiguous — `SceneGameCanvas`, `useThemeSceneColors`.
 
 ## Child components
 
-- **Every child UI/scene component** is loaded with **`next/dynamic`** (app) or **`React.lazy` + `Suspense`** (packages). No static imports for sibling/child feature components in route shells or parent orchestrators.
+- **Every child UI/scene component** is loaded with **`next/dynamic`** (app) or **`React.lazy` + `Suspense`** (within modules). No static imports for sibling/child feature components in route shells or parent orchestrators.
 - Parent holds **loading / error / empty / success** UI; children assume success path only when appropriate.
+
+## Three.js stack
+
+- Game/scene code lives under **`modules/scene/`** (and related modules).
+- Import R3F/Drei/Three through **`@workspace/three`** in module code, not directly from `three` / `@react-three/*` except inside `@workspace/three` itself.

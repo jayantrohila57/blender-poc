@@ -1,39 +1,19 @@
 /**
- * `@workspace/three` — shared Three.js stack (three, R3F, Drei).
+ * `@workspace/three` — Three.js, R3F, and Drei adapters (no app or game logic).
  */
 export const WORKSPACE_THREE_PACKAGE = "@workspace/three" as const
 
+export type { OrbitControlsProps } from "@react-three/drei"
+export { Grid, OrbitControls } from "@react-three/drei"
+export type { ThreeElements } from "@react-three/fiber"
 export {
-  CameraControls,
-  GameCanvas,
-  GroundGrid,
-  IsometricCamera,
-  Player,
-  SCENE_CAMERA_CONTROLS,
-  SCENE_CANVAS_LAYOUT,
-  SCENE_ISOMETRIC_CAMERA,
-  SCENE_PLAYER,
-  SceneCameraControls,
-  type SceneCanvasError,
-  type SceneCanvasViewState,
-  SceneGameCanvas,
-  SceneGameCanvasSkeleton,
-  SceneGroundGrid,
-  SceneIsometricCamera,
-  ScenePlayer,
-} from "@workspace/three/modules/scene"
-
-export {
-  readSceneTheme,
-  resolveCssColorVariable,
-  resolveThreeColorFromCssVariable,
-  SCENE_THEME_CSS_VARIABLES,
-  type SceneTheme,
-  THEME_SCENE_CSS_VARIABLES,
-  type ThemeSceneColors,
-  themeReadSceneColors,
-  themeResolveCssColorVariable,
-  themeResolveThreeColorFromCssVariable,
-  useSceneTheme,
-  useThemeSceneColors,
-} from "@workspace/three/modules/theme"
+  Canvas,
+  useFrame,
+  useThree,
+} from "@react-three/fiber"
+export type {
+  Mesh,
+  MeshBasicMaterial,
+  OrthographicCamera,
+} from "three"
+export { Color, MOUSE, Vector3 } from "three"

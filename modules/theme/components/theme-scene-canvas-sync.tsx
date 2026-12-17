@@ -1,6 +1,6 @@
 "use client"
 
-import { useSceneCanvasStore } from "@workspace/three/modules/scene/stores/scene-canvas-store"
+import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
 import { useTheme } from "next-themes"
 import { useEffect } from "react"
 

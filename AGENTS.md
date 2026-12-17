@@ -7,3 +7,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Monorepo architecture
+
+- **`packages/`** — adapters and library wrappers only; no app or game business logic. Must not import `modules/` or `apps/`.
+- **`modules/`** — game and app domain: components, hooks, state (e.g. Zustand), types, behaviour. Must not import `apps/`.
+- **`apps/`** — routing, layouts, config, thin module composition.
+- Use public exports: `@workspace/*` package roots, `@modules/<name>` facades. No deep cross-module private imports.
+- Scene/R3F game code belongs in **`modules/scene/`**; consume **`@workspace/three`** for Three/R3F/Drei, not direct `three` packages in modules.
+- Follow `.cursor/rules/modular-architecture.mdc` for all new work.
