@@ -2,6 +2,7 @@
 
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import {
+  SCENE_CANVAS_LAYOUT,
   SCENE_CANVAS_ROOT_ID,
   sceneResolveShellStyle,
 } from "@modules/scene/scene.constants"
@@ -53,7 +54,9 @@ export function SceneGameCanvasView({
         <Suspense fallback={null}>
           <SceneCanvasBackground color={theme.background} />
           <SceneGroundPlane color={theme.muted} />
-          <SceneGroundGrid color={theme.border} />
+          {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
+            <SceneGroundGrid color={theme.border} />
+          ) : null}
           <ScenePlayer color={theme.primary} />
         </Suspense>
       </Canvas>

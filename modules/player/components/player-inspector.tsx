@@ -60,9 +60,7 @@ export function PlayerInspector() {
 
   return (
     <div
-      className={cn(
-        "flex w-full min-w-0 flex-col gap-6 group-data-[collapsible=icon]:hidden"
-      )}
+      className={cn("flex w-full min-w-0 flex-col gap-6")}
       data-slot="player-inspector"
     >
       <h2 className="text-foreground text-base font-semibold">Player</h2>

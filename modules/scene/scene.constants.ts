@@ -1,16 +1,18 @@
 import { PLAYER_WORLD } from "@modules/player"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
+import { WORLD_LAYOUT } from "@modules/world"
 
 export const SCENE_CANVAS_ROOT_ID = "scene-game-canvas-root" as const
 
 export const SCENE_CANVAS_LAYOUT = {
   viewportHeight: "100dvh",
   /** @deprecated Use `groundSizeMeters` */
-  planeSize: 20,
-  groundSizeMeters: 20,
-  groundGridCellSizeMeters: 1,
-  /** Slight lift above the ground mesh to avoid z-fighting. */
-  groundGridElevationMeters: 0.01,
+  planeSize: WORLD_LAYOUT.widthMeters,
+  groundSizeMeters: WORLD_LAYOUT.widthMeters,
+  groundDepthMeters: WORLD_LAYOUT.depthMeters,
+  groundGridCellSizeMeters: WORLD_LAYOUT.tileSizeMeters,
+  groundGridElevationMeters: WORLD_LAYOUT.gridElevationMeters,
+  groundGridVisible: WORLD_LAYOUT.gridVisible,
 } as const
 
 const { x, y, z } = PLAYER_WORLD.initialPosition

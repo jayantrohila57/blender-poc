@@ -11,11 +11,13 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import dynamic from "next/dynamic"
 
-const PlayerInspector = dynamic(
+const ShellSecondaryInspectors = dynamic(
   () =>
-    import("@modules/player/components/player-inspector").then((module) => ({
-      default: module.PlayerInspector,
-    })),
+    import("@modules/shell/components/shell-secondary-inspectors").then(
+      (module) => ({
+        default: module.ShellSecondaryInspectors,
+      })
+    ),
   { ssr: false }
 )
 
@@ -26,7 +28,7 @@ export function ShellSecondarySidebar() {
         <ShellSidebarTrigger side="right" />
       </SidebarHeader>
       <SidebarContent className="gap-0 overflow-y-auto p-3">
-        <PlayerInspector />
+        <ShellSecondaryInspectors />
       </SidebarContent>
       <SidebarRail />
     </Sidebar>
