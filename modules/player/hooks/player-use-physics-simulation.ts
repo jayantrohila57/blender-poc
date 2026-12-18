@@ -10,11 +10,12 @@ import {
 import { playerMovementIsScriptedPhase } from "@modules/player/utils/player-movement-gate"
 import {
   playerPhysicsCanBeginControlledRoll,
+  playerPhysicsHoldGroundedIdlePose,
   playerPhysicsReadPosition,
 } from "@modules/player/utils/player-physics-rigid-body"
 import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import type { RapierRigidBody } from "@workspace/three"
-import { useAfterPhysicsStep } from "@workspace/three"
+import { Quaternion, useAfterPhysicsStep } from "@workspace/three"
 import type { RefObject } from "react"
 
 const fixedDeltaSeconds = PHYSICS_WORLD.fixedTimestepSeconds
@@ -38,7 +39,18 @@ export function usePlayerPhysicsSimulation(
       return
     }
 
-    if (body.isSleeping() && movementState === "idle") {
+    if (movementState === "idle") {
+      const { position, orientationQuaternion } = usePlayerStore.getState()
+      playerPhysicsHoldGroundedIdlePose(
+        body,
+        position,
+        new Quaternion(
+          orientationQuaternion.x,
+          orientationQuaternion.y,
+          orientationQuaternion.z,
+          orientationQuaternion.w
+        )
+      )
       return
     }
 

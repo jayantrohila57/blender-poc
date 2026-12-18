@@ -3,14 +3,14 @@
 import {
   PLAYER_PHYSICS,
   PLAYER_WORLD,
+  playerInputPreferencesLoadFromStorage,
   usePlayerCubeRoll,
   usePlayerGamepadInputListeners,
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
   usePlayerSpawnGroundSnap,
-  usePlayerTouchInputListeners,
   usePlayerStore,
-  playerInputPreferencesLoadFromStorage,
+  usePlayerTouchInputListeners,
 } from "@modules/player"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
@@ -84,7 +84,7 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
         PLAYER_WORLD.initialPosition.z,
       ]}
       ref={bodyRef}
-      type="dynamic"
+      type="kinematicPosition"
     >
       <CuboidCollider
         args={[...PLAYER_PHYSICS.cuboidHalfExtentsMeters]}

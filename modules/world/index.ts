@@ -41,6 +41,7 @@ export {
   worldQueryCubeHasSupportAtMinY,
   worldQueryMinSupportTopUnderCube,
 } from "@modules/world/utils/world-query-support-under-cube"
+export { worldQueryTileSupportTopYMeters } from "@modules/world/utils/world-query-tile-support"
 export { worldQueryTileTraversalEligible } from "@modules/world/utils/world-query-tile-traversal"
 export { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 export { worldSessionHasRenderableVoxels } from "@modules/world/utils/world-session-rendering"

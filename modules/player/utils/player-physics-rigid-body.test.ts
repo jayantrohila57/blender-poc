@@ -96,7 +96,7 @@ describe("playerPhysics mode transitions", () => {
     playerPhysicsEnterSimulatedMode(body, position, quaternion)
     expect(body.calls.wakeUp).toBe(1)
     playerPhysicsEnterGroundedIdleMode(body, position, quaternion)
-    expect(body.calls.sleep).toBe(1)
+    expect(body.calls.setBodyType).toContain(2)
   })
 })
 

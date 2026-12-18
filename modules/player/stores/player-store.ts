@@ -5,10 +5,8 @@ import type {
   PlayerPosition,
   PlayerTilePosition,
 } from "@modules/player/player.types"
-import {
-  playerTileToWorldPosition,
-  playerWorldToTilePosition,
-} from "@modules/player/utils/player-tile-world-coordinates"
+import { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
+import { playerWorldToTilePosition } from "@modules/player/utils/player-tile-world-coordinates"
 import { create } from "zustand"
 
 type PlayerKinematics = {
@@ -75,7 +73,7 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
 
   commitRollEnd: (targetTile, orientationQuaternion) => {
     set({
-      position: playerTileToWorldPosition(targetTile),
+      position: playerRestingWorldPositionForTile(targetTile),
       tilePosition: { ...targetTile },
       orientationQuaternion: { ...orientationQuaternion },
       isRolling: false,
@@ -135,7 +133,7 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
       return {
         ...current,
         tilePosition,
-        position: playerTileToWorldPosition(tilePosition),
+        position: playerRestingWorldPositionForTile(tilePosition),
       }
     })
   },
@@ -143,7 +141,7 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
   snapWorldPositionToTiles: () => {
     set((current) => ({
       ...current,
-      position: playerTileToWorldPosition(current.tilePosition),
+      position: playerRestingWorldPositionForTile(current.tilePosition),
     }))
   },
 

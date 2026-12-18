@@ -115,12 +115,23 @@ export function playerPhysicsEnterSimulatedMode(
   body.wakeUp()
 }
 
-/** Zero-velocity dynamic placement for grounded idle (avoids handoff impulses). */
+/** Kinematic hold on voxel support — avoids Rapier contact gaps while idle. */
 export function playerPhysicsEnterGroundedIdleMode(
   body: RapierRigidBody,
   position: PlayerPosition,
   quaternion: Quaternion
 ): void {
+  playerPhysicsHoldGroundedIdlePose(body, position, quaternion)
+}
+
+export function playerPhysicsHoldGroundedIdlePose(
+  body: RapierRigidBody,
+  position: PlayerPosition,
+  quaternion: Quaternion
+): void {
+  body.setAngvel({ x: 0, y: 0, z: 0 }, true)
+  body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+  body.setBodyType(RAPIER_KINEMATIC_POSITION, true)
   body.setTranslation({ x: position.x, y: position.y, z: position.z }, true)
   body.setRotation(
     {
@@ -131,10 +142,6 @@ export function playerPhysicsEnterGroundedIdleMode(
     },
     true
   )
-  body.setAngvel({ x: 0, y: 0, z: 0 }, true)
-  body.setLinvel({ x: 0, y: 0, z: 0 }, true)
-  body.setBodyType(RAPIER_DYNAMIC, true)
-  body.sleep()
 }
 
 export function playerPhysicsReadPosition(
