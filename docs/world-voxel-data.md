@@ -23,4 +23,4 @@
 
 Chunking, meshing, Rapier colliders, terrain generators, and scene rendering. The live POC still uses layout bounds + player roll only; wiring a volume into the canvas is a later step.
 
-Tests: `modules/world/**/*.test.ts` via `npm test`.
+Tests: `modules/world/**/*.test.ts` via `pnpm test`.

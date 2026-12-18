@@ -61,5 +61,5 @@ See **`.cursor/rules/voxel-architecture.mdc`**. Cube footprint, grid coordinates
 
 ## Testing
 
-- Root **Vitest** (`vitest.config.ts`, `npm test`) runs `modules/**/*.test.ts`.
+- Root **Vitest** (`vitest.config.ts`, `pnpm test`) runs `modules/**/*.test.ts`.
 - Prefer colocated tests for pure domain logic (registry validation, coordinate math); apps/packages stay untested until needed.

@@ -2,6 +2,16 @@
 
 This is a Next.js monorepo template with shadcn/ui.
 
+## Package manager
+
+Use **[pnpm](https://pnpm.io/)** (see `packageManager` in root `package.json`). From the repo root:
+
+```bash
+corepack enable
+pnpm install
+pnpm dev
+```
+
 ## Adding components
 
 To add components to your app, run the following command at the root of your `web` app:
