@@ -1,9 +1,9 @@
 import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
-/** Device-neutral cardinal step (keyboard, touch, future gamepad). */
+/** Device-neutral cardinal step (keyboard, touch, gamepad). */
 export type PlayerInputDirection = "up" | "down" | "left" | "right"
 
-export type PlayerDirectionalInputSource = "keyboard" | "touch"
+export type PlayerDirectionalInputSource = "keyboard" | "touch" | "gamepad"
 
 export type PlayerDirectionalInputPending = {
   clear: (source?: PlayerDirectionalInputSource) => void

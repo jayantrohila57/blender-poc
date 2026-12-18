@@ -7,6 +7,7 @@ import {
 import {
   playerTouchInputActivePointerCount,
   playerTouchInputClear,
+  playerTouchInputE2ePress,
   playerTouchInputHandlePointerCancel,
   playerTouchInputHandlePointerDown,
   playerTouchInputHandlePointerUp,
@@ -20,6 +21,12 @@ describe("playerTouchInput", () => {
   beforeEach(() => {
     playerDirectionalInputClear()
     playerTouchInputResetState()
+  })
+
+  it("e2e press uses a dedicated pointer id", () => {
+    playerTouchInputE2ePress("left")
+    expect(playerDirectionalInputPeekPending()).toBe("left")
+    expect(playerTouchInputActivePointerCount()).toBe(0)
   })
 
   it("submits once per pointer down without repeat while held", () => {

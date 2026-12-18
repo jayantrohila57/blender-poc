@@ -6,7 +6,7 @@
 | ------ | ------- |
 | `pnpm test` | Vitest unit/integration tests under `modules/**/*.test.ts` |
 | `pnpm run test:coverage` | Same run with V8 coverage and **100%** thresholds on the included scope |
-| `pnpm run test:e2e` | Playwright shell, canvas, keyboard and touch movement regressions (`e2e/`) |
+| `pnpm run test:e2e` | Playwright shell, canvas, keyboard, touch, and gamepad movement regressions (`e2e/`) |
 | `pnpm run validate` | `typecheck` → `lint` → `test` → `test:coverage` → `build` |
 
 Coverage HTML report: `coverage/index.html` after `test:coverage`.
@@ -49,6 +49,7 @@ Directional input architecture, adapter boundaries, and regression test map: `do
 | Location | Reason |
 | -------- | ------ |
 | `player-compute-cube-roll-transform.ts` edge `cornerA` / `cornerB` guard | `localEdges` is a static valid table; guard retained for corrupt edits — marked `v8 ignore` |
+| `player-gamepad-input.ts` `connected[0] ?? null` / sticky `find` `?? null` | Length / `some` checks make the null arm unreachable — marked `v8 ignore` |
 
 ## Registry defensive branches
 

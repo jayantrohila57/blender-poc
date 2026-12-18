@@ -38,6 +38,7 @@ export function SceneIsometricCamera({
   const cameraRef = useRef<OrthographicCameraImpl>(null)
   const focusRef = useRef(sceneViewportFocusVector())
   const focusGoalRef = useRef(new Vector3())
+  const focusSampleRef = useRef(new Vector3())
 
   const cameraOffset = useMemo(() => {
     const eye = new Vector3(
@@ -76,7 +77,7 @@ export function SceneIsometricCamera({
         tracking.holdRestingCenterHeightDuringScriptedMovement,
       movementState: usePlayerStore.getState().movementState,
       restingCenterHeightMeters: VOXEL_CUBE_BODY.cubeCenterHeightMeters,
-      source: sceneViewportFocusVector(new Vector3()),
+      source: sceneViewportFocusVector(focusSampleRef.current),
       target: focusGoalRef.current,
     })
     sceneSmoothViewportFocus({

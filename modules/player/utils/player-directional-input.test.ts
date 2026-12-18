@@ -121,7 +121,10 @@ describe("playerDirectionalInput latest-wins pending", () => {
     playerDirectionalInputSubmit("right", "keyboard")
     playerDirectionalInputClear("touch")
     expect(playerDirectionalInputPeekPending()).toBe("right")
+    playerDirectionalInputSubmit("down", "gamepad")
     playerDirectionalInputClear("keyboard")
+    expect(playerDirectionalInputPeekPending()).toBe("down")
+    playerDirectionalInputClear("gamepad")
     expect(playerDirectionalInputPeekPending()).toBeNull()
   })
 

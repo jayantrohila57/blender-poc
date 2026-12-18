@@ -4,8 +4,11 @@ import {
   PLAYER_PHYSICS,
   PLAYER_WORLD,
   usePlayerCubeRoll,
+  usePlayerGamepadInputListeners,
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
+  usePlayerTouchInputListeners,
+  usePlayerStore,
 } from "@modules/player"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
 import { VOXEL_UNIT } from "@modules/voxel"
@@ -26,16 +29,31 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   const materialRef = useRef<MeshLambertMaterial>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
   usePlayerKeyboardInputListeners()
+  usePlayerTouchInputListeners()
+  usePlayerGamepadInputListeners()
   usePlayerCubeRoll(bodyRef)
   usePlayerLogicalMotionSync()
+  const movementState = usePlayerStore((state) => state.movementState)
+  const tilePosition = usePlayerStore((state) => state.tilePosition)
 
   useEffect(() => {
     const canvasRoot = document.getElementById(SCENE_CANVAS_ROOT_ID)
-    canvasRoot?.setAttribute("data-test-player-ready", "true")
-    return () => {
-      canvasRoot?.removeAttribute("data-test-player-ready")
+    if (!canvasRoot) {
+      return
     }
-  }, [])
+
+    canvasRoot.setAttribute("data-test-player-ready", "true")
+    canvasRoot.setAttribute("data-test-tile-x", String(tilePosition.tileX))
+    canvasRoot.setAttribute("data-test-tile-z", String(tilePosition.tileZ))
+    canvasRoot.setAttribute("data-test-movement-state", movementState)
+
+    return () => {
+      canvasRoot.removeAttribute("data-test-player-ready")
+      canvasRoot.removeAttribute("data-test-tile-x")
+      canvasRoot.removeAttribute("data-test-tile-z")
+      canvasRoot.removeAttribute("data-test-movement-state")
+    }
+  }, [movementState, tilePosition])
 
   useEffect(() => {
     if (!materialRef.current || color === "transparent") {

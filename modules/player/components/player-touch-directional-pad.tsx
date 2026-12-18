@@ -52,6 +52,10 @@ function PlayerTouchDirectionButton({
     playerTouchInputHandlePointerCancel(event.pointerId)
   }
 
+  function onLostPointerCapture(event: PointerEvent<HTMLButtonElement>) {
+    playerTouchInputHandlePointerCancel(event.pointerId)
+  }
+
   return (
     <Button
       aria-label={PLAYER_TOUCH_DIRECTION_LABELS[direction]}
@@ -60,6 +64,7 @@ function PlayerTouchDirectionButton({
         "touch-manipulation select-none bg-sidebar/90 text-sidebar-foreground border-sidebar-border shadow-sm backdrop-blur-sm"
       )}
       data-testid={PLAYER_TOUCH_DIRECTION_TEST_IDS[direction]}
+      onLostPointerCapture={onLostPointerCapture}
       onPointerCancel={onPointerCancel}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
