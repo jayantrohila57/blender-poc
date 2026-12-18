@@ -7,6 +7,8 @@ import {
   worldAttachGameSession,
   worldBindE2eTestApi,
   worldDetachGameSession,
+  worldPeekGameSession,
+  worldSubscribeActiveGameSession,
 } from "@modules/world"
 import {
   createContext,
@@ -39,12 +41,18 @@ export function SceneWorldRig({ children }: SceneWorldRigProps) {
     setSession(attached)
     const unbindE2e = worldBindE2eTestApi(attached)
     const unbindPlayerE2e = playerBindE2eTestApi(attached)
+    const unbindActiveSession = worldSubscribeActiveGameSession((next) => {
+      if (next) {
+        setSession(next)
+      }
+    })
 
     return () => {
+      unbindActiveSession()
       unbindE2e?.()
       unbindPlayerE2e()
       worldDetachGameSession()
-      setSession(null)
+      setSession(worldPeekGameSession())
     }
   }, [])
 

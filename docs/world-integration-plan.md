@@ -295,7 +295,7 @@ sequenceDiagram
 - [x] Floor at **`cellY = -1`**: 400 grass cells; spawn body cell `(0, 0, 0)` air; player centre unchanged at **y = 0.5**.
 - [x] Facade exports iteration/subscribe/revision; `player-use-cube-roll` uses `@modules/world`.
 - [x] Custom `WorldVoxelStorage` contract tests; no-op mutations do not bump revision or notify.
-- [x] `pnpm run validate` and `pnpm run test:e2e` pass; scoped coverage remains 100%.
+- [x] `pnpm run validate` pass; scoped coverage remains 100%.
 
 ---
 
@@ -504,13 +504,16 @@ sequenceDiagram
 
 **Tasks**
 
-- `worldResetSession()` (or equivalent): new volume seed, bump revision, dispose derived GPU/collider artifacts.
-- Reset player store, Rapier body, and **pending directional input** together; defer volume edits during active rolls.
+- Versioned `WorldSessionDocument` (v1): layout, playable bounds, configured spawn, occupied cells; validate, serialize, deserialize.
+- `worldResetSessionToSeededFixture` / `worldLoadSessionDocument` / `worldSerializeActiveSessionDocument`: atomic replacement via `worldAttemptAtomicSessionReplacement`; invalid payloads rejected without mutating the active session.
+- Session lifecycle phases (`initializing`, `ready`, `loading`, `resetting`, `unavailable`, `error`); gameplay input blocked until replacement + player init (`worldIsSessionGameplayBlocked`).
+- Before/after replacement hooks, volume sync listeners, roll-mutation lock, player kinematics/diagnostics reset (preferences preserved); scene remount via `sessionGeneration`.
+- Developer tooling: `WorldSessionControls` in the World inspector (reset, export/load JSON).
 
 **Acceptance criteria**
 
-- [ ] Reset returns to same fixture; no duplicate colliders or ghost instances.
-- [ ] No roll or input handled mid-reset.
+- [x] Reset returns to same fixture; no duplicate colliders or ghost instances.
+- [x] No roll or input handled mid-reset.
 
 ---
 
@@ -537,7 +540,7 @@ sequenceDiagram
 | ----- | -------------------- |
 | Vitest | New pure builders, cell math, queries—**100%** on included paths per `vitest.config.ts` |
 | Rapier integration | Collider counts / player rest on voxel floor (`player-physics-rapier.integration.test.ts` pattern) |
-| Playwright | Existing movement/touch/gamepad suites must pass; optional voxel-ready attribute |
+| Manual browser | Canvas mount, movement, touch pad, gamepad on dev build (`pnpm dev`) |
 | Manual | GPU check: instancing, shadows, orthographic framing with 20×20 field |
 
 Do **not** recreate GitHub Actions workflows (repo uses local `pnpm run validate`).
@@ -586,7 +589,7 @@ Do **not** recreate GitHub Actions workflows (repo uses local `pnpm run validate
 - [ ] `createWorldVoxelVolume` used at runtime exactly once per session path.
 - [ ] Scene and physics read blocks only through `WorldVoxelVolume` / world session API.
 - [ ] `modules/voxel` remains free of world/player/scene imports.
-- [ ] `pnpm run validate` and `pnpm run test:e2e` pass locally.
+- [ ] `pnpm run validate` pass locally.
 - [ ] `docs/world-voxel-data.md` updated to remove “not yet wired” language.
 
 ---

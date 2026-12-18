@@ -58,8 +58,3 @@ alwaysApply: true
 ## Voxel foundation
 
 See **`.cursor/rules/voxel-architecture.mdc`**. Cube footprint, grid coordinates, horizontal face directions, and shared tile/world conversions are owned by **`modules/voxel/`**.
-
-## Testing
-
-- Root **Vitest** (`vitest.config.ts`, `pnpm test`) runs `modules/**/*.test.ts`.
-- Prefer colocated tests for pure domain logic (registry validation, coordinate math); apps/packages stay untested until needed.

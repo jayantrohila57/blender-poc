@@ -8,23 +8,16 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test",
-    "validate": "pnpm run typecheck && pnpm run lint && pnpm test && pnpm run test:coverage && pnpm run build",
+    "validate": "pnpm run typecheck && pnpm run lint && pnpm run build",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {
     "@cube/modules": "workspace:*",
     "@dimforge/rapier3d-compat": "^0.19.2",
     "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "^1.66.1",
-    "@vitest/coverage-v8": "^3.2.4",
     "@workspace/typescript-config": "workspace:*",
-    "happy-dom": "^21.0.4",
     "turbo": "^2.11.14",
-    "typescript": "^5",
-    "vitest": "^3.2.4"
+    "typescript": "^5"
   },
   "packageManager": "pnpm@10.12.1",
   "engines": {

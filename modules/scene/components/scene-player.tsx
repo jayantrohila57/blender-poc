@@ -9,12 +9,18 @@ import {
   usePlayerWorldSessionInit,
   usePlayerTouchInputListeners,
   usePlayerStore,
+  playerBindWorldSessionHooks,
   playerInputPreferencesLoadFromStorage,
-  playerRestingWorldPositionForTile,
 } from "@modules/player"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
+import { sceneDerivePlayerAvailability } from "@modules/scene/utils/scene-derive-player-availability"
+import { sceneFloorCollidersReady } from "@modules/scene/utils/scene-floor-colliders-ready"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
+import {
+  worldPeekSessionLifecycle,
+  worldSubscribeSessionLifecycle,
+} from "@modules/world/utils/world-session-lifecycle"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
   CuboidCollider,
@@ -22,7 +28,7 @@ import {
   type RapierRigidBody,
   RigidBody,
 } from "@workspace/three"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useSyncExternalStore } from "react"
 
 type ScenePlayerProps = Readonly<{
   color: string
@@ -33,16 +39,32 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   const materialRef = useRef<MeshLambertMaterial>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
   const session = useSceneWorldSession()
-  const { colliderCount, hasVoxelFloor } = useSceneWorldVoxelSync()
-  const floorCollidersReady = hasVoxelFloor && colliderCount > 0
+  const syncState = useSceneWorldVoxelSync()
+  const floorReady = sceneFloorCollidersReady(syncState)
   const resolvedSpawnTile = session.getSpawnState().resolvedTile
   const spawnResolved = resolvedSpawnTile !== null
-  const spawnPosition = resolvedSpawnTile
-    ? playerRestingWorldPositionForTile(resolvedSpawnTile)
-    : { x: 0, y: 0.5, z: 0 }
+  const lifecyclePhase = useSyncExternalStore(
+    worldSubscribeSessionLifecycle,
+    worldPeekSessionLifecycle,
+    worldPeekSessionLifecycle
+  ).phase
+  const availability = sceneDerivePlayerAvailability({
+    lifecyclePhase,
+    spawnResolved,
+    floorReady,
+  })
+
+  const position = usePlayerStore((state) => state.position)
+  const movementState = usePlayerStore((state) => state.movementState)
+  const tilePosition = usePlayerStore((state) => state.tilePosition)
+  const sessionGeneration = session.getSessionGeneration()
 
   useEffect(() => {
     playerInputPreferencesLoadFromStorage()
+  }, [])
+
+  useEffect(() => {
+    return playerBindWorldSessionHooks()
   }, [])
 
   usePlayerKeyboardInputListeners()
@@ -50,10 +72,13 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   usePlayerGamepadInputListeners()
   usePlayerCubeRoll(bodyRef)
   usePlayerLogicalMotionSync()
-  usePlayerWorldSessionInit(bodyRef, session, floorCollidersReady)
-
-  const movementState = usePlayerStore((state) => state.movementState)
-  const tilePosition = usePlayerStore((state) => state.tilePosition)
+  usePlayerWorldSessionInit(
+    bodyRef,
+    session,
+    floorReady,
+    spawnResolved,
+    availability === "ready"
+  )
 
   useEffect(() => {
     const canvasRoot = document.getElementById(SCENE_CANVAS_ROOT_ID)
@@ -61,18 +86,37 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
       return
     }
 
-    canvasRoot.setAttribute("data-test-player-ready", "true")
-    canvasRoot.setAttribute("data-test-tile-x", String(tilePosition.tileX))
-    canvasRoot.setAttribute("data-test-tile-z", String(tilePosition.tileZ))
-    canvasRoot.setAttribute("data-test-movement-state", movementState)
-
-    return () => {
-      canvasRoot.removeAttribute("data-test-player-ready")
+    const playerReady = availability === "ready"
+    canvasRoot.setAttribute("data-test-player-availability", availability)
+    canvasRoot.setAttribute(
+      "data-test-player-ready",
+      playerReady ? "true" : "false"
+    )
+    canvasRoot.setAttribute("data-test-session-lifecycle", lifecyclePhase)
+    canvasRoot.setAttribute(
+      "data-test-session-generation",
+      String(sessionGeneration)
+    )
+    if (playerReady) {
+      canvasRoot.setAttribute("data-test-tile-x", String(tilePosition.tileX))
+      canvasRoot.setAttribute("data-test-tile-z", String(tilePosition.tileZ))
+      canvasRoot.setAttribute("data-test-movement-state", movementState)
+    } else {
       canvasRoot.removeAttribute("data-test-tile-x")
       canvasRoot.removeAttribute("data-test-tile-z")
       canvasRoot.removeAttribute("data-test-movement-state")
     }
-  }, [movementState, tilePosition])
+
+    return () => {
+      canvasRoot.removeAttribute("data-test-player-availability")
+      canvasRoot.removeAttribute("data-test-player-ready")
+      canvasRoot.removeAttribute("data-test-session-lifecycle")
+      canvasRoot.removeAttribute("data-test-session-generation")
+      canvasRoot.removeAttribute("data-test-tile-x")
+      canvasRoot.removeAttribute("data-test-tile-z")
+      canvasRoot.removeAttribute("data-test-movement-state")
+    }
+  }, [availability, lifecyclePhase, movementState, sessionGeneration, tilePosition])
 
   useEffect(() => {
     if (!materialRef.current || color === "transparent") {
@@ -82,7 +126,7 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
     materialRef.current.color.setStyle(color)
   }, [color])
 
-  if (!spawnResolved || !floorCollidersReady) {
+  if (availability !== "ready") {
     return null
   }
 
@@ -90,9 +134,10 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
     <RigidBody
       angularDamping={PLAYER_PHYSICS.angularDamping}
       colliders={false}
+      key={`player-session-${sessionGeneration}`}
       linearDamping={PLAYER_PHYSICS.linearDamping}
       mass={PLAYER_PHYSICS.massKilograms}
-      position={[spawnPosition.x, spawnPosition.y, spawnPosition.z]}
+      position={[position.x, position.y, position.z]}
       ref={bodyRef}
       type="kinematicPosition"
     >

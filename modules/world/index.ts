@@ -1,4 +1,5 @@
 export { WorldInspector } from "@modules/world/components/world-inspector"
+export { WorldSessionControls } from "@modules/world/components/world-session-controls"
 export { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 export { worldBindE2eTestApi } from "@modules/world/utils/world-e2e-test-api"
 export type { WorldE2eTestApi } from "@modules/world/utils/world-e2e-test-api"
@@ -19,8 +20,10 @@ export { worldDeriveRestingWorldPositionForTile } from "@modules/world/utils/wor
 export { worldEnumeratePlayableTiles } from "@modules/world/utils/world-enumerate-playable-tiles"
 export { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
 export {
+  worldAttemptAtomicSessionReplacement,
   worldAttachGameSession,
   worldCreateGameSession,
+  worldCreateGameSessionFromVolume,
   worldCreateIsolatedGameSession,
   worldCreateSnapshotFromSession,
   worldDetachGameSession,
@@ -30,6 +33,32 @@ export {
   worldPeekGameSession,
   worldPeekGameSessionAttachCount,
 } from "@modules/world/utils/world-game-session"
+export {
+  worldLoadSessionDocument,
+  worldResetSessionToSeededFixture,
+  worldSerializeActiveSessionDocument,
+} from "@modules/world/utils/world-reset-session"
+export {
+  worldDeserializeSessionDocument,
+} from "@modules/world/utils/world-deserialize-session-document"
+export {
+  worldSerializeDefaultSeededSessionDocument,
+  worldSerializeSessionDocument,
+  worldStringifySessionDocument,
+} from "@modules/world/utils/world-serialize-session-document"
+export { worldValidateSessionDocument } from "@modules/world/utils/world-validate-session-document"
+export {
+  worldIsSessionGameplayBlocked,
+  worldPeekSessionLifecycle,
+  worldSessionLifecycleMarkReady,
+  worldSubscribeSessionLifecycle,
+} from "@modules/world/utils/world-session-lifecycle"
+export {
+  worldRegisterSessionAfterReplace,
+  worldRegisterSessionBeforeReplace,
+} from "@modules/world/utils/world-session-replacement-hooks"
+export { worldRegisterVolumeSyncListener } from "@modules/world/utils/world-volume-sync-listeners"
+export { worldSubscribeActiveGameSession } from "@modules/world/utils/world-replace-active-game-session"
 export type { WorldInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldResolveBlockInstanceAppearance } from "@modules/world/utils/world-resolve-block-instance-appearance"
@@ -62,6 +91,7 @@ export {
   WORLD_DEFAULT_SPAWN_TILE,
   WORLD_FLOOR_CELL_Y,
   WORLD_LAYOUT,
+  WORLD_SEEDED_FLOOR_CELL_COUNT,
 } from "@modules/world/world.constants"
 export type {
   WorldGameSession,

@@ -23,7 +23,12 @@ import {
   worldFormatTileBounds,
   worldFormatTileCount,
 } from "@modules/world/utils/world-format-inspector"
+import { WorldSessionControls } from "@modules/world/components/world-session-controls"
 import { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
+import {
+  worldPeekSessionLifecycle,
+  worldSubscribeSessionLifecycle,
+} from "@modules/world/utils/world-session-lifecycle"
 import { worldSubscribeInspectorSnapshot } from "@modules/world/utils/world-inspector-snapshot-subscribe"
 import { worldIsActiveRollMutationLocked } from "@modules/world"
 import { useSyncExternalStore } from "react"
@@ -38,6 +43,11 @@ const WORLD_INSPECTOR_SECTIONS = [
 ] as const
 
 export function WorldInspector() {
+  const lifecycle = useSyncExternalStore(
+    worldSubscribeSessionLifecycle,
+    worldPeekSessionLifecycle,
+    worldPeekSessionLifecycle
+  )
   const snapshot = useSyncExternalStore(
     worldSubscribeInspectorSnapshot,
     worldReadInspectorSnapshot,
@@ -122,8 +132,13 @@ export function WorldInspector() {
                     ? "—"
                     : String(snapshot.voxelRevision),
               },
+              {
+                label: "Lifecycle",
+                value: lifecycle.phase,
+              },
             ]}
           />
+          <WorldSessionControls />
         </InspectorAccordionSection>
 
         <InspectorAccordionSection title="Voxels" value="voxels">

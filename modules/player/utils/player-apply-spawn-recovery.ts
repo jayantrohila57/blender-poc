@@ -26,12 +26,43 @@ export type PlayerApplySpawnRecoveryResult =
       tile: PlayerTilePosition | null
     }
 
+let lastRecoveryDiagnosticKey: string | null = null
+
+function playerRecoveryDiagnosticKey(
+  diagnostic: Parameters<typeof playerRecordSpawnRecoveryDiagnostic>[0]
+): string {
+  return [
+    diagnostic.status,
+    diagnostic.worldRevision,
+    diagnostic.fromTile!.tileX,
+    diagnostic.fromTile!.tileZ,
+    diagnostic.toTile?.tileX ?? "tx",
+    diagnostic.toTile?.tileZ ?? "tz",
+  ].join("|")
+}
+
+function playerMaybeRecordSpawnRecoveryDiagnostic(
+  diagnostic: Parameters<typeof playerRecordSpawnRecoveryDiagnostic>[0]
+): void {
+  const key = playerRecoveryDiagnosticKey(diagnostic)
+  if (key === lastRecoveryDiagnosticKey) {
+    return
+  }
+  lastRecoveryDiagnosticKey = key
+  playerRecordSpawnRecoveryDiagnostic(diagnostic)
+}
+
+/** @internal Test isolation */
+export function playerResetSpawnRecoveryDedupeForTests(): void {
+  lastRecoveryDiagnosticKey = null
+}
+
 export function playerApplySpawnRecovery(
   session: WorldGameSession
 ): PlayerApplySpawnRecoveryResult {
   const state = usePlayerStore.getState()
   if (state.movementState === "rolling" || state.movementState === "settling") {
-    playerRecordSpawnRecoveryDiagnostic({
+    playerMaybeRecordSpawnRecoveryDiagnostic({
       status: "skipped-active-roll",
       worldRevision: session.getRevision(),
       fromTile: { ...state.tilePosition },
@@ -50,7 +81,7 @@ export function playerApplySpawnRecovery(
 
   const resolvedTile = session.getSpawnState().resolvedTile
   if (!resolvedTile) {
-    playerRecordSpawnRecoveryDiagnostic({
+    playerMaybeRecordSpawnRecoveryDiagnostic({
       status: "no-valid-tile",
       worldRevision: session.getRevision(),
       fromTile: { ...state.tilePosition },
@@ -73,7 +104,7 @@ export function playerApplySpawnRecovery(
     speedMetersPerSecond: 0,
     isRolling: false,
   })
-  playerRecordSpawnRecoveryDiagnostic({
+  playerMaybeRecordSpawnRecoveryDiagnostic({
     status: "applied",
     worldRevision: session.getRevision(),
     fromTile: { ...state.tilePosition },
@@ -81,4 +112,10 @@ export function playerApplySpawnRecovery(
   })
 
   return { applied: true, status: "applied", tile: resolvedTile }
+}
+
+export function playerApplySpawnRecoveryIfNeeded(
+  session: WorldGameSession
+): PlayerApplySpawnRecoveryResult {
+  return playerApplySpawnRecovery(session)
 }

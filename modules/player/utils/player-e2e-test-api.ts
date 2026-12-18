@@ -1,6 +1,12 @@
-import type { VoxelBlockId, VoxelCellCoord } from "@modules/voxel"
 import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerApplySpawnRecovery } from "@modules/player/utils/player-apply-spawn-recovery"
+import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
+import {
+  type PlayerInputDirection,
+  playerDirectionalInputPeekPending,
+  playerDirectionalInputSubmit,
+} from "@modules/player/utils/player-directional-input"
+import type { VoxelBlockId, VoxelCellCoord } from "@modules/voxel"
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 
 function playerE2eEnabled(): boolean {
@@ -13,6 +19,9 @@ export type PlayerE2eTestApi = {
   placeBlock(cell: VoxelCellCoord, blockId: VoxelBlockId): void
   removeBlock(cell: VoxelCellCoord): boolean
   applySpawnRecovery(): ReturnType<typeof playerApplySpawnRecovery>
+  isGameplayInputBlocked(): boolean
+  submitDirection(direction: PlayerInputDirection): void
+  peekPendingDirection(): PlayerInputDirection | null
 }
 
 declare global {
@@ -21,9 +30,7 @@ declare global {
   }
 }
 
-export function playerBindE2eTestApi(
-  session: WorldGameSession
-): () => void {
+export function playerBindE2eTestApi(session: WorldGameSession): () => void {
   if (!playerE2eEnabled() || typeof window === "undefined") {
     return () => {}
   }
@@ -43,6 +50,15 @@ export function playerBindE2eTestApi(
     },
     applySpawnRecovery() {
       return playerApplySpawnRecovery(session)
+    },
+    isGameplayInputBlocked() {
+      return playerIsGameplayInputBlockedFromDocument()
+    },
+    submitDirection(direction) {
+      playerDirectionalInputSubmit(direction, "keyboard")
+    },
+    peekPendingDirection() {
+      return playerDirectionalInputPeekPending()
     },
   }
 

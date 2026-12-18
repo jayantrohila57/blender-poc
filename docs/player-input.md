@@ -65,7 +65,7 @@ All adapters stay mounted; switching is driven by the last **meaningful** `submi
 - Gamepad: `window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__`
 - Touch: `window.__PLAYER_TOUCH_E2E_PRESS__(direction)`
 
-Playwright starts the app with that flag via `playwright.config.ts`.
+Set `NEXT_PUBLIC_PLAYER_INPUT_E2E=1` on the build when you need injection hooks in a local browser build.
 
 ## Data flow
 
@@ -136,8 +136,6 @@ Mounted from `ShellSceneInset` when `usePlayerTouchPadVisible()` is true: user v
 ## Testing
 
 - Vitest: `player-input-device`, `player-touch-pad-visibility`, `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`
-- Playwright (local only): `pnpm run test:e2e` builds and starts `next start` on **port 3001** with `NEXT_PUBLIC_PLAYER_INPUT_E2E=1` (separate from `pnpm dev` on 3000).
-- Specs: `e2e/player-input-device.spec.ts`, `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts`, `e2e/player-gamepad.spec.ts`
 
 See `docs/testing-coverage.md` for coverage scope and local test commands.
 
@@ -161,8 +159,6 @@ Versioned JSON in `localStorage` (`PLAYER_INPUT_PREFERENCES_STORAGE_KEY`). Loade
 - Gamepad poll is ignored while the tab is hidden or the window lacks focus.
 - `playerInputDeviceGetSnapshot` returns defensive copies; preferences snapshots are cloned on read.
 - Production builds omit E2E injection hooks unless `NEXT_PUBLIC_PLAYER_INPUT_E2E=1`.
-- Playwright `forbidOnly: true` for local e2e runs.
-
 ## Out of scope (future)
 
 Vibration, camera controls, and per-game action remapping beyond rook cardinals remain future work.
@@ -171,11 +167,11 @@ Vibration, camera controls, and per-game action remapping beyond rook cardinals 
 
 | Check | Simulated (automated) | Physical device |
 | ----- | --------------------- | --------------- |
-| Keyboard / touch / gamepad adapters | Vitest + Playwright on port **3001** E2E build | Manual: USB gamepad, touchscreen, keyboard on dev (`pnpm dev`, port 3000) |
+| Keyboard / touch / gamepad adapters | Vitest | Manual: USB gamepad, touchscreen, keyboard on dev (`pnpm dev`) |
 | Controls settings + persistence | Vitest `player-input-preferences*` | Manual: Settings → Controls, reload page |
-| Viewports | `e2e/player-viewports.spec.ts` (390 / 834 / 1280) | Manual resize or device lab |
+| Viewports | N/A (manual) | Manual resize or device lab (390 / 834 / 1280) |
 | `useSyncExternalStore` snapshots | Stable cached snapshots in `player-input-preferences` / `player-input-device` | N/A |
 
-**Local commands:** `pnpm run validate`, `pnpm run test:e2e` (does not use port 3000; stop conflicting `next start` on 3001 if a prior e2e run hung).
+**Local commands:** `pnpm run validate`
 
 **Background gamepad:** polling pauses when `document.visibilityState === "hidden"`; `window` `blur` still clears via listeners (not `document.hasFocus()` — unreliable in headless automation).

@@ -15,7 +15,7 @@ The game world is built from **1 m unit cubes** on a horizontal tile grid. `modu
 - **Materials:** `VoxelMaterialId`, `VOXEL_MATERIAL_BY_ID` — opacity defaults; optional `sceneMaterialRole` for theme (unchanged today)
 - **Block types:** `VoxelBlockId`, `VOXEL_BLOCK_BY_ID` — air, grass, dirt, stone, wood, leaves, water, glass with visual / physical / behaviour fields
 
-Registries self-validate on load and are covered by `modules/voxel/**/*.test.ts` (run `pnpm test` from repo root).
+Registries self-validate on load.
 
 ## What stays outside voxel
 

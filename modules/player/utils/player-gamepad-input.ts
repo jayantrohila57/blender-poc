@@ -225,9 +225,11 @@ export function playerGamepadInputPoll(
   if (
     playerGamepadInputIsTestInjectionEnabled() &&
     typeof window !== "undefined" &&
-    window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__
+    "__PLAYER_GAMEPAD_TEST_SNAPSHOT__" in window
   ) {
-    playerGamepadInputPollSnapshot(window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__)
+    playerGamepadInputPollSnapshot(
+      window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__ ?? null
+    )
     return
   }
 

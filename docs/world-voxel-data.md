@@ -76,8 +76,23 @@ Runtime panels (`WorldInspector`, `PlayerInspector`) read **authoritative sessio
 
 Estimated **voxel draw calls** in the inspector reflect instanced batching heuristics, not live WebGL or Three.js renderer statistics.
 
+### Session load and reset (Phase 07.7)
+
+| Symbol | Role |
+| ------ | ---- |
+| `WorldSessionDocument` / `WORLD_SESSION_DOCUMENT_VERSION` | Serializable v1 snapshot: layout, bounds, spawn tile, occupied cells |
+| `worldValidateSessionDocument` | Strict schema validation with path-scoped issues |
+| `worldSerializeSessionDocument` / `worldDeserializeSessionDocument` | Round-trip volume + spawn configuration |
+| `worldSerializeDefaultSeededSessionDocument` | Canonical 20×20 grass-floor export |
+| `worldResetSessionToSeededFixture` | Atomic reset to the default seeded playfield |
+| `worldLoadSessionDocument` | Replace active session from JSON; rejects invalid data |
+| `worldSerializeActiveSessionDocument` | Export the live session |
+| `worldAttemptAtomicSessionReplacement` | Single entry for reset/load; roll-lock aware |
+| `worldPeekSessionLifecycle` / `worldSubscribeSessionLifecycle` | `initializing` → `ready` and transient `loading` / `resetting` |
+| `worldIsSessionGameplayBlocked` | Input gate during non-ready active phases |
+| `playerResetForWorldSession` / `playerBindWorldSessionHooks` | Store + hook cleanup on replacement (preferences retained) |
+| `WorldSessionControls` | Inspector reset / export / load JSON |
+
 ### Out of scope here
 
 Climbing/jumping/falling, terrain generators, chunk streaming, block-editing UI.
-
-Tests: `modules/world/**/*.test.ts` via `pnpm test`.

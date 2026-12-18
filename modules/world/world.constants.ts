@@ -12,6 +12,9 @@ export const WORLD_DEFAULT_SPAWN_TILE = {
   tileZ: 0,
 } as const satisfies VoxelTileCoord
 
+/** Grass floor cells placed by `worldSeedFlatPlayfieldFloor` on the default layout. */
+export const WORLD_SEEDED_FLOOR_CELL_COUNT = 400 as const
+
 export const WORLD_LAYOUT = {
   widthMeters: 20,
   depthMeters: 20,

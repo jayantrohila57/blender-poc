@@ -4,6 +4,7 @@ import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerInitFromWorldSpawn } from "@modules/player/utils/player-init-from-world-spawn"
 import { playerKinematicsResetSample } from "@modules/player/utils/player-kinematics-sampler"
 import { playerPhysicsEnterGroundedIdleMode } from "@modules/player/utils/player-physics-rigid-body"
+import { worldSessionLifecycleMarkReady } from "@modules/world/utils/world-session-lifecycle"
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 import type { RapierRigidBody } from "@workspace/three"
 import { Quaternion } from "@workspace/three"
@@ -11,16 +12,19 @@ import type { RefObject } from "react"
 import { useEffect, useRef } from "react"
 
 const spawnOrientationScratch = new Quaternion()
+const MAX_INIT_BODY_RETRY_FRAMES = 240
 
 export function usePlayerWorldSessionInit(
   bodyRef: RefObject<RapierRigidBody | null>,
   session: WorldGameSession,
-  floorCollidersReady: boolean
+  floorCollidersReady: boolean,
+  spawnResolved: boolean,
+  markLifecycleReady: boolean
 ): void {
   const initializedGenerationRef = useRef<number | null>(null)
 
   useEffect(() => {
-    if (!floorCollidersReady) {
+    if (!floorCollidersReady || !spawnResolved) {
       return
     }
 
@@ -29,10 +33,14 @@ export function usePlayerWorldSessionInit(
       return
     }
 
-    playerInitFromWorldSpawn(session)
+    const applied = playerInitFromWorldSpawn(session)
+    if (!applied) {
+      return
+    }
+
     initializedGenerationRef.current = generation
 
-    const snapBody = () => {
+    const snapBody = (): boolean => {
       const body = bodyRef.current
       if (!body) {
         return false
@@ -53,22 +61,37 @@ export function usePlayerWorldSessionInit(
       return true
     }
 
-    if (!snapBody()) {
-      let frame = 0
-      let animationFrame = 0
-      const retry = () => {
-        frame += 1
-        if (snapBody() || frame > 120) {
-          return
-        }
-        animationFrame = requestAnimationFrame(retry)
+    if (snapBody()) {
+      if (markLifecycleReady) {
+        worldSessionLifecycleMarkReady(generation)
       }
-      animationFrame = requestAnimationFrame(retry)
-      return () => {
-        cancelAnimationFrame(animationFrame)
-      }
+      return
     }
 
-    return undefined
-  }, [bodyRef, floorCollidersReady, session])
+    let frame = 0
+    let animationFrame = 0
+    const retry = () => {
+      frame += 1
+      if (snapBody()) {
+        if (markLifecycleReady) {
+          worldSessionLifecycleMarkReady(generation)
+        }
+        return
+      }
+      if (frame >= MAX_INIT_BODY_RETRY_FRAMES) {
+        return
+      }
+      animationFrame = requestAnimationFrame(retry)
+    }
+    animationFrame = requestAnimationFrame(retry)
+    return () => {
+      cancelAnimationFrame(animationFrame)
+    }
+  }, [
+    bodyRef,
+    floorCollidersReady,
+    markLifecycleReady,
+    session,
+    spawnResolved,
+  ])
 }
