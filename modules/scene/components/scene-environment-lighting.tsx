@@ -1,31 +1,38 @@
 "use client"
 
-import type { GameEnvironmentTokens } from "@modules/environment"
+import type { ResolvedEnvironmentLighting } from "@modules/environment/environment-lighting.types"
 
 type SceneEnvironmentLightingProps = Readonly<{
-  environment: GameEnvironmentTokens
+  lighting: ResolvedEnvironmentLighting
 }>
 
-/** Scene lighting/fog driven by `--game-*` environment tokens (not app theme). */
 export function SceneEnvironmentLighting({
-  environment,
+  lighting,
 }: SceneEnvironmentLightingProps) {
+  const { ambient, directional, fog } = lighting
+
   return (
     <>
-      <ambientLight
-        color={environment.ambientLight}
-        intensity={environment.ambientLightIntensity}
-      />
-      <directionalLight
-        color={environment.directionalLight}
-        intensity={environment.directionalLightIntensity}
-        position={[12, 18, 8]}
-      />
-      {environment.fogDensity > 0 ? (
-        <fogExp2
-          attach="fog"
-          args={[environment.fog, environment.fogDensity]}
+      {ambient.enabled ? (
+        <ambientLight color={ambient.color} intensity={ambient.intensity} />
+      ) : null}
+      {directional.enabled ? (
+        <directionalLight
+          castShadow={directional.castShadow}
+          color={directional.color}
+          intensity={directional.intensity}
+          position={directional.position}
+          shadow-mapSize={[directional.shadowMapSize, directional.shadowMapSize]}
+          shadow-camera-far={directional.shadowCameraSize * 4}
+          shadow-camera-left={-directional.shadowCameraSize}
+          shadow-camera-right={directional.shadowCameraSize}
+          shadow-camera-top={directional.shadowCameraSize}
+          shadow-camera-bottom={-directional.shadowCameraSize}
+          shadow-camera-near={0.5}
         />
+      ) : null}
+      {fog.enabled ? (
+        <fogExp2 attach="fog" args={[fog.color, fog.density]} />
       ) : null}
     </>
   )

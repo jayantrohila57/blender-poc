@@ -15,11 +15,21 @@ Application **theme** (light / dark / system) affects UI chrome only. The **game
 
 Defaults live in `ENVIRONMENT_DAYTIME_DEFAULT` and `:root` in `globals.css`. They are **not** redefined under `.dark`.
 
+## Lighting configuration
+
+Colours come from `--game-*` tokens; rig settings live in `ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT` (position, shadow map size, shadow toggle). `environmentResolveLighting(tokens)` merges both for `SceneEnvironmentLighting`.
+
+## Rendering configuration
+
+`SCENE_RENDERING_CONFIGURATION` in `modules/scene` owns antialiasing, tone mapping, DOF, bloom, SSAO, and quality caps. Post effects default **off**; DOF is designed to keep the player and playable tile radius sharp when enabled later.
+
 ## API
 
 - `EnvironmentGameTokensProvider` — applies default `--game-*` vars on `documentElement`
 - `environmentResolveActiveTokens()` — read active tokens for the canvas store
+- `environmentResolveLighting` — merge token colours with `ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT`
 - `environment-compose-profile` — hook for future time-of-day, weather, season, and biome modifiers
+- `SCENE_CAMERA_CONFIGURATION` / `SCENE_RENDERING_CONFIGURATION` — scene camera zoom + GL/post settings (see `modules/scene`)
 
 ## Voxel surfaces
 

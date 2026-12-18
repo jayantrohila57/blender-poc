@@ -1,7 +1,10 @@
 "use client"
 
+import { environmentResolveLighting } from "@modules/environment"
 import { ScenePhysicsProvider } from "@modules/physics"
 import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
+import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
+import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import {
   SCENE_CANVAS_LAYOUT,
@@ -13,7 +16,7 @@ import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
 import { VOXEL_MATERIAL_ROLE, voxelResolveSurfaceColorForRole } from "@modules/voxel"
 import { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 import { Canvas } from "@workspace/three"
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useMemo } from "react"
 
 const SceneCanvasBackground = lazy(() =>
   import("@modules/scene/components/scene-canvas-background").then(
@@ -53,6 +56,10 @@ export function SceneGameCanvasView({
   placement = "viewport",
 }: SceneGameCanvasViewProps) {
   const gameEnvironment = useSceneCanvasStore((state) => state.gameEnvironment)
+  const lighting = useMemo(
+    () => environmentResolveLighting(gameEnvironment),
+    [gameEnvironment]
+  )
 
   return (
     <div
@@ -61,11 +68,15 @@ export function SceneGameCanvasView({
       tabIndex={-1}
     >
       <Canvas
+        dpr={[1, SCENE_RENDERING_CONFIGURATION.pixelRatioCap]}
+        gl={{ antialias: SCENE_RENDERING_CONFIGURATION.antialias }}
         orthographic
+        shadows={lighting.directional.castShadow}
         style={{ width: "100%", height: "100%", display: "block" }}
       >
+        <SceneRenderSettings />
         <SceneIsometricCamera />
-        <SceneEnvironmentLighting environment={gameEnvironment} />
+        <SceneEnvironmentLighting lighting={lighting} />
         <Suspense fallback={null}>
           <SceneCanvasBackground color={gameEnvironment.canvasBackground} />
           <ScenePhysicsProvider>

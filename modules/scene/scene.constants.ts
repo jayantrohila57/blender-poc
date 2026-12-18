@@ -1,5 +1,6 @@
 import { PLAYER_WORLD } from "@modules/player"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
+import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
 import { SCENE_ISOMETRIC_CAMERA_RIG } from "@modules/scene/scene-isometric-camera.constants"
 import { WORLD_LAYOUT } from "@modules/world"
 
@@ -27,11 +28,11 @@ export const SCENE_PLAYER = {
 /** Classic isometric angles: 45° yaw, ~35.264° elevation (arctan(1/√2)). */
 export const SCENE_ISOMETRIC_CAMERA = {
   ...SCENE_ISOMETRIC_CAMERA_RIG,
-  far: 200,
+  far: SCENE_CAMERA_CONFIGURATION.clip.far,
   /** Default; prefer `sceneIsometricFrustumHeightMeters()` for responsive ground fit. */
-  frustumHeightMeters: 36.2,
+  frustumHeightMeters: SCENE_CAMERA_CONFIGURATION.frustumHeightMeters,
   lookAt: SCENE_PLAYER.position,
-  near: 0.1,
+  near: SCENE_CAMERA_CONFIGURATION.clip.near,
 } as const
 
 /** @deprecated Isometric game uses `SCENE_ISOMETRIC_CAMERA`; orbit sandbox only. */

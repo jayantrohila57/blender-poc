@@ -31,7 +31,8 @@ Add or change block types in `voxel-block-registry.ts` and materials in `voxel-m
 - **`modules/world`** — playfield layout (`WORLD_LAYOUT`), playable tile bounds, boundary collider **layout** derived from voxel + layout; sparse **`WorldVoxelVolume`** data (`docs/world-voxel-data.md`) using `VoxelCellCoord` + voxel block/face registries.
 - **`modules/player`** — input, roll animation, store; consumes voxel metrics; may re-export deprecated `player*` tile aliases.
 - **`modules/scene`** — rendering & camera; mesh sizes from `VOXEL_UNIT`; consumes `modules/environment` + voxel surface colours.
-- **`modules/environment`** — `--game-*` tokens, daytime profile, compose API for future atmosphere (no React in core utils).
+- **`modules/environment`** — `--game-*` tokens, daytime profile, `ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT`, compose API for future atmosphere (no React in core utils).
+- **Scene rendering** — `SCENE_CAMERA_CONFIGURATION`, `SCENE_RENDERING_CONFIGURATION` in `modules/scene`; independent of app theme.
 - **`modules/physics`** — Rapier `Physics` provider wrapper only (gravity timestep).
 - **`packages/three`** — Three/R3F/Rapier adapters; no game units.
 

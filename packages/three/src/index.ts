@@ -30,4 +30,11 @@ export type {
   MeshBasicMaterial,
   OrthographicCamera,
 } from "three"
-export { Color, MOUSE, Quaternion, Vector3 } from "three"
+export {
+  ACESFilmicToneMapping,
+  Color,
+  MOUSE,
+  NoToneMapping,
+  Quaternion,
+  Vector3,
+} from "three"
