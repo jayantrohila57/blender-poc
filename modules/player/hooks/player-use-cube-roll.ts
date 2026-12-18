@@ -10,7 +10,6 @@ import {
 } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
 import { playerKeyboardInputTakeQueuedRollIf } from "@modules/player/utils/player-keyboard-input"
-import { playerLerpWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
 import { VOXEL_CUBE_BODY, VOXEL_UNIT } from "@modules/voxel"
 import { worldCanApplyTileDelta } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import type { Mesh } from "@workspace/three"
@@ -20,12 +19,18 @@ import { useRef } from "react"
 
 const HALF_PI = Math.PI / 2
 const moveWorld = new Vector3()
-const identityQuaternion = new Quaternion()
+const orientationScratch = new Quaternion()
 
 function playerCanRollCardinal(direction: PlayerInputDirection): boolean {
   const tile = usePlayerStore.getState().tilePosition
   const delta = playerIsometricCardinalToTileDelta(direction)
   return worldCanApplyTileDelta(tile, delta)
+}
+
+function playerOrientationFromStore() {
+  const { x, y, z, w } = usePlayerStore.getState().orientationQuaternion
+  orientationScratch.set(x, y, z, w)
+  return orientationScratch
 }
 
 export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
@@ -35,9 +40,7 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
   const rollAnchorRef = useRef({ ...usePlayerStore.getState().position })
   const rollAngleRef = useRef(0)
   const isRollingRef = useRef(false)
-  const rollStartWorldRef = useRef<PlayerPosition>({
-    ...usePlayerStore.getState().position,
-  })
+  const accumulatedQuaternionRef = useRef(playerOrientationFromStore().clone())
   const rollEndWorldRef = useRef<PlayerPosition>({
     ...usePlayerStore.getState().position,
   })
@@ -47,10 +50,10 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
   const rollDurationSeconds = tileStep / PLAYER_WORLD.moveSpeedMetersPerSecond
   const rollAngularSpeed = HALF_PI / rollDurationSeconds
 
-  function applyRestPose(mesh: Mesh): void {
+  function applyStorePoseToMesh(mesh: Mesh): void {
     const { x, y, z } = usePlayerStore.getState().position
     mesh.position.set(x, y, z)
-    mesh.quaternion.identity()
+    mesh.quaternion.copy(accumulatedQuaternionRef.current)
   }
 
   function beginRoll(cardinal: PlayerInputDirection): void {
@@ -58,24 +61,44 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
     const worldDir = playerTileDeltaToWorldDirection(tileDelta)
     moveWorld.set(worldDir.x, 0, worldDir.z)
 
-    rollStartWorldRef.current = { ...usePlayerStore.getState().position }
-    rollAnchorRef.current = { ...rollStartWorldRef.current }
-    rollEndWorldRef.current = {
-      x: rollStartWorldRef.current.x + worldDir.x * tileStep,
-      y: rollStartWorldRef.current.y,
-      z: rollStartWorldRef.current.z + worldDir.z * tileStep,
-    }
+    accumulatedQuaternionRef.current.copy(playerOrientationFromStore())
+
+    rollAnchorRef.current = { ...usePlayerStore.getState().position }
     rollAngleRef.current = 0
     isRollingRef.current = true
     setRolling(true)
   }
 
   function completeRoll(mesh: Mesh): void {
-    commitRollEnd({ ...rollEndWorldRef.current })
+    const finalTransform = playerComputeCubeRollTransform({
+      anchor: rollAnchorRef.current,
+      accumulatedQuaternion: accumulatedQuaternionRef.current,
+      halfSizeMeters: halfSize,
+      moveWorld,
+      rollAngleRadians: HALF_PI,
+    })
+
+    accumulatedQuaternionRef.current.copy(finalTransform.quaternion)
+
+    rollEndWorldRef.current = {
+      x: finalTransform.position.x,
+      y: finalTransform.position.y,
+      z: finalTransform.position.z,
+    }
+
+    commitRollEnd(
+      { ...rollEndWorldRef.current },
+      {
+        x: finalTransform.quaternion.x,
+        y: finalTransform.quaternion.y,
+        z: finalTransform.quaternion.z,
+        w: finalTransform.quaternion.w,
+      }
+    )
 
     isRollingRef.current = false
     rollAngleRef.current = 0
-    applyRestPose(mesh)
+    applyStorePoseToMesh(mesh)
   }
 
   useFrame((_state, deltaSeconds) => {
@@ -90,23 +113,22 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
         rollAngleRef.current + rollAngularSpeed * deltaSeconds
       )
 
-      const progress = rollAngleRef.current / HALF_PI
-      const logicalPosition = playerLerpWorldPosition(
-        rollStartWorldRef.current,
-        rollEndWorldRef.current,
-        progress
-      )
-      setPosition(logicalPosition)
-      mesh.position.set(logicalPosition.x, logicalPosition.y, logicalPosition.z)
-
       const transform = playerComputeCubeRollTransform({
         anchor: rollAnchorRef.current,
-        accumulatedQuaternion: identityQuaternion,
+        accumulatedQuaternion: accumulatedQuaternionRef.current,
         halfSizeMeters: halfSize,
         moveWorld,
         rollAngleRadians: rollAngleRef.current,
       })
+
+      mesh.position.copy(transform.position)
       mesh.quaternion.copy(transform.quaternion)
+
+      setPosition({
+        x: transform.position.x,
+        y: transform.position.y,
+        z: transform.position.z,
+      })
 
       if (rollAngleRef.current >= HALF_PI - 1e-5) {
         completeRoll(mesh)
@@ -115,7 +137,7 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
       return
     }
 
-    applyRestPose(mesh)
+    applyStorePoseToMesh(mesh)
 
     const queuedRoll = playerKeyboardInputTakeQueuedRollIf(
       playerCanRollCardinal

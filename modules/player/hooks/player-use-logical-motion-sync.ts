@@ -11,10 +11,6 @@ export function usePlayerLogicalMotionSync(): void {
     const { isRolling } = usePlayerStore.getState()
 
     if (!isRolling) {
-      setKinematics({
-        speedMetersPerSecond: 0,
-        movementState: "idle",
-      })
       return
     }
 
