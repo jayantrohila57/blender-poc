@@ -1,28 +1,27 @@
+import { playerKeyboardBindingsDirectionForCode } from "@modules/player/utils/player-keyboard-bindings"
+import { playerInputPreferencesPeekKeyboard } from "@modules/player/utils/player-input-preferences"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import {
   playerDirectionalInputClear,
   playerDirectionalInputSubmit,
 } from "@modules/player/utils/player-directional-input"
+import { playerInputKeyCaptureIsActive } from "@modules/player/utils/player-input-key-capture"
 import { playerIsGameplayInputBlocked } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
 export type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 
-const KEY_CODE_TO_DIRECTION: Partial<Record<string, PlayerInputDirection>> = {
-  ArrowUp: "up",
-  ArrowDown: "down",
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  KeyA: "left",
-  KeyD: "right",
-  KeyS: "down",
-  KeyW: "up",
-}
-
 function directionFromKey(event: KeyboardEvent): PlayerInputDirection | null {
-  return KEY_CODE_TO_DIRECTION[event.code] ?? null
+  return playerKeyboardBindingsDirectionForCode(
+    event.code,
+    playerInputPreferencesPeekKeyboard()
+  )
 }
 
 export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
+  if (playerInputKeyCaptureIsActive()) {
+    return
+  }
+
   const direction = directionFromKey(event)
 
   if (playerIsGameplayInputBlocked(event.target)) {

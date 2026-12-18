@@ -84,6 +84,14 @@ describe("playerInputDevice", () => {
     expect(playerInputDevicePeekAvailability().keyboard).toBe(true)
   })
 
+  it("returns stable device snapshots until availability changes", () => {
+    playerInputDeviceSyncGamepadConnectionCount(2)
+    const before = playerInputDeviceGetSnapshot()
+    expect(playerInputDeviceGetSnapshot()).toBe(before)
+    playerInputDeviceSyncGamepadConnectionCount(3)
+    expect(playerInputDeviceGetSnapshot().availability.gamepadConnectedCount).toBe(3)
+  })
+
   it("ignores redundant touch capability sync", () => {
     const listener = vi.fn()
     playerInputDeviceSubscribe(listener)

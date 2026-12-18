@@ -9,6 +9,7 @@ import {
   usePlayerLogicalMotionSync,
   usePlayerTouchInputListeners,
   usePlayerStore,
+  playerInputPreferencesLoadFromStorage,
 } from "@modules/player"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
 import { VOXEL_UNIT } from "@modules/voxel"
@@ -28,6 +29,10 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   const bodyRef = useRef<RapierRigidBody>(null)
   const materialRef = useRef<MeshLambertMaterial>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
+  useEffect(() => {
+    playerInputPreferencesLoadFromStorage()
+  }, [])
+
   usePlayerKeyboardInputListeners()
   usePlayerTouchInputListeners()
   usePlayerGamepadInputListeners()

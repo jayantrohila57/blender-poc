@@ -11,6 +11,7 @@ import {
   playerGamepadInputClear,
   playerGamepadInputHandleDisconnect,
   playerGamepadInputIsDirectionEngaged,
+  playerGamepadInputPeekConnectedPadInfo,
   playerGamepadInputPoll,
   playerGamepadInputPollSnapshot,
   playerGamepadInputRequireHardwareQuiescence,
@@ -41,6 +42,7 @@ function upSnapshot(pressed: boolean): PlayerGamepadSnapshot {
 
 describe("playerGamepadInput", () => {
   beforeEach(() => {
+    vi.restoreAllMocks()
     playerDirectionalInputClear()
     playerGamepadInputResetState()
     window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__ = null
@@ -244,5 +246,18 @@ describe("playerGamepadInput", () => {
     playerGamepadInputPollSnapshot({ ...upSnapshot(true), index: 1 })
     expect(playerDirectionalInputPeekPending()).toBeNull()
     expect(playerGamepadInputRequiresHardwareQuiescence()).toBe(true)
+  })
+
+  it("ignores background polls while hidden or unfocused", () => {
+    playerGamepadInputPollSnapshot(upSnapshot(true))
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+    playerGamepadInputPoll(() => [])
+    expect(playerDirectionalInputPeekPending()).toBeNull()
+
+  })
+
+  it("tracks connected pad metadata for settings", () => {
+    playerGamepadInputPollSnapshot({ ...upSnapshot(false), id: "Pad 1" })
+    expect(playerGamepadInputPeekConnectedPadInfo()?.id).toBe("Pad 1")
   })
 })

@@ -15,6 +15,8 @@ import {
   playerGamepadCollectActiveDirections,
   playerGamepadSnapshotFromGamepad,
 } from "@modules/player/utils/player-gamepad-snapshot"
+import { playerGamepadStickThresholdsFromDeadZone } from "@modules/player/utils/player-gamepad-dead-zone"
+import { playerInputPreferencesPeekGamepad } from "@modules/player/utils/player-input-preferences"
 import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
 export type { PlayerGamepadSnapshot } from "@modules/player/utils/player-gamepad-snapshot"
@@ -25,6 +27,11 @@ let activeGamepadIndex: number | null = null
 let lastPolledPadIndex: number | null = null
 let requireHardwareQuiescence = false
 let wasGameplayBlocked = false
+let lastConnectedPadInfo: Readonly<{
+  id: string
+  index: number
+  mapping: string
+}> | null = null
 
 declare global {
   interface Window {
@@ -43,6 +50,15 @@ export function playerGamepadInputResetState(): void {
   lastPolledPadIndex = null
   requireHardwareQuiescence = false
   wasGameplayBlocked = false
+  lastConnectedPadInfo = null
+}
+
+export function playerGamepadInputPeekConnectedPadInfo(): Readonly<{
+  id: string
+  index: number
+  mapping: string
+}> | null {
+  return lastConnectedPadInfo
 }
 
 export function playerGamepadInputActiveGamepadIndex(): number | null {
@@ -153,6 +169,7 @@ export function playerGamepadInputPollSnapshot(
     engagedDirections.clear()
     stickLatch.latched = null
     activeGamepadIndex = null
+    lastConnectedPadInfo = null
     playerDirectionalInputClear("gamepad")
     return
   }
@@ -160,8 +177,20 @@ export function playerGamepadInputPollSnapshot(
   playerGamepadInputIsolatePadSwitch(snapshot.index)
   activeGamepadIndex = snapshot.index
   lastPolledPadIndex = snapshot.index
+  lastConnectedPadInfo = {
+    id: snapshot.id,
+    index: snapshot.index,
+    mapping: snapshot.mapping,
+  }
 
-  const active = playerGamepadCollectActiveDirections(snapshot, stickLatch)
+  const gamepadPrefs = playerInputPreferencesPeekGamepad()
+  const active = playerGamepadCollectActiveDirections(snapshot, stickLatch, {
+    stickThresholds: playerGamepadStickThresholdsFromDeadZone(
+      gamepadPrefs.deadZone
+    ),
+    useDpad: gamepadPrefs.useDpad,
+    useLeftStick: gamepadPrefs.useLeftStick,
+  })
   const allowSubmit = !requireHardwareQuiescence
   playerGamepadInputApplyActiveDirections(active, { allowSubmit })
 
@@ -170,9 +199,24 @@ export function playerGamepadInputPollSnapshot(
   }
 }
 
+function playerGamepadInputShouldIgnoreBackgroundPoll(): boolean {
+  if (typeof document === "undefined") {
+    return false
+  }
+
+  return document.visibilityState === "hidden"
+}
+
 export function playerGamepadInputPoll(
   readGamepads: () => readonly (Gamepad | null)[]
 ): void {
+  if (playerGamepadInputShouldIgnoreBackgroundPoll()) {
+    engagedDirections.clear()
+    stickLatch.latched = null
+    playerDirectionalInputClear("gamepad")
+    return
+  }
+
   const pads = readGamepads()
   const connectedCount = pads.filter((pad) => pad?.connected).length
 

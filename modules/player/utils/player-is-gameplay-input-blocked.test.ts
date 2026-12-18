@@ -1,9 +1,10 @@
+import { playerInputKeyCaptureBegin, playerInputKeyCaptureEnd } from "@modules/player/utils/player-input-key-capture"
 import {
   playerIsGameplayInputBlocked,
   playerIsGameplayInputBlockedFromDocument,
   playerIsGameplayOverlayActive,
 } from "@modules/player/utils/player-is-gameplay-input-blocked"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 // @vitest-environment happy-dom
 
@@ -32,6 +33,15 @@ describe("playerIsGameplayInputBlocked", () => {
     document.body.append(popup)
     expect(playerIsGameplayInputBlocked(null)).toBe(true)
     popup.remove()
+  })
+
+  it("blocks while key capture is active or the tab is hidden", () => {
+    playerInputKeyCaptureBegin()
+    expect(playerIsGameplayInputBlockedFromDocument()).toBe(true)
+    playerInputKeyCaptureEnd()
+
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+    expect(playerIsGameplayInputBlockedFromDocument()).toBe(true)
   })
 
   it("blocks when settings overlay is mounted", () => {

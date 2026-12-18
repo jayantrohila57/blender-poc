@@ -127,18 +127,33 @@ export function playerGamepadResolveStickCardinal(
   return direction
 }
 
+export type PlayerGamepadDirectionCollectOptions = Readonly<{
+  stickThresholds: Readonly<{ enterThreshold: number; exitThreshold: number }>
+  useDpad: boolean
+  useLeftStick: boolean
+}>
+
 export function playerGamepadCollectActiveDirections(
   snapshot: PlayerGamepadSnapshot,
-  latch: PlayerGamepadStickLatch
+  latch: PlayerGamepadStickLatch,
+  options?: PlayerGamepadDirectionCollectOptions
 ): Set<PlayerInputDirection> {
   const active = new Set<PlayerInputDirection>()
-  for (const direction of playerGamepadReadDpadDirections(snapshot)) {
-    active.add(direction)
+  if (options?.useDpad !== false) {
+    for (const direction of playerGamepadReadDpadDirections(snapshot)) {
+      active.add(direction)
+    }
   }
 
-  const stick = playerGamepadResolveStickCardinal(snapshot, latch)
-  if (stick) {
-    active.add(stick)
+  if (options?.useLeftStick !== false) {
+    const stick = playerGamepadResolveStickCardinal(
+      snapshot,
+      latch,
+      options?.stickThresholds
+    )
+    if (stick) {
+      active.add(stick)
+    }
   }
 
   return active

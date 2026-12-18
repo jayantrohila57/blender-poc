@@ -17,7 +17,25 @@ let availability: PlayerInputDeviceAvailability = { ...DEFAULT_AVAILABILITY }
 
 const listeners = new Set<() => void>()
 
+let cachedSnapshot: PlayerInputDeviceSnapshot = {
+  active: activeDevice,
+  availability: { ...availability },
+}
+
+export const playerInputDeviceServerSnapshot: PlayerInputDeviceSnapshot = {
+  active: null,
+  availability: { ...DEFAULT_AVAILABILITY },
+}
+
+function publishSnapshot(): void {
+  cachedSnapshot = {
+    active: activeDevice,
+    availability: { ...availability },
+  }
+}
+
 function emitChange(): void {
+  publishSnapshot()
   for (const listener of listeners) {
     listener()
   }
@@ -28,6 +46,7 @@ export function playerInputDeviceReset(
 ): void {
   activeDevice = null
   availability = { ...DEFAULT_AVAILABILITY, ...seedAvailability }
+  publishSnapshot()
 }
 
 export function playerInputDeviceSubscribe(listener: () => void): () => void {
@@ -42,14 +61,11 @@ export function playerInputDevicePeekActive(): PlayerInputDeviceKind | null {
 }
 
 export function playerInputDevicePeekAvailability(): PlayerInputDeviceAvailability {
-  return availability
+  return { ...availability }
 }
 
 export function playerInputDeviceGetSnapshot(): PlayerInputDeviceSnapshot {
-  return {
-    active: activeDevice,
-    availability,
-  }
+  return cachedSnapshot
 }
 
 export function playerInputDeviceNoteGameplayInput(

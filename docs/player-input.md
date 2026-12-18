@@ -55,7 +55,8 @@ Device-neutral cardinal stepping for cube rolls. Keyboard, touch, and gamepad ad
 | `playerInputDeviceGetSnapshot` / `PeekActive` / `PeekAvailability` | Active input method vs hardware availability (no React store) |
 | `playerInputDeviceNoteGameplayInput` | Called from `playerDirectionalInputSubmit` when a source is tagged |
 | `playerInputDeviceSyncGamepadConnectionCount` | Updated from gamepad poll (connected count, not active device) |
-| `playerTouchPadShouldShow` / `usePlayerTouchPadVisible` | Capability + viewport gating for the on-screen pad (hybrid touch, coarse pointer, active touch) |
+| `playerTouchPadShouldShow` / `usePlayerTouchPadVisible` | Preferences + capability gating (visibility mode, size, position) |
+| `usePlayerInputPreferences` / `PlayerSettingsControlsPanel` | Persisted controls + Settings → Controls UI |
 
 All adapters stay mounted; switching is driven by the last **meaningful** `submit` (latest-input-wins unchanged).
 
@@ -130,16 +131,51 @@ Keyboard blur uses full clear. Touch and gamepad use **source-aware** clear so a
 
 ## Touch pad UI
 
-Mounted from `ShellSceneInset` when `usePlayerTouchPadVisible()` is true: below `PLAYER_TOUCH_PAD.maxViewportWidthPx` (1279px) and the device reports coarse/touch capability, touch was the last active input, or an e2e build flag is set. Uses `touch-action: none` on the control grid to avoid scroll/zoom on the pad.
+Mounted from `ShellSceneInset` when `usePlayerTouchPadVisible()` is true: user visibility mode (`auto` / `always` / `hidden`), viewport breakpoint, touch/coarse signals (including large touchscreens), size/position preferences. Uses `touch-action: none` on the control grid.
 
 ## Testing
 
 - Vitest: `player-input-device`, `player-touch-pad-visibility`, `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`
-- Playwright (local only): `pnpm run test:e2e` starts `next start` on port 3000 after a production build with `NEXT_PUBLIC_PLAYER_INPUT_E2E=1`; it does not reuse `pnpm dev`.
+- Playwright (local only): `pnpm run test:e2e` builds and starts `next start` on **port 3001** with `NEXT_PUBLIC_PLAYER_INPUT_E2E=1` (separate from `pnpm dev` on 3000).
 - Specs: `e2e/player-input-device.spec.ts`, `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts`, `e2e/player-gamepad.spec.ts`
 
 See `docs/testing-coverage.md` for coverage scope and local test commands.
 
+## Input preferences (Phase 05)
+
+Versioned JSON in `localStorage` (`PLAYER_INPUT_PREFERENCES_STORAGE_KEY`). Loaded on `ScenePlayer` mount; changes apply immediately (no reload).
+
+| Area | Settings |
+| ---- | -------- |
+| Keyboard | Primary + secondary `KeyboardEvent.code` per direction; reserved-key and conflict validation |
+| Touch pad | Visibility `auto` \| `always` \| `hidden`; size; bottom-left / bottom-right |
+| Gamepad | D-pad / left stick toggles; stick dead zone; active pad id + mapping (read-only) |
+
+**Settings UI:** Shell → Settings → **Controls** (`PlayerSettingsControlsPanel`). Key binding capture uses `playerInputKeyCapture*` so gameplay handlers do not run while listening.
+
+**Reset:** Per-section reset + “Reset all controls”; `playerInputPreferencesPeekLastResetScope()` drives in-dialog notices.
+
+### Phase 04 hardening (shipped with Phase 05)
+
+- Touch capability synced on pointer / `maxTouchPoints` media changes; large touchscreens show the pad in `auto` when coarse touch is available above the narrow breakpoint.
+- Gamepad poll is ignored while the tab is hidden or the window lacks focus.
+- `playerInputDeviceGetSnapshot` returns defensive copies; preferences snapshots are cloned on read.
+- Production builds omit E2E injection hooks unless `NEXT_PUBLIC_PLAYER_INPUT_E2E=1`.
+- Playwright `forbidOnly: true` for local e2e runs.
+
 ## Out of scope (future)
 
-Button remapping, vibration, camera controls, and a controller settings UI are not implemented. Adapters should continue to map hardware → cardinals only and call `playerDirectionalInputSubmit` / source-aware `clear`.
+Vibration, camera controls, and per-game action remapping beyond rook cardinals remain future work.
+
+## Input system readiness (Phase 06)
+
+| Check | Simulated (automated) | Physical device |
+| ----- | --------------------- | --------------- |
+| Keyboard / touch / gamepad adapters | Vitest + Playwright on port **3001** E2E build | Manual: USB gamepad, touchscreen, keyboard on dev (`pnpm dev`, port 3000) |
+| Controls settings + persistence | Vitest `player-input-preferences*` | Manual: Settings → Controls, reload page |
+| Viewports | `e2e/player-viewports.spec.ts` (390 / 834 / 1280) | Manual resize or device lab |
+| `useSyncExternalStore` snapshots | Stable cached snapshots in `player-input-preferences` / `player-input-device` | N/A |
+
+**Local commands:** `pnpm run validate`, `pnpm run test:e2e` (does not use port 3000; stop conflicting `next start` on 3001 if a prior e2e run hung).
+
+**Background gamepad:** polling pauses when `document.visibilityState === "hidden"`; `window` `blur` still clears via listeners (not `document.hasFocus()` — unreliable in headless automation).

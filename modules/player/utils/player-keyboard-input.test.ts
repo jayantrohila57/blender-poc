@@ -4,6 +4,14 @@ import {
   playerDirectionalInputSubmit,
 } from "@modules/player/utils/player-directional-input"
 import {
+  playerInputKeyCaptureBegin,
+  playerInputKeyCaptureEnd,
+} from "@modules/player/utils/player-input-key-capture"
+import {
+  playerInputPreferencesReplaceKeyboard,
+} from "@modules/player/utils/player-input-preferences"
+import { PLAYER_KEYBOARD_DEFAULT_BINDINGS } from "@modules/player/player-input-preferences.constants"
+import {
   playerKeyboardInputClear,
   playerKeyboardInputHandleKeyDown,
   playerKeyboardInputHandleKeyUp,
@@ -28,6 +36,8 @@ function keyEvent(
 describe("playerKeyboardInput", () => {
   beforeEach(() => {
     playerDirectionalInputClear()
+    playerInputPreferencesReplaceKeyboard(PLAYER_KEYBOARD_DEFAULT_BINDINGS)
+    playerInputKeyCaptureEnd()
   })
 
   it("submits WASD directions and prevents default", () => {
@@ -82,6 +92,12 @@ describe("playerKeyboardInput", () => {
     const prevent = vi.spyOn(event, "preventDefault")
     playerKeyboardInputHandleKeyUp(event)
     expect(prevent).toHaveBeenCalled()
+  })
+
+  it("ignores keydown while key capture is active", () => {
+    playerInputKeyCaptureBegin()
+    playerKeyboardInputHandleKeyDown(keyEvent("keydown", "KeyW"))
+    expect(playerDirectionalInputHasPending()).toBe(false)
   })
 
   it("ignores keyup inside dialogs and unmapped keys", () => {

@@ -52,6 +52,16 @@ const ShellSettingsGamePanel = dynamic(
   { ssr: false }
 )
 
+const PlayerSettingsControlsPanel = dynamic(
+  () =>
+    import("@modules/player/components/player-settings-controls-panel").then(
+      (module) => ({
+        default: module.PlayerSettingsControlsPanel,
+      })
+    ),
+  { ssr: false }
+)
+
 function ShellSettingsPanelFallback() {
   return (
     <output className="text-muted-foreground block text-sm">Loading…</output>
@@ -69,6 +79,11 @@ function ShellSettingsTabPanels(): ReactNode {
       <TabsPanel className="min-w-0 outline-none" value="viewport">
         <Suspense fallback={<ShellSettingsPanelFallback />}>
           <SceneViewportSettingsPanel />
+        </Suspense>
+      </TabsPanel>
+      <TabsPanel className="min-w-0 outline-none" value="controls">
+        <Suspense fallback={<ShellSettingsPanelFallback />}>
+          <PlayerSettingsControlsPanel />
         </Suspense>
       </TabsPanel>
       <TabsPanel className="min-w-0 outline-none" value="game">

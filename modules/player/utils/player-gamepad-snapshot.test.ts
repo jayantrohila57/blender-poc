@@ -129,6 +129,34 @@ describe("playerGamepadSnapshot", () => {
     ).toBeNull()
   })
 
+  it("can ignore stick input when disabled in preferences", () => {
+    const active = playerGamepadCollectActiveDirections(
+      snapshot({ axes: [0.9, 0] }),
+      { latched: null },
+      {
+        stickThresholds: { enterThreshold: 0.45, exitThreshold: 0.25 },
+        useDpad: false,
+        useLeftStick: false,
+      }
+    )
+    expect(active.size).toBe(0)
+  })
+
+  it("honours directional source preferences when collecting", () => {
+    const buttons = emptyButtons()
+    buttons[12] = { pressed: true, value: 1 }
+    const dpadOnly = playerGamepadCollectActiveDirections(
+      snapshot({ buttons }),
+      { latched: null },
+      {
+        stickThresholds: { enterThreshold: 0.45, exitThreshold: 0.25 },
+        useDpad: true,
+        useLeftStick: false,
+      }
+    )
+    expect(dpadOnly.has("up")).toBe(true)
+  })
+
   it("collects stick and d-pad with d-pad taking set membership", () => {
     const buttons = emptyButtons()
     buttons[15] = { pressed: true, value: 1 }
