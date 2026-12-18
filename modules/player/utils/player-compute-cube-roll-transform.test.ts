@@ -36,6 +36,30 @@ function restingCentre(tileX: number, tileZ: number) {
 }
 
 describe("playerComputeCubeRollTransform", () => {
+  it("uses fallback pivot when edge scan cannot score a leading edge", () => {
+    const anchor = restingCentre(0, 0)
+    const result = playerComputeCubeRollTransform({
+      anchor,
+      accumulatedQuaternion: identity,
+      halfSizeMeters: 0,
+      moveWorld: new Vector3(1, 0, 0),
+      rollAngleRadians: HALF_PI,
+    })
+    expect(Number.isFinite(result.position.x)).toBe(true)
+  })
+
+  it("returns anchor pose when move vector has zero XZ length", () => {
+    const anchor = restingCentre(0, 0)
+    const result = playerComputeCubeRollTransform({
+      anchor,
+      accumulatedQuaternion: identity,
+      halfSizeMeters: half,
+      moveWorld: new Vector3(0, 0, 0),
+      rollAngleRadians: HALF_PI,
+    })
+    expect(result.position.x).toBeCloseTo(anchor.x)
+    expect(result.quaternion.w).toBeCloseTo(1)
+  })
   it.each(rookMoves)(
     "advances exactly one voxel along $name after 90° roll",
     ({ move }) => {
