@@ -1,6 +1,9 @@
 "use client"
 
-import { Separator } from "@workspace/ui/components/separator"
+import {
+  InspectorAccordion,
+  InspectorAccordionSection,
+} from "@modules/_shared/components/inspector-accordion"
 import dynamic from "next/dynamic"
 
 const PlayerInspector = dynamic(
@@ -19,27 +22,31 @@ const WorldInspector = dynamic(
   { ssr: false }
 )
 
-const SceneViewportInspector = dynamic(
-  () =>
-    import("@modules/scene/components/scene-viewport-inspector").then(
-      (module) => ({
-        default: module.SceneViewportInspector,
-      })
-    ),
-  { ssr: false }
-)
+const SHELL_INSPECTOR_PANELS = ["player", "world"] as const
 
 export function ShellSecondaryInspectors() {
   return (
     <div
-      className="flex w-full min-w-0 flex-col gap-6 group-data-[collapsible=icon]:hidden"
+      className="flex w-full min-w-0 flex-col group-data-[collapsible=icon]:hidden"
       data-slot="shell-secondary-inspectors"
     >
-      <PlayerInspector />
-      <Separator />
-      <WorldInspector />
-      <Separator />
-      <SceneViewportInspector />
+      <InspectorAccordion defaultOpen={[...SHELL_INSPECTOR_PANELS]}>
+        <InspectorAccordionSection
+          title="Player"
+          triggerClassName="text-base font-semibold"
+          value="player"
+        >
+          <PlayerInspector />
+        </InspectorAccordionSection>
+
+        <InspectorAccordionSection
+          title="World"
+          triggerClassName="text-base font-semibold"
+          value="world"
+        >
+          <WorldInspector />
+        </InspectorAccordionSection>
+      </InspectorAccordion>
     </div>
   )
 }

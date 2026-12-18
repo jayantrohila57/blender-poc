@@ -1,12 +1,10 @@
+import type {
+  VoxelTileCoord,
+  VoxelWorldPosition,
+} from "@modules/voxel"
+
 export type PlayerMovementState = "idle" | "moving"
 
-export type PlayerPosition = {
-  x: number
-  y: number
-  z: number
-}
+export type PlayerPosition = VoxelWorldPosition
 
-export type PlayerTilePosition = {
-  tileX: number
-  tileZ: number
-}
+export type PlayerTilePosition = VoxelTileCoord

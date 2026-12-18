@@ -1,5 +1,6 @@
 export { WorldInspector } from "@modules/world/components/world-inspector"
 export { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
+export { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 export { worldDeriveBoundaryColliderLayout } from "@modules/world/utils/world-derive-boundary-collider-layout"
 export {
   type WorldPlayableTileBounds,
@@ -10,9 +11,11 @@ export {
 export { worldDeriveTileCount } from "@modules/world/utils/world-derive-tile-count"
 export type { WorldInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
+export { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 export { WORLD_LAYOUT } from "@modules/world/world.constants"
-export { WORLD_BOUNDARY_PHYSICS } from "@modules/world/world-boundary.constants"
-export {
-  WORLD_GRID_ROLL,
-  WORLD_GRID_UNIT,
-} from "@modules/world/world-grid.constants"
+export type {
+  WorldVoxelCellNeighbors,
+  WorldVoxelCellSnapshot,
+  WorldVoxelStorage,
+  WorldVoxelVolume,
+} from "@modules/world/world-voxel.types"

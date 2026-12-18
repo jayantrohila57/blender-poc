@@ -2,19 +2,19 @@ import type {
   PlayerPosition,
   PlayerTilePosition,
 } from "@modules/player/player.types"
-import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
 import {
-  WORLD_GRID_ROLL,
-  WORLD_GRID_UNIT,
-} from "@modules/world/world-grid.constants"
+  VOXEL_CUBE_BODY,
+  VOXEL_UNIT,
+  voxelTileToWorldPosition,
+} from "@modules/voxel"
 
 export const PLAYER_WORLD = {
-  sizeMeters: WORLD_GRID_UNIT.cubeFootprintMeters,
-  rollDistanceMeters: WORLD_GRID_ROLL.distanceMeters,
-  cubeHalfExtentMeters: WORLD_GRID_ROLL.cubeHalfExtentMeters,
+  sizeMeters: VOXEL_UNIT.cubeFootprintMeters,
+  rollDistanceMeters: VOXEL_CUBE_BODY.rollDistanceMeters,
+  cubeHalfExtentMeters: VOXEL_CUBE_BODY.cubeHalfExtentMeters,
   initialTile: { tileX: 0, tileZ: 0 } satisfies PlayerTilePosition,
   /** Derived from initial tile — do not diverge from grid math. */
-  initialPosition: playerTileToWorldPosition({
+  initialPosition: voxelTileToWorldPosition({
     tileX: 0,
     tileZ: 0,
   }) satisfies PlayerPosition,

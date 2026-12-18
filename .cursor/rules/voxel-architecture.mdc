@@ -1,0 +1,50 @@
+---
+description: Voxel foundation — shared cube/grid/physics definitions in modules/voxel
+alwaysApply: true
+---
+
+# Voxel architecture
+
+## Single source of truth: `modules/voxel/`
+
+All **unit cube size**, **tile coordinates**, **horizontal face / rook deltas**, **resting cube body geometry**, **boundary collider tuning**, and **tile ↔ world math** live in `modules/voxel/`. Import via `@modules/voxel` (facade `index.ts` only).
+
+| Concern | Constants / API |
+| ------- | ----------------- |
+| 1 m cell & footprint | `VOXEL_UNIT` |
+| Cube centre height, half extent, roll step | `VOXEL_CUBE_BODY` |
+| ±X / ±Z tile steps | `VOXEL_FACE_*`, `VOXEL_HORIZONTAL_FACE_DELTAS` |
+| Theme-facing surface roles | `VOXEL_MATERIAL_ROLE` |
+| Playfield Rapier walls/floor | `VOXEL_BOUNDARY_PHYSICS` |
+| Positions & tiles | `VoxelWorldPosition`, `VoxelTileCoord`, `voxelTileToWorldPosition`, … |
+| 3D faces | `VoxelFaceId`, `VOXEL_FACE_BY_ID`, `voxelCellNeighbor`, `voxelValidateFaceRegistry` |
+| Block types | `VoxelBlockId`, `VOXEL_BLOCK_BY_ID`, `voxelGetBlockDefinition` |
+| Materials (data) | `VoxelMaterialId`, `VOXEL_MATERIAL_BY_ID` — not Three.js materials |
+
+Do **not** duplicate metres, tile size, half-extent values, or block/material literals in `player/`, `scene/`, or `world/`. Scene **theme colours** remain in `modules/theme`; voxel materials only store optional `sceneMaterialRole` bridges.
+
+Add or change block types in `voxel-block-registry.ts` and materials in `voxel-material-registry.ts`. Extend `modules/voxel/**/*.test.ts` when altering registry rules.
+
+## Module roles
+
+- **`modules/voxel`** — metric foundation only; no React, Zustand, Rapier components, or canvas.
+- **`modules/world`** — playfield layout (`WORLD_LAYOUT`), playable tile bounds, boundary collider **layout** derived from voxel + layout; sparse **`WorldVoxelVolume`** data (`docs/world-voxel-data.md`) using `VoxelCellCoord` + voxel block/face registries.
+- **`modules/player`** — input, roll animation, store; consumes voxel metrics; may re-export deprecated `player*` tile aliases.
+- **`modules/scene`** — rendering & camera; mesh sizes from `VOXEL_UNIT`.
+- **`modules/physics`** — Rapier `Physics` provider wrapper only (gravity timestep).
+- **`packages/three`** — Three/R3F/Rapier adapters; no game units.
+
+## Dependency direction
+
+```
+packages/*  ←  modules/voxel  ←  world | player | scene | physics
+                     ↑
+              (no imports from apps/)
+```
+
+`world` must not import `player` for types — use `VoxelTileCoord` from voxel.
+
+## Naming
+
+- Files: `voxel-<purpose>.constants.ts`, `voxel-<purpose>.types.ts`, `voxel-<verb>-<noun>.ts` under `utils/`.
+- Exported symbols: `VOXEL_*` for constants, `voxel*` for functions, `Voxel*` for types.

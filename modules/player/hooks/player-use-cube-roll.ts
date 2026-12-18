@@ -11,8 +11,8 @@ import {
 import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
 import { playerKeyboardInputTakeQueuedRollIf } from "@modules/player/utils/player-keyboard-input"
 import { playerLerpWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
+import { VOXEL_CUBE_BODY, VOXEL_UNIT } from "@modules/voxel"
 import { worldCanApplyTileDelta } from "@modules/world/utils/world-derive-playable-tile-bounds"
-import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
 import type { Mesh } from "@workspace/three"
 import { Quaternion, useFrame, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"
@@ -42,8 +42,8 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
     ...usePlayerStore.getState().position,
   })
 
-  const halfSize = PLAYER_WORLD.cubeHalfExtentMeters
-  const tileStep = WORLD_GRID_UNIT.tileSizeMeters
+  const halfSize = VOXEL_CUBE_BODY.cubeHalfExtentMeters
+  const tileStep = VOXEL_UNIT.tileSizeMeters
   const rollDurationSeconds = tileStep / PLAYER_WORLD.moveSpeedMetersPerSecond
   const rollAngularSpeed = HALF_PI / rollDurationSeconds
 

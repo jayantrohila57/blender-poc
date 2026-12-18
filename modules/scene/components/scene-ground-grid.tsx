@@ -1,7 +1,7 @@
 "use client"
 
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
-import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
+import { VOXEL_UNIT } from "@modules/voxel"
 import { useMemo } from "react"
 
 type SceneGroundGridProps = Readonly<{
@@ -48,7 +48,7 @@ export function SceneGroundGrid({
   sizeMeters = SCENE_CANVAS_LAYOUT.groundSizeMeters,
   elevationMeters = SCENE_CANVAS_LAYOUT.groundGridElevationMeters,
 }: SceneGroundGridProps) {
-  const stepMeters = WORLD_GRID_UNIT.tileSizeMeters
+  const stepMeters = VOXEL_UNIT.tileSizeMeters
 
   const linePositions = useMemo(
     () =>

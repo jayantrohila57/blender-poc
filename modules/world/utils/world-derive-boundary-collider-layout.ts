@@ -1,6 +1,5 @@
+import { VOXEL_BOUNDARY_PHYSICS, VOXEL_UNIT } from "@modules/voxel"
 import { WORLD_LAYOUT } from "@modules/world/world.constants"
-import { WORLD_BOUNDARY_PHYSICS } from "@modules/world/world-boundary.constants"
-import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
 
 export type WorldBoundaryWallCollider = {
   args: [number, number, number]
@@ -19,14 +18,14 @@ export type WorldBoundaryColliderLayout = {
 export function worldDeriveBoundaryColliderLayout(
   widthMeters = WORLD_LAYOUT.widthMeters,
   depthMeters = WORLD_LAYOUT.depthMeters,
-  cubeFootprintMeters = WORLD_GRID_UNIT.cubeFootprintMeters
+  cubeFootprintMeters = VOXEL_UNIT.cubeFootprintMeters
 ): WorldBoundaryColliderLayout {
   const halfWidth = widthMeters / 2
   const halfDepth = depthMeters / 2
   const cubeHalf = cubeFootprintMeters / 2
-  const wallT = WORLD_BOUNDARY_PHYSICS.wallHalfThicknessMeters
-  const wallY = WORLD_BOUNDARY_PHYSICS.wallHalfHeightMeters
-  const groundT = WORLD_BOUNDARY_PHYSICS.groundHalfThicknessMeters
+  const wallT = VOXEL_BOUNDARY_PHYSICS.wallHalfThicknessMeters
+  const wallY = VOXEL_BOUNDARY_PHYSICS.wallHalfHeightMeters
+  const groundT = VOXEL_BOUNDARY_PHYSICS.groundHalfThicknessMeters
 
   const playableHalfX = halfWidth - cubeHalf
   const playableHalfZ = halfDepth - cubeHalf

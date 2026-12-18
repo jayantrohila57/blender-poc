@@ -1,6 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import type { ReactNode } from "react"
 
 const ShellAppLayout = dynamic(
   () =>
@@ -19,10 +20,14 @@ const ShellAppLayout = dynamic(
   }
 )
 
-export function ShellPageClient() {
+type ShellPageClientProps = Readonly<{
+  children: ReactNode
+}>
+
+export function ShellPageClient({ children }: ShellPageClientProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ShellAppLayout />
+      <ShellAppLayout>{children}</ShellAppLayout>
     </div>
   )
 }

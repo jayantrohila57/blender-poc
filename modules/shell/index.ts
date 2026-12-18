@@ -1,1 +1,5 @@
+export { ShellAppLayout } from "@modules/shell/components/shell-app-layout"
+export { ShellInsetLayout } from "@modules/shell/components/shell-inset-layout"
 export { ShellPageClient } from "@modules/shell/components/shell-page-client"
+export { ShellSceneInset } from "@modules/shell/components/shell-scene-inset"
+export type { ShellInsetViewId } from "@modules/shell/shell.types"

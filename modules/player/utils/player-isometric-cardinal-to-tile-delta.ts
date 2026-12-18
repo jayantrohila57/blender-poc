@@ -2,13 +2,9 @@ import type { PlayerTilePosition } from "@modules/player/player.types"
 import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
 import { SCENE_ISOMETRIC_CAMERA_RIG } from "@modules/scene/scene-isometric-camera.constants"
 import { sceneComputeIsometricCameraPosition } from "@modules/scene/utils/scene-isometric-camera"
+import { VOXEL_HORIZONTAL_FACE_DELTAS } from "@modules/voxel"
 
-const ROOK_TILE_DELTAS: readonly PlayerTilePosition[] = [
-  { tileX: 1, tileZ: 0 },
-  { tileX: -1, tileZ: 0 },
-  { tileX: 0, tileZ: 1 },
-  { tileX: 0, tileZ: -1 },
-]
+const ROOK_TILE_DELTAS = VOXEL_HORIZONTAL_FACE_DELTAS
 
 function playerPickRookTileDelta(
   planarX: number,

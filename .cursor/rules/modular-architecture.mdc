@@ -28,7 +28,7 @@ alwaysApply: true
 
 ## `modules/`
 
-- One folder per domain: `modules/scene/`, `modules/theme/`, `modules/shell/`, etc.
+- One folder per domain: `modules/voxel/`, `modules/world/`, `modules/scene/`, `modules/theme/`, `modules/shell/`, etc.
 - Each module owns: **`components/`**, **`hooks/`**, **`stores/`**, **`utils/`**, **`constants` / `*.constants.ts`**, **`types` / `*.types.ts`**, optional **`index.ts`** (public API).
 - Shared cross-module code lives in `modules/_shared/` only when **at least two** modules need it.
 - Modules may import other modules via facades; prefer one direction (e.g. `theme` → `scene` for sync hooks, not the reverse unless unavoidable).
@@ -53,3 +53,12 @@ alwaysApply: true
 
 - Game/scene code lives under **`modules/scene/`** (and related modules).
 - Import R3F/Drei/Three through **`@workspace/three`** in module code, not directly from `three` / `@react-three/*` except inside `@workspace/three` itself.
+
+## Voxel foundation
+
+See **`.cursor/rules/voxel-architecture.mdc`**. Cube footprint, grid coordinates, horizontal face directions, and shared tile/world conversions are owned by **`modules/voxel/`**.
+
+## Testing
+
+- Root **Vitest** (`vitest.config.ts`, `npm test`) runs `modules/**/*.test.ts`.
+- Prefer colocated tests for pure domain logic (registry validation, coordinate math); apps/packages stay untested until needed.

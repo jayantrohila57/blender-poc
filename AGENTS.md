@@ -15,4 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **`apps/`** — routing, layouts, config, thin module composition.
 - Use public exports: `@workspace/*` package roots, `@modules/<name>` facades. No deep cross-module private imports.
 - Scene/R3F game code belongs in **`modules/scene/`**; consume **`@workspace/three`** for Three/R3F/Drei, not direct `three` packages in modules.
-- Follow `.cursor/rules/modular-architecture.mdc` for all new work.
+- **Voxel metrics** (1 m cube, tile coords, face deltas, body height, boundary physics, tile math, block/material/face registries) live in **`modules/voxel/`** — import `@modules/voxel`; do not hardcode cube/tile sizes elsewhere.
+- **World voxels:** sparse `WorldVoxelVolume` in `modules/world` — see `docs/world-voxel-data.md`; not yet wired to scene/physics.
+- **Unit tests:** Vitest at repo root (`npm test`); colocate `*.test.ts` under `modules/**` (see `docs/voxel-foundation.md`).
+- Follow `.cursor/rules/modular-architecture.mdc` and `.cursor/rules/voxel-architecture.mdc` for all new work.

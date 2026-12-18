@@ -5,7 +5,7 @@ import {
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
 } from "@modules/player"
-import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
+import { VOXEL_UNIT } from "@modules/voxel"
 import type { Mesh, MeshBasicMaterial } from "@workspace/three"
 import { useEffect, useRef } from "react"
 
@@ -16,7 +16,7 @@ type ScenePlayerProps = Readonly<{
 export function ScenePlayer({ color }: ScenePlayerProps) {
   const meshRef = useRef<Mesh>(null)
   const materialRef = useRef<MeshBasicMaterial>(null)
-  const footprintMeters = WORLD_GRID_UNIT.cubeFootprintMeters
+  const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
 
   usePlayerKeyboardInputListeners()
   usePlayerCubeRoll(meshRef)

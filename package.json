@@ -8,13 +8,15 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
+    "test": "vitest run",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@workspace/typescript-config": "*",
     "turbo": "^2.11.14",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.4"
   },
   "packageManager": "npm@11.21.3",
   "engines": {

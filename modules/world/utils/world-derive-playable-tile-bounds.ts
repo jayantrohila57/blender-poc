@@ -1,6 +1,6 @@
-import type { PlayerTilePosition } from "@modules/player/player.types"
+import type { VoxelTileCoord } from "@modules/voxel"
+import { VOXEL_UNIT } from "@modules/voxel"
 import { WORLD_LAYOUT } from "@modules/world/world.constants"
-import { WORLD_GRID_UNIT } from "@modules/world/world-grid.constants"
 
 export type WorldPlayableTileBounds = {
   minTileX: number
@@ -13,7 +13,7 @@ export type WorldPlayableTileBounds = {
 export function worldDerivePlayableTileBounds(
   widthMeters = WORLD_LAYOUT.widthMeters,
   depthMeters = WORLD_LAYOUT.depthMeters,
-  cubeFootprintMeters = WORLD_GRID_UNIT.cubeFootprintMeters,
+  cubeFootprintMeters = VOXEL_UNIT.cubeFootprintMeters,
   tileSizeMeters = WORLD_LAYOUT.tileSizeMeters
 ): WorldPlayableTileBounds {
   const halfWidth = widthMeters / 2
@@ -33,7 +33,7 @@ export function worldDerivePlayableTileBounds(
 }
 
 export function worldTileIsInsidePlayableBounds(
-  tile: PlayerTilePosition,
+  tile: VoxelTileCoord,
   bounds: WorldPlayableTileBounds = worldDerivePlayableTileBounds()
 ): boolean {
   return (
@@ -45,11 +45,11 @@ export function worldTileIsInsidePlayableBounds(
 }
 
 export function worldCanApplyTileDelta(
-  tile: PlayerTilePosition,
-  delta: PlayerTilePosition,
+  tile: VoxelTileCoord,
+  delta: VoxelTileCoord,
   bounds: WorldPlayableTileBounds = worldDerivePlayableTileBounds()
 ): boolean {
-  const nextTile: PlayerTilePosition = {
+  const nextTile: VoxelTileCoord = {
     tileX: tile.tileX + delta.tileX,
     tileZ: tile.tileZ + delta.tileZ,
   }
