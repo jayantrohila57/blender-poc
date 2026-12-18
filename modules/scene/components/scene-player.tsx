@@ -7,10 +7,12 @@ import {
   usePlayerGamepadInputListeners,
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
+  usePlayerSpawnGroundSnap,
   usePlayerTouchInputListeners,
   usePlayerStore,
   playerInputPreferencesLoadFromStorage,
 } from "@modules/player"
+import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
@@ -38,6 +40,8 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   usePlayerGamepadInputListeners()
   usePlayerCubeRoll(bodyRef)
   usePlayerLogicalMotionSync()
+  const { colliderCount, hasVoxelFloor } = useSceneWorldVoxelSync()
+  usePlayerSpawnGroundSnap(bodyRef, hasVoxelFloor && colliderCount > 0)
   const movementState = usePlayerStore((state) => state.movementState)
   const tilePosition = usePlayerStore((state) => state.tilePosition)
 
