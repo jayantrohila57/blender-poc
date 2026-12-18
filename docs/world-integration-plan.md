@@ -1,37 +1,530 @@
-# World integration plan — Phase 07.1
+# Phase 07 — World and Voxel Integration Plan
 
-Audit baseline: 98548e81db757689d426207f0e2a032266d1db4a. Static source review, not runtime validation.
+Architecture report for wiring `WorldVoxelVolume` into rendering, physics, and player movement. Findings are from a **static review** of the repository on `main` (through `96ae494` settings-page work, reconciled with the shorter plan already on `origin/main`). **No implementation** is included in this document.
 
-## Existing architecture
-- modules/voxel/index.ts and voxel-block-registry.ts: shared 1 m units, six faces, block/material registries. Collision and occupancy differ (water is stored but non-colliding).
-- modules/world/world-voxel.types.ts, utils/world-create-voxel-volume.ts and utils/world-sparse-voxel-storage.ts: injectable sparse Map storage; missing cells are air; no enumeration, revision, or subscriptions.
-- modules/world/world.constants.ts and utils/world-derive-playable-tile-bounds.ts: 20 x 20 m, tile indices -10 through 9 on both axes.
-- modules/voxel/utils/voxel-tile-world-coordinates.ts: X/Z centers are (index + 0.5) times tile size; player resting Y is fixed. Initial tile (0,0) corresponds to (0.5,0.5,0.5) m.
-- modules/world/components/world-physics-playfield.tsx and utils/world-derive-boundary-collider-layout.ts: fixed floor and four walls; wall inner faces appear at +/-9.5 m rather than +/-10 m, inconsistent with outermost tile footprints. Verify and correct with regression tests.
-- modules/scene/components/scene-player.tsx: dynamic Rapier body with explicit cuboid collider; controlled roll switches body mode.
-- modules/player/hooks/player-use-cube-roll.ts and utils/player-validate-roll-path.ts: bounds gate and five sampled roll poses; no voxel collision query. Horizontal extent check uses unrotated half-size and strict inward epsilon, which can reject legal edge landings. Review exact rotated extents and contact tolerance.
-- modules/scene/components/scene-isometric-camera.tsx: follows player, with fixed resting height during scripted rolls. Preserve for flat-world milestone.
+Related references: [`docs/voxel-foundation.md`](./voxel-foundation.md), [`docs/world-voxel-data.md`](./world-voxel-data.md), [`docs/environment.md`](./environment.md), [`docs/testing-coverage.md`](./testing-coverage.md).
 
-## Proposed architecture
-World owns one session-scoped volume and revisioned immutable snapshots; voxel owns coordinate math and registry semantics; scene derives render instances; physics derives fixed colliders; player queries world traversal and validates swept roll geometry before starting. No reverse dependency from world to player or scene. Use public module facades; existing deep world import in player roll hook should be replaced.
+---
 
-Data flow: level definition -> validated volume -> revision/snapshot -> render and collider projections; input -> player roll gate -> world occupancy/collision query -> controlled roll -> logical tile commit.
+## 1. Goals
 
-Proposed coordinate convention: cell (x,y,z) occupies [x,x+1] x [y,y+1] x [z,z+1] in shared unit meters; floor layer y=-1, obstacle layer y=0. Explicitly test negative coordinates and boundaries. Keep flat player movement initially; no climbing, falling, editing during roll, or arbitrary elevation until separately designed. Keep existing floor as temporary support, not duplicate voxel floor colliders.
+1. Make **`WorldVoxelVolume`** the **single authoritative** representation of placed blocks (sparse lattice).
+2. **Derive** visible meshes and Rapier colliders from that volume—no parallel block maps in `scene` or `physics`.
+3. Preserve **`modules/voxel`** as the metric and registry foundation; preserve **`WORLD_LAYOUT`** as the playfield envelope until layout itself becomes data-driven.
+4. Keep module boundaries: `world` owns data and layout; `scene` renders; `physics` wraps Rapier; `player` consumes world queries for movement rules.
 
-## Implementation sequence
-| Phase | Work and acceptance |
-| --- | --- |
-| 07.2 | Extend storage/volume with occupied-cell enumeration, stable revision snapshots and subscriptions; no-op writes do not emit, air never enumerated, custom storage contract tested. Add cell/world conversions in voxel. Create deterministic session fixture with safe spawn. |
-| 07.3 | Scene renders fixture from volume snapshots, grouped by material; honor opacity and color registry. No per-frame rebuilding; test placement and removal projection, manual visual check. |
-| 07.4 | Derive fixed collider descriptors only for collision-enabled blocks, using registry friction and shared dimensions. Avoid duplicate floor geometry. Verify wall alignment and Rapier contacts. |
-| 07.5 | Inject world traversal into player gate; reject blocked destination and swept rotated-cube collisions, including overhead and adjacent geometry; allow touching support without penetration. Do not rely on five samples alone for arbitrary obstacle safety. Test legal edge rolls, blocked rolls, latest-input-wins and all adapters. |
-| 07.6 | Validate level bounds and spawn support/clearance. Preserve initial flat coordinate semantics. Test all four edges and invalid spawn. |
-| 07.7 | Add deterministic session load/reset; clear pending input and roll state, reset body/store together, dispose old meshes/colliders, reject or defer edits during active rolls. |
-| 07.8 | Measure draw calls, collider counts, allocations and frame times on representative fixture; optimize only measured bottlenecks. Add local browser regressions and manual GPU/device checks. |
+---
 
-## Files and tests
-Primary existing files are listed above. New pure helpers belong in modules/voxel/utils and modules/world/utils; scene projection components belong in modules/scene; player traversal integration belongs in modules/player. Exact new filenames are implementation decisions. Keep package wrappers free of game logic. Add colocated tests for all new game-domain logic, including storage contract, revisions, transforms, registry collision semantics, projection parity, spawn, sweep and reset. Preserve 100% scoped coverage without expanding exclusions. Run pnpm run validate and pnpm run test:e2e locally; do not add CI. Browser inspector assertions do not prove GPU appearance or physical poses; manual visual and Rapier integration checks are required.
+## 2. Current architecture
 
-## Scope and limitations
-Start with 07.2 only. No chunk streaming, greedy meshing, terrain generation, persistence, level editor, vertical movement or gameplay objectives yet. The coordinate convention, flat-world milestone and temporary floor strategy are proposed decisions, not existing behavior. Static review covered the core files listed above, not every repository file or physical input test. No application code changed and no local tests executed.
+### 2.1 Module dependency graph (today)
+
+```mermaid
+flowchart TB
+  subgraph packages
+    three["@workspace/three"]
+  end
+  voxel["modules/voxel"]
+  world["modules/world"]
+  physics["modules/physics"]
+  environment["modules/environment"]
+  player["modules/player"]
+  scene["modules/scene"]
+  world --> voxel
+  player --> voxel
+  player --> world
+  player --> physics
+  scene --> voxel
+  scene --> world
+  scene --> physics
+  scene --> environment
+  scene --> player
+  physics --> three
+  world --> three
+  scene --> three
+```
+
+**Notable cross-module couplings**
+
+| From | To | What |
+| ---- | -- | ---- |
+| `scene` | `player` | `PLAYER_WORLD` in `scene.constants.ts`; camera focus reads `usePlayerStore` (`scene-viewport-focus.ts`) |
+| `scene` | `world` | `WorldPhysicsPlayfield`, `WORLD_LAYOUT` via `SCENE_CANVAS_LAYOUT` |
+| `player` | `world` | `worldCanApplyTileDelta`, `WORLD_LAYOUT` in roll validation |
+| `world` | — | **No** `WorldVoxelVolume` instance in runtime / React tree |
+
+`world` does **not** import `player` or `scene` (correct).
+
+### 2.2 Coordinate systems
+
+Three related spaces exist; only two are fully bridged in code today.
+
+| Space | Type / API | Origin & axes | Used by |
+| ----- | ---------- | ------------- | ------- |
+| **Tile** | `VoxelTileCoord` `{ tileX, tileZ }` | Horizontal grid; centre at `(tileX + 0.5, y, tileZ + 0.5) * tileSize` via `voxelTileToWorldPosition` | Player store, roll stepping, playable bounds |
+| **World (metres)** | `VoxelWorldPosition` `{ x, y, z }` | Ground plane at **y = 0**; cube centre at `VOXEL_CUBE_BODY.cubeCenterHeightMeters` (0.5 m for 1 m cells) | Rapier poses, camera focus, roll animation |
+| **Cell** | `VoxelCellCoord` `{ cellX, cellY, cellZ }` | Integer lattice for **sparse voxels**; supports negative indices and arbitrary `cellY` | `WorldVoxelVolume` only |
+
+**Tile ↔ world** — implemented in `modules/voxel/utils/voxel-tile-world-coordinates.ts`:
+
+- `tileSizeMeters` and `cubeFootprintMeters` come from `VOXEL_UNIT` (1 m).
+- `voxelWorldToTilePosition` uses `floor(x / tileSize)` (and z).
+
+**Cell ↔ world** — **not implemented**. Convention to adopt (aligned with existing tile math):
+
+- One unit cell occupies world `[cellX, cellX + 1] × [cellY, cellY + 1] × [cellZ, cellZ + 1]` in metres.
+- Block **mesh centre**: `(cellX + 0.5, cellY + 0.5, cellZ + 0.5)`.
+- Surface **tile** for a player resting on a floor cell: `tileX === cellX`, `tileZ === cellZ`; player `y` stays tied to `VOXEL_CUBE_BODY.cubeCenterHeightMeters` on the **top** of the support cell.
+- **`cellY` for the floor layer is not fixed in code today** — pick one convention in Phase 07.1 (e.g. floor block with bottom at `y = 0` ⇒ `cellY = 0` and top at `y = 1`) and lock it with unit tests at negative indices.
+
+**Playable tiles** for the default 20×20 m field: `worldDerivePlayableTileBounds()` yields centre indices **−10…9** on both axes (initial tile `(0, 0)` → world centre `(0.5, 0.5, 0.5)` m).
+
+Add **`voxelCellToWorldPosition`** / **`voxelWorldToCellCoord`** in **`modules/voxel`** during Phase 07—do not duplicate in `scene`.
+
+### 2.3 What each module owns today
+
+#### `modules/voxel`
+
+- **Metrics:** `VOXEL_UNIT`, `VOXEL_CUBE_BODY`, `VOXEL_BOUNDARY_PHYSICS`, face deltas, tile/world math.
+- **Registries:** blocks (`physical.collision`, `visual.materialId`), materials (`surfaceColor`, opacity), faces (`voxelCellNeighbor`).
+- **No React, no Rapier, no volume state.**
+
+#### `modules/world`
+
+| Asset | Status |
+| ----- | ------ |
+| `WORLD_LAYOUT` | 20×20 m playfield, 1 m tiles, grid visibility |
+| `worldDerivePlayableTileBounds` / `worldCanApplyTileDelta` | Tile index limits for cube **centre** inside footprint |
+| `worldDeriveBoundaryColliderLayout` | Floor + four walls (Rapier cuboids) |
+| `createWorldVoxelVolume` / `createWorldSparseVoxelStorage` | Sparse API; **only used in unit tests** |
+| `WorldInspector` | Reads **layout** snapshot only—not voxel counts |
+| `WorldPhysicsPlayfield` | Boundary colliders only |
+
+`WorldVoxelStorage` supports `readBlock` / `writeBlock` / `clearBlock` only—**no iteration**, **no change events**.
+
+#### `modules/scene`
+
+Runtime stack in `scene-game-canvas-view.tsx`:
+
+1. `ScenePhysicsProvider` (`modules/physics`)
+2. `SceneWorldRig` (passthrough fragment)
+3. `WorldPhysicsPlayfield` — boundary colliders
+4. `SceneGroundPlane` — single `planeGeometry` sized from `WORLD_LAYOUT.widthMeters` (square plane, not depth-aware mesh)
+5. `SceneGroundGrid` — line overlay from `WORLD_LAYOUT`
+6. `ScenePlayer` — 1 m `boxGeometry`, Lambert material colour from `VOXEL_MATERIAL_ROLE.playerCube`
+
+There is **no** voxel meshing, instancing, or block scene graph.
+
+#### `modules/physics`
+
+- `PHYSICS_WORLD` gravity and fixed timestep.
+- `ScenePhysicsProvider` → `@workspace/three` `Physics` wrapper only.
+
+#### `modules/player`
+
+- **Logical grid:** Zustand `tilePosition` + `position`; rolls move one rook step via `voxelAddTileDelta` / isometric facing map.
+- **Bounds:** `worldCanApplyTileDelta` before roll starts (`player-use-cube-roll.ts`).
+- **Kinematics:** `playerValidateControlledRollPath` samples roll arc; enforces **flat ground** `GROUND_Y = 0` and **axis-aligned playfield** extents from `WORLD_LAYOUT` (duplicated math vs `worldDerivePlayableTileBounds`, not shared with voxels).
+- **Physics:** Dynamic `RigidBody` + cuboid collider; controlled roll drives kinematic poses then handoff.
+
+Player does **not** query `WorldVoxelVolume` for obstacles, steps, or drops.
+
+#### Materials (rendering)
+
+- **Gameplay mesh colours:** `voxel-material-registry` → `voxelResolveSurfaceColorForRole` / `voxelResolveMaterialSurfaceColor` (used for ground fill and player cube).
+- **Shell / sky / grid overlay:** `modules/environment` (`--game-*`); independent of block IDs.
+
+---
+
+## 3. Identified gaps
+
+| # | Gap | Impact |
+| - | --- | ------ |
+| G1 | No runtime **`WorldVoxelVolume` singleton** or provider | Scene and physics cannot share authoritative data |
+| G2 | Storage has **no enumeration** / subscription | Cannot mesh or rebuild colliders efficiently |
+| G3 | **Cell ↔ world** conversions missing | Cannot place meshes or colliders at cell positions |
+| G4 | Ground is **decorative plane** + boundary physics; **not** voxel-backed | Visual/physical mismatch if blocks are added |
+| G5 | **No per-block Rapier colliders** | `voxelGetBlockDefinition().physical.collision` unused |
+| G6 | Roll validation assumes **infinite flat floor** at y = 0 | Cannot climb, fall, or bump voxel edges |
+| G7 | `player-validate-roll-path` duplicates **playfield AABB** vs `worldDerivePlayableTileBounds` | Drift risk when layout changes |
+| G8 | `SceneGroundPlane` uses `widthMeters` for both plane axes | Depth is `WORLD_LAYOUT.depthMeters` in constants but plane is square (`groundSizeMeters` only) |
+| G9 | `player-use-cube-roll` imports **`@modules/world/utils/...`** deep path | Should use `@modules/world` facade per architecture rules |
+| G10 | `scene.constants` imports **`PLAYER_WORLD`** from `@modules/player` | Scene coupled to player for initial camera anchor |
+| G11 | No **initial world seed** (flat grass layer, bedrock, etc.) | Volume always empty at runtime |
+| G12 | Inspector shows **no voxel stats** | Operators cannot see block count or dirty regions |
+| G13 | Boundary **wall inner faces** at playable inset (≈ ±9.5 m) vs tile indices −10…9 | May disagree with outermost cube footprints—verify when voxel walls replace boundaries |
+| G14 | Roll path **horizontal** check uses axis-aligned half-extent + inward epsilon | May reject legal **edge** rolls under rotation—review rotated AABB / contact tolerance |
+| G15 | Blocks like **water** may be stored but `physical.collision === false` | Collider builder must use registry flags, not mere occupancy |
+| G16 | No **revision / snapshot** semantics on writes | Undefined no-op write behavior; air must never appear in enumeration |
+
+---
+
+## 4. Proposed architecture
+
+### 4.1 Single source of truth
+
+Introduce a **world session** owned by `modules/world`:
+
+- Hold one `WorldVoxelVolume` instance created via `createWorldVoxelVolume(storage)`.
+- Expose **read** API to all consumers (`getBlockId`, `isOccupied`, `getNeighbors`).
+- Expose **mutations** through the same API (`placeBlock`, …)—future editing tools call here only.
+- Optional: thin **Zustand store** or `worldSubscribe(blockChange)` for React/R3F invalidation—not a second copy of block data.
+
+```mermaid
+flowchart LR
+  subgraph world_module [modules/world]
+    volume["WorldVoxelVolume"]
+    seed["worldSeedDefaultPlayfield()"]
+    subscribe["worldSubscribe / version bump"]
+    volume --> subscribe
+    seed --> volume
+  end
+  scene_mesh["scene: mesh builder"]
+  world_phys["world: voxel colliders"]
+  player_roll["player: roll queries"]
+  volume --> scene_mesh
+  volume --> world_phys
+  volume --> player_roll
+```
+
+**Do not** cache block IDs in `scene` or `player` stores. At most cache **derived** GPU buffers or collider handles keyed by a `worldRevision` counter.
+
+### 4.2 Derived views (stateless builders)
+
+| Consumer | Derived artifact | Invalidation |
+| -------- | ---------------- | ------------ |
+| `scene` | Instanced meshes (grouped by `VoxelMaterialId` or block id) | On `worldRevision` after seed/edit |
+| `world` or `scene` | Rapier fixed bodies for `physical.collision === true` | Same |
+| `player` | Read-only queries: support height, wedge under roll arc | Per roll attempt (hot path) |
+
+Keep **`WorldPhysicsPlayfield`** boundary colliders until playfield edges are expressed as voxel walls or layout-driven chunks.
+
+### 4.3 Ground transition
+
+Phased replacement:
+
+1. Seed **`cellY = 0`** floor (e.g. grass/stone) across playable tile rectangle derived from `worldDerivePlayableTileBounds` + layout.
+2. Render floor voxels; **hide or shrink** `SceneGroundPlane` fill role (`VOXEL_MATERIAL_ROLE.groundFill`) when voxels cover the surface.
+3. Keep **grid overlay** optional via `WORLD_LAYOUT.gridVisible`.
+
+### 4.4 Player movement integration (later subphase)
+
+Order of authority for “can roll here?”:
+
+1. `worldCanApplyTileDelta` (playfield envelope)—keep.
+2. **Voxel support query** at target tile (surface height, gap, collision normal)—new, reads volume.
+3. `playerValidateControlledRollPath`—extend samples to compare lowest corner against **voxel-derived support height**, not constant `GROUND_Y = 0`.
+
+Player remains a **free dynamic cube**; voxels are **static** colliders until breaking/placing exists.
+
+### 4.5 Module boundary cleanup (during implementation)
+
+- Move **`worldCanApplyTileDelta`** import in `player-use-cube-roll` to `@modules/world`.
+- Add cell/world math to **`@modules/voxel`** only.
+- Prefer **`world` components** for voxel colliders (`WorldVoxelColliders` next to `WorldPhysicsPlayfield`) so `scene` only composes.
+- Long-term: decouple `scene.constants` initial `lookAt` from `PLAYER_WORLD` (use voxel centre at origin).
+
+---
+
+## 5. Data flow (target)
+
+```mermaid
+sequenceDiagram
+  participant App as apps/web
+  participant World as world session
+  participant Scene as scene canvas
+  participant Phys as Rapier
+  participant Player as player store
+
+  App->>World: mount / init seed
+  World->>World: placeBlock cells
+  World-->>Scene: revision++
+  Scene->>Scene: rebuild instanced meshes
+  Scene->>Phys: sync fixed colliders
+  Player->>World: query support / collision
+  Player->>Phys: controlled roll poses
+```
+
+---
+
+## 6. Implementation sequence (subphases)
+
+### Phase 07.1 — World session + coordinates
+
+**Scope:** Volume lifecycle, seed, cell/world math, iteration API.
+
+**Tasks**
+
+- Add `voxelCellToWorldPosition` / `voxelWorldToCellCoord` (+ tests) in `modules/voxel`.
+- Add `worldForEachOccupiedCell` (or extend `WorldVoxelStorage` with iterator), **`worldRevision`** bumped on real writes only (no-op / clear-missing-air does not bump), and optional `worldSubscribe`.
+- Add `worldCreateSession()` / `useWorldVolume()` (or document singleton) in `modules/world`; `worldSeedFlatPlayfield(volume)` using layout + bounds.
+- Wire session creation from app or `SceneWorldRig` once (no duplicate `createWorldVoxelVolume()` in scene).
+
+**Affected files (expected)**
+
+- `modules/voxel/utils/voxel-cell-world-coordinates.ts` (new)
+- `modules/voxel/index.ts`
+- `modules/world/utils/world-sparse-voxel-storage.ts`
+- `modules/world/world-voxel.types.ts`
+- `modules/world/utils/world-create-voxel-volume.ts` or new `world-session.ts`
+- `modules/world/index.ts`
+- `modules/scene/components/scene-world-rig.tsx` (composition hook only)
+
+**Tests**
+
+- Unit: cell/world round-trip, seed fills expected cell keys, iterator visits only stored cells.
+- Coverage per `docs/testing-coverage.md`.
+
+**Performance**
+
+- Seed 20×20 floor = 400 cells—trivial.
+- Iterator over `Map`—O(occupied).
+
+**Acceptance criteria**
+
+- [ ] One global volume instance per game mount; second init is idempotent or guarded.
+- [ ] `getBlockId` at seeded floor cells returns non-air; above air.
+- [ ] Facade exports iteration/subscribe; no deep imports required from `player`/`scene`.
+- [ ] Custom `WorldVoxelStorage` implementations covered by contract tests.
+- [ ] Deterministic **session fixture** with safe spawn clearance.
+
+---
+
+### Phase 07.2 — Voxel rendering
+
+**Scope:** Draw occupied cells using registry colours/materials.
+
+**Tasks**
+
+- Pure builder: `worldBuildInstancedBlockMatrices(volume, revision)` → per-material instance attributes (or merge by `surfaceColor`).
+- React component `WorldVoxelMesh` or `SceneVoxelBlocks` in `modules/scene` consuming **read-only** volume reference + revision.
+- Resolve colour via `voxelGetBlockDefinition` → `voxelResolveMaterialSurfaceColor`.
+- Unit cube geometry reuse; `VOXEL_UNIT.cubeFootprintMeters` for scale.
+
+**Affected files**
+
+- `modules/world/utils/world-build-block-instances.ts` (new, pure)
+- `modules/scene/components/scene-voxel-blocks.tsx` (new)
+- `modules/scene/components/scene-game-canvas-view.tsx`
+- Optional: deprecate or gate `SceneGroundPlane` when voxels present
+
+**Tests**
+
+- Unit: matrix count for seeded floor; skips air; material grouping.
+- E2E: extend `home-canvas.spec.ts` optional `data-test-voxel-mesh-ready` attribute (pattern matches player ready flag).
+
+**Performance**
+
+- 400 instances ≪ single draw per material with `InstancedMesh`.
+- Cap: monitor draw calls = material buckets; avoid per-block `Mesh`.
+
+**Acceptance criteria**
+
+- [ ] Seeded blocks visible; colours match `voxel-material-registry`.
+- [ ] No duplicate block map in scene store.
+- [ ] Canvas still mounts in e2e; no WebGL pixel assertions required.
+
+---
+
+### Phase 07.3 — Voxel physics colliders
+
+**Scope:** Static Rapier colliders for collision-enabled blocks.
+
+**Tasks**
+
+- Pure layout: `worldBuildVoxelColliderDescriptors(volume)` → position + half extents + friction from block registry.
+- Component `WorldVoxelColliderField` (world module) inside `ScenePhysicsProvider`.
+- Coexist with `WorldPhysicsPlayfield` boundaries.
+
+**Affected files**
+
+- `modules/world/utils/world-build-voxel-colliders.ts` (new)
+- `modules/world/components/world-voxel-collider-field.tsx` (new)
+- `modules/world/index.ts`
+- `modules/scene/components/scene-game-canvas-view.tsx`
+
+**Tests**
+
+- Unit: descriptors only for `physical.collision`; water/air omitted.
+- Rapier integration (existing pattern): cuboid count vs occupied collision blocks.
+
+**Performance**
+
+- 400 static cuboids acceptable for POC; batch or merge per column later if needed.
+- Rebuild colliders only on revision change, not per frame.
+
+**Acceptance criteria**
+
+- [ ] Player cube rests on voxel floor (no fall-through) with ground plane removed or disabled.
+- [ ] Boundary walls still constrain horizontal escape.
+
+---
+
+### Phase 07.4 — Player / roll vs voxels
+
+**Scope:** Gameplay truth for stepping onto voxel topology.
+
+**Tasks**
+
+- `worldQuerySupportHeightAtTile(tile)` or sample corners using volume + cell math.
+- Integrate into `playerValidateControlledRollPath` and/or pre-roll gate.
+- Unify playfield extent check: delegate horizontal AABB to `worldDerivePlayableTileBounds` / shared helper (remove duplicated `WORLD_LAYOUT` halves in validate-roll-path).
+
+**Affected files**
+
+- `modules/world/utils/world-query-support.ts` (new)
+- `modules/player/utils/player-validate-roll-path.ts`
+- `modules/player/hooks/player-use-cube-roll.ts`
+- `modules/world/utils/world-derive-playable-tile-bounds.ts` (optional shared AABB helper)
+
+**Tests**
+
+- Unit: roll blocked when gap; allowed on flat seeded floor; edge tiles still use bounds.
+- E2E: optional spec placing a wall block and asserting tile unchanged (if seed API exposed in test).
+
+**Performance**
+
+- Roll path samples ~5 angles × cheap height lookups—acceptable.
+
+**Acceptance criteria**
+
+- [ ] Cannot roll through solid voxel column.
+- [ ] Existing e2e movement specs pass on flat seeded world.
+- [ ] No constant `GROUND_Y` as sole support when volume defines surface.
+- [ ] Swept / adjacent checks for obstacles—not only five arc samples—for arbitrary geometry safety where feasible.
+
+---
+
+### Phase 07.5 — Tooling, inspector, docs
+
+**Scope:** Observability and developer UX.
+
+**Tasks**
+
+- Extend `worldReadInspectorSnapshot` with occupied cell count, revision, bounds.
+- Document cell/tile conventions in `docs/world-voxel-data.md`.
+- Update `AGENTS.md` one-liner when integration is live.
+
+**Affected files**
+
+- `modules/world/utils/world-read-inspector-snapshot.ts`
+- `modules/world/components/world-inspector.tsx`
+- `docs/world-voxel-data.md`, `docs/voxel-foundation.md`
+
+**Acceptance criteria**
+
+- [ ] Inspector shows non-zero block count after seed.
+- [ ] Docs describe authority model and coordinate mapping.
+
+---
+
+### Phase 07.6 — Spawn and level bounds
+
+**Scope:** Valid spawn on seeded topology; edge cases at playfield limits.
+
+**Tasks**
+
+- Validate spawn tile has support and headroom in volume query API.
+- Regression tests for all four horizontal edges and invalid spawn rejection.
+
+**Acceptance criteria**
+
+- [ ] Initial spawn matches flat-world milestone (camera roll behavior unchanged).
+- [ ] Illegal spawns fail fast in dev/fixture paths.
+
+---
+
+### Phase 07.7 — Session load and reset
+
+**Scope:** Deterministic reload without stale meshes, colliders, or input.
+
+**Tasks**
+
+- `worldResetSession()` (or equivalent): new volume seed, bump revision, dispose derived GPU/collider artifacts.
+- Reset player store, Rapier body, and **pending directional input** together; defer volume edits during active rolls.
+
+**Acceptance criteria**
+
+- [ ] Reset returns to same fixture; no duplicate colliders or ghost instances.
+- [ ] No roll or input handled mid-reset.
+
+---
+
+### Phase 07.8 — Performance and manual QA
+
+**Scope:** Measure before optimizing.
+
+**Tasks**
+
+- Profile draw calls, static collider count, mesh rebuild allocations, frame time on full 20×20 floor fixture.
+- Manual GPU/device pass (orthographic fit, shadows, instancing).
+- Optimize only measured bottlenecks.
+
+**Acceptance criteria**
+
+- [ ] Documented baseline metrics in PR or `docs/` note.
+- [ ] No per-frame full volume scans in hot paths.
+
+---
+
+## 7. Testing requirements (summary)
+
+| Layer | Phase 07 expectation |
+| ----- | -------------------- |
+| Vitest | New pure builders, cell math, queries—**100%** on included paths per `vitest.config.ts` |
+| Rapier integration | Collider counts / player rest on voxel floor (`player-physics-rapier.integration.test.ts` pattern) |
+| Playwright | Existing movement/touch/gamepad suites must pass; optional voxel-ready attribute |
+| Manual | GPU check: instancing, shadows, orthographic framing with 20×20 field |
+
+Do **not** recreate GitHub Actions workflows (repo uses local `pnpm run validate`).
+
+---
+
+## 8. Performance considerations
+
+| Area | Risk | Mitigation |
+| ---- | ---- | ---------- |
+| Mesh rebuild on every edit | CPU/GC spikes | Bump `worldRevision`; debounce mesh/collider rebuild; dirty regions later |
+| Draw calls | One mesh per block | InstancedMesh per material; merge geometries only if profiling demands |
+| Physics | Hundreds of cuboids | Accept for POC; compound colliders / heightfield later |
+| Memory | Sparse map | Keep sparse storage; chunk `WorldVoxelStorage` when iteration spans grow |
+| React re-renders | Volume in context | Store revision integer in Zustand; volume in module scope |
+
+---
+
+## 9. Out of scope for Phase 07
+
+- Chunk streaming, procedural terrain, mesh greedy merging (ambient occlusion).
+- Block breaking/placing UI multiplayer sync.
+- Replacing `WORLD_LAYOUT` with data-driven extents from voxels alone.
+- Water simulation, glass connectivity, foliage sway.
+
+---
+
+## 10. Risk register
+
+| Risk | Mitigation |
+| ---- | ---------- |
+| Tile vs cell confusion | Single documented mapping; tests at boundaries (negative tiles/cells) |
+| Square ground plane vs 20×20 layout | Fix plane args to use `groundDepthMeters` when keeping plane; or remove plane after 07.2 |
+| Scene ↔ player coupling for camera | Track separately; not blocking 07.1–07.3 |
+| Deep imports | Enforce facade exports in each subphase PR |
+| Duplicate floor colliders | Keep `WorldPhysicsPlayfield` floor until voxel floor proven; then remove one source |
+| Five-sample roll validation insufficient for 3D obstacles | Add world traversal / sweep queries in 07.4 |
+| Inspector / e2e do not prove GPU or Rapier pose | Require manual visual check + Rapier integration tests per `docs/testing-coverage.md` |
+
+**Implementation entry:** start with **Phase 07.1** (storage, coordinates, session). Flat-world milestone: no climbing, falling, or in-roll editing until later design.
+
+---
+
+## 11. Checklist before closing Phase 07
+
+- [ ] `createWorldVoxelVolume` used at runtime exactly once per session path.
+- [ ] Scene and physics read blocks only through `WorldVoxelVolume` / world session API.
+- [ ] `modules/voxel` remains free of world/player/scene imports.
+- [ ] `pnpm run validate` and `pnpm run test:e2e` pass locally.
+- [ ] `docs/world-voxel-data.md` updated to remove “not yet wired” language.
+
+---
+
+*Report prepared for Phase 07 planning. Implement subphases in order; adjust scope in PR descriptions, not by duplicating voxel state.*
