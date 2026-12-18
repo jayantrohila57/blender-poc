@@ -1,4 +1,3 @@
-import { PLAYER_INPUT_E2E_ENABLED } from "@modules/player/player-input-e2e.constants"
 import type { PlayerTouchPadVisibilityMode } from "@modules/player/player-input-preferences.types"
 import { PLAYER_TOUCH_PAD } from "@modules/player/player-touch.constants"
 import type { PlayerInputDeviceKind } from "@modules/player/utils/player-input-device.types"
@@ -20,10 +19,6 @@ export function playerTouchPadShouldShow(
   }
 
   if (context.touchPadVisibility === "always") {
-    return true
-  }
-
-  if (PLAYER_INPUT_E2E_ENABLED) {
     return true
   }
 

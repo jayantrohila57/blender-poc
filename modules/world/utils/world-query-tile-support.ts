@@ -15,7 +15,11 @@ export function worldQueryTileSupportTopYMeters(
 ): number | null {
   let top: number | null = null
 
-  for (let cellY = WORLD_FLOOR_CELL_Y; cellY <= SUPPORT_SCAN_MAX_CELL_Y; cellY += 1) {
+  for (
+    let cellY = WORLD_FLOOR_CELL_Y;
+    cellY <= SUPPORT_SCAN_MAX_CELL_Y;
+    cellY += 1
+  ) {
     const blockId = context.getBlockId({
       cellX: tile.tileX,
       cellY,
@@ -40,7 +44,10 @@ export function worldQueryColumnSupportTopYMeters(
   cellX: number,
   cellZ: number
 ): number | null {
-  return worldQueryTileSupportTopYMeters(context, { tileX: cellX, tileZ: cellZ })
+  return worldQueryTileSupportTopYMeters(context, {
+    tileX: cellX,
+    tileZ: cellZ,
+  })
 }
 
 export function worldQueryTileHasSupport(

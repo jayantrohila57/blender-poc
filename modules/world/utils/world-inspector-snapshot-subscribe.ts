@@ -56,12 +56,3 @@ export function worldSubscribeInspectorSnapshot(
     }
   }
 }
-
-/** @internal Test isolation */
-export function worldResetInspectorSnapshotSubscriptionForTests(): void {
-  listeners.clear()
-  volumeUnsubscribe?.()
-  volumeUnsubscribe = null
-  subscribedSession = null
-  inspectorSnapshotRevision = 0
-}

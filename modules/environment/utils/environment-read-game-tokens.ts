@@ -1,6 +1,6 @@
-import { ENVIRONMENT_GAME_CSS_VAR } from "@modules/environment/environment-game-css.constants"
-import { ENVIRONMENT_DAYTIME_DEFAULT } from "@modules/environment/environment-daytime-default.constants"
 import type { GameEnvironmentTokens } from "@modules/environment/environment.types"
+import { ENVIRONMENT_DAYTIME_DEFAULT } from "@modules/environment/environment-daytime-default.constants"
+import { ENVIRONMENT_GAME_CSS_VAR } from "@modules/environment/environment-game-css.constants"
 import { threeResolveCssColorVariable } from "@workspace/three/utils/three-resolve-css-color"
 
 function environmentReadCssVar(name: string, fallback: string): string {
@@ -8,7 +8,9 @@ function environmentReadCssVar(name: string, fallback: string): string {
     return fallback
   }
 
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim()
   return value.length > 0 ? value : fallback
 }
 
@@ -55,10 +57,7 @@ export function environmentReadGameTokensFromDocument(): GameEnvironmentTokens {
       ENVIRONMENT_GAME_CSS_VAR.directionalLightIntensity,
       Number.parseFloat(defaults.directionalLightIntensity)
     ),
-    fog: environmentResolveColorVar(
-      ENVIRONMENT_GAME_CSS_VAR.fog,
-      defaults.fog
-    ),
+    fog: environmentResolveColorVar(ENVIRONMENT_GAME_CSS_VAR.fog, defaults.fog),
     fogDensity: environmentReadNumberVar(
       ENVIRONMENT_GAME_CSS_VAR.fogDensity,
       Number.parseFloat(defaults.fogDensity)

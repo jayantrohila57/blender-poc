@@ -38,7 +38,9 @@ export function worldDeserializeSessionDocument(
   if (spawn.resolvedTile === null) {
     return {
       ok: false,
-      issues: [{ path: "configuredSpawnTile", message: "No valid spawn in document" }],
+      issues: [
+        { path: "configuredSpawnTile", message: "No valid spawn in document" },
+      ],
     }
   }
 

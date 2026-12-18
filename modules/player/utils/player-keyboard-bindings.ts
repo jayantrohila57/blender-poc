@@ -15,7 +15,9 @@ export function playerKeyboardBindingsDefault(): PlayerKeyboardBindings {
 }
 
 export function playerKeyboardBindingsIsReservedKeyCode(code: string): boolean {
-  return (PLAYER_KEYBOARD_RESERVED_KEY_CODES as readonly string[]).includes(code)
+  return (PLAYER_KEYBOARD_RESERVED_KEY_CODES as readonly string[]).includes(
+    code
+  )
 }
 
 function normalizeSlot(code: string | null | undefined): string | null {
@@ -29,7 +31,10 @@ function normalizeSlot(code: string | null | undefined): string | null {
 export function playerKeyboardBindingsNormalize(
   bindings: PlayerKeyboardBindings
 ): PlayerKeyboardBindings {
-  const next = {} as Record<PlayerInputDirection, PlayerKeyboardDirectionBindings>
+  const next = {} as Record<
+    PlayerInputDirection,
+    PlayerKeyboardDirectionBindings
+  >
 
   for (const direction of DIRECTIONS) {
     const slot = bindings[direction]
@@ -78,7 +83,11 @@ export function playerKeyboardBindingsFindConflicts(
 export type PlayerKeyboardBindingValidationIssue =
   | Readonly<{ kind: "conflict"; conflict: PlayerKeyboardBindingConflict }>
   | Readonly<{ kind: "duplicate-slot"; direction: PlayerInputDirection }>
-  | Readonly<{ kind: "reserved"; code: string; direction: PlayerInputDirection }>
+  | Readonly<{
+      kind: "reserved"
+      code: string
+      direction: PlayerInputDirection
+    }>
 
 export function playerKeyboardBindingsValidate(
   bindings: PlayerKeyboardBindings

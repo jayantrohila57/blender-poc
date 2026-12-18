@@ -1,12 +1,12 @@
-import { playerKeyboardBindingsDirectionForCode } from "@modules/player/utils/player-keyboard-bindings"
-import { playerInputPreferencesPeekKeyboard } from "@modules/player/utils/player-input-preferences"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import {
   playerDirectionalInputClear,
   playerDirectionalInputSubmit,
 } from "@modules/player/utils/player-directional-input"
 import { playerInputKeyCaptureIsActive } from "@modules/player/utils/player-input-key-capture"
+import { playerInputPreferencesPeekKeyboard } from "@modules/player/utils/player-input-preferences"
 import { playerIsGameplayInputBlocked } from "@modules/player/utils/player-is-gameplay-input-blocked"
+import { playerKeyboardBindingsDirectionForCode } from "@modules/player/utils/player-keyboard-bindings"
 
 export type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 

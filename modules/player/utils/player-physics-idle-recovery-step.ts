@@ -1,7 +1,7 @@
 import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerApplySpawnRecovery } from "@modules/player/utils/player-apply-spawn-recovery"
 import { playerKinematicsResetSample } from "@modules/player/utils/player-kinematics-sampler"
-import { playerResetIdleHoldSignatureForTests } from "@modules/player/utils/player-physics-idle-hold"
+import { playerResetIdleHoldSignature } from "@modules/player/utils/player-physics-idle-hold"
 import { playerPhysicsEnterGroundedIdleMode } from "@modules/player/utils/player-physics-rigid-body"
 import { worldPeekGameSession } from "@modules/world"
 import type { RapierRigidBody } from "@workspace/three"
@@ -22,7 +22,7 @@ export function playerPhysicsApplyIdleSupportRecovery(
     return
   }
 
-  playerResetIdleHoldSignatureForTests()
+  playerResetIdleHoldSignature()
   const next = usePlayerStore.getState()
   idleRecoveryOrientationScratch.set(
     next.orientationQuaternion.x,

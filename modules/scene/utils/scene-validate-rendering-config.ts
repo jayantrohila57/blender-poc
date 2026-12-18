@@ -1,5 +1,5 @@
-import type { SceneRenderingConfiguration } from "@modules/scene/scene-rendering.types"
 import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
+import type { SceneRenderingConfiguration } from "@modules/scene/scene-rendering.types"
 
 export function sceneValidateRenderingConfiguration(
   configuration: SceneRenderingConfiguration = SCENE_RENDERING_CONFIGURATION
@@ -14,7 +14,9 @@ export function sceneValidateRenderingConfiguration(
     throw new Error("Depth of field lens settings are invalid.")
   }
   if (depthOfField.playableSharpRadiusMeters <= 0) {
-    throw new Error("Depth of field playableSharpRadiusMeters must be positive.")
+    throw new Error(
+      "Depth of field playableSharpRadiusMeters must be positive."
+    )
   }
   if (bloom.intensity < 0 || bloom.threshold < 0 || bloom.threshold > 1) {
     throw new Error("Bloom parameters are out of range.")

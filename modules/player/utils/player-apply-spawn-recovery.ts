@@ -1,15 +1,15 @@
-import { usePlayerStore } from "@modules/player/stores/player-store"
 import type {
   PlayerOrientationQuaternion,
   PlayerTilePosition,
 } from "@modules/player/player.types"
+import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerEvaluateTileRestingValidity } from "@modules/player/utils/player-evaluate-tile-resting-validity"
 import { playerRecordSpawnRecoveryDiagnostic } from "@modules/player/utils/player-spawn-recovery-diagnostics"
-import type { WorldGameSession } from "@modules/world/world-voxel.types"
 import {
   worldAcquireRollValidationContext,
   worldDeriveRestingWorldPositionForTile,
 } from "@modules/world"
+import type { WorldGameSession } from "@modules/world/world-voxel.types"
 
 const identityOrientation: PlayerOrientationQuaternion = {
   x: 0,
@@ -52,8 +52,8 @@ function playerMaybeRecordSpawnRecoveryDiagnostic(
   playerRecordSpawnRecoveryDiagnostic(diagnostic)
 }
 
-/** @internal Test isolation */
-export function playerResetSpawnRecoveryDedupeForTests(): void {
+/** Resets deduplication state when the world session is replaced. */
+export function playerResetSpawnRecoveryDedupe(): void {
   lastRecoveryDiagnosticKey = null
 }
 

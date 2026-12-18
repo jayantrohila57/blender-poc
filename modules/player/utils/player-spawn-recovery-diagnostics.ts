@@ -33,8 +33,7 @@ export function playerPeekSpawnRecoveryDiagnostic(): PlayerSpawnRecoveryDiagnost
   return lastRecoveryDiagnostic
 }
 
-/** @internal Test isolation */
-export function playerResetSpawnRecoveryDiagnosticsForTests(): void {
+/** Clears the last spawn recovery diagnostic for session replacement. */
+export function playerClearSpawnRecoveryDiagnostic(): void {
   lastRecoveryDiagnostic = null
-  listeners.clear()
 }

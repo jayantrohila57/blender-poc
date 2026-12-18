@@ -39,9 +39,3 @@ export function worldInvokeSessionAfterReplaceHooks(
     listener(session)
   }
 }
-
-/** @internal Test isolation */
-export function worldResetSessionReplacementHooksForTests(): void {
-  beforeReplaceListeners.clear()
-  afterReplaceListeners.clear()
-}

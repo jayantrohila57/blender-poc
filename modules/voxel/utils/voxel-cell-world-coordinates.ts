@@ -1,6 +1,6 @@
-import { VOXEL_UNIT } from "@modules/voxel/voxel-unit.constants"
-import type { VoxelCellCoord } from "@modules/voxel/voxel-cell.types"
 import type { VoxelWorldPosition } from "@modules/voxel/voxel.types"
+import type { VoxelCellCoord } from "@modules/voxel/voxel-cell.types"
+import { VOXEL_UNIT } from "@modules/voxel/voxel-unit.constants"
 
 /**
  * Unit cell `[cellX, cellX + 1] × [cellY, cellY + 1] × [cellZ, cellZ + 1]` in metres.

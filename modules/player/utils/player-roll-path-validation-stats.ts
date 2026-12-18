@@ -27,8 +27,3 @@ export function playerRollPathValidationStatsEnd(): PlayerRollPathValidationStat
   activeStats = null
   return stats
 }
-
-/** @internal Test isolation */
-export function playerRollPathValidationStatsResetForTests(): void {
-  activeStats = null
-}

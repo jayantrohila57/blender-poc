@@ -44,15 +44,14 @@ export function playerClearActiveRollTargetTile(): void {
   playerNotifyRollValidationDiagnosticListeners()
 }
 
-export function playerPeekActiveRollTargetTile(): PlayerRollValidationDiagnostic["targetTile"] | null {
-  return activeRollTargetTile
-    ? { ...activeRollTargetTile }
-    : null
+export function playerPeekActiveRollTargetTile():
+  | PlayerRollValidationDiagnostic["targetTile"]
+  | null {
+  return activeRollTargetTile ? { ...activeRollTargetTile } : null
 }
 
-/** @internal Test isolation */
-export function playerResetRollValidationDiagnosticsForTests(): void {
+/** Clears the last roll diagnostic snapshot for session replacement. */
+export function playerClearRollValidationDiagnostics(): void {
   lastRollValidationDiagnostic = null
   activeRollTargetTile = null
-  rollValidationDiagnosticListeners.clear()
 }

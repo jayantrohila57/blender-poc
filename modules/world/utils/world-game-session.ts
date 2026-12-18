@@ -3,26 +3,22 @@ import { worldCleanupSessionArtifacts } from "@modules/world/utils/world-cleanup
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 import { worldNotifyInspectorSnapshotChanged } from "@modules/world/utils/world-inspector-snapshot-subscribe"
 import { worldNotifyActiveGameSessionChanged } from "@modules/world/utils/world-replace-active-game-session"
-import { worldResetInspectorVolumeMetricsCacheForTests } from "@modules/world/utils/world-read-inspector-snapshot"
 import { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
 import {
-  worldInvokeSessionAfterReplaceHooks,
-  worldInvokeSessionBeforeReplaceHooks,
-  worldResetSessionReplacementHooksForTests,
-} from "@modules/world/utils/world-session-replacement-hooks"
-import { worldResetVolumeSyncListenersForTests } from "@modules/world/utils/world-volume-sync-listeners"
+  worldIsActiveRollMutationLocked,
+  worldResetActiveRollMutationLockCount,
+} from "@modules/world/utils/world-roll-mutation-policy"
+import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 import {
-  worldResetSessionLifecycleForTests,
   worldSessionLifecycleEnterPhase,
   worldSessionLifecycleOnCanvasAttach,
   worldSessionLifecycleOnCanvasDetach,
 } from "@modules/world/utils/world-session-lifecycle"
-import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
-import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import {
-  worldIsActiveRollMutationLocked,
-  worldResetActiveRollMutationPolicyForTests,
-} from "@modules/world/utils/world-roll-mutation-policy"
+  worldInvokeSessionAfterReplaceHooks,
+  worldInvokeSessionBeforeReplaceHooks,
+} from "@modules/world/utils/world-session-replacement-hooks"
+import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world/world.constants"
 import type {
   WorldGameSession,
@@ -84,10 +80,7 @@ function worldWrapGameSession(
   function worldEnsureSpawnStateFresh(): typeof spawnState {
     const revision = volume.getRevision()
     if (revision !== spawnStateRevision) {
-      spawnState = worldResolveSessionSpawn(
-        volume,
-        spawnState.configuredTile
-      )
+      spawnState = worldResolveSessionSpawn(volume, spawnState.configuredTile)
       spawnStateRevision = revision
     }
     return spawnState
@@ -121,7 +114,9 @@ export function worldAttachGameSession(): WorldGameSession {
   gameSessionAttachCount += 1
   if (!activeGameSession) {
     activeGameSession = worldCreateGameSession()
-    worldSessionLifecycleOnCanvasAttach(activeGameSession.getSessionGeneration())
+    worldSessionLifecycleOnCanvasAttach(
+      activeGameSession.getSessionGeneration()
+    )
   }
   worldNotifyInspectorSnapshotChanged()
   return activeGameSession
@@ -135,6 +130,8 @@ export function worldDetachGameSession(): void {
   gameSessionAttachCount -= 1
   if (gameSessionAttachCount === 0) {
     activeGameSession = null
+    worldCleanupSessionArtifacts()
+    worldResetActiveRollMutationLockCount()
     worldNotifyActiveGameSessionChanged(null)
     worldSessionLifecycleOnCanvasDetach()
   }
@@ -219,27 +216,6 @@ export function worldGetGameSession(): WorldGameSession {
 
 export function worldPeekGameSessionAttachCount(): number {
   return gameSessionAttachCount
-}
-
-/** @internal Test isolation — not for production routes. */
-export function worldDisposeGameSessionForTests(): void {
-  activeGameSession = null
-  gameSessionAttachCount = 0
-  nextSessionGeneration = 0
-  worldResetInspectorVolumeMetricsCacheForTests()
-  worldNotifyActiveGameSessionChanged(null)
-  worldResetSessionLifecycleForTests()
-  worldResetActiveRollMutationPolicyForTests()
-  worldResetSessionReplacementHooksForTests()
-  worldResetVolumeSyncListenersForTests()
-  worldNotifyInspectorSnapshotChanged()
-}
-
-/** Detached session for unit tests (does not mutate the global singleton). */
-export function worldCreateIsolatedGameSession(
-  options: WorldCreateGameSessionOptions = {}
-): WorldGameSession {
-  return worldCreateGameSession(options)
 }
 
 export function worldCreateSnapshotFromSession(

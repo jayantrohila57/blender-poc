@@ -8,8 +8,8 @@ import {
   playerKinematicsSampleSpeed,
 } from "@modules/player/utils/player-kinematics-sampler"
 import { playerMovementIsScriptedPhase } from "@modules/player/utils/player-movement-gate"
-import { playerPhysicsApplyIdleSupportRecovery } from "@modules/player/utils/player-physics-idle-recovery-step"
 import { playerPhysicsMaybeHoldIdleGroundPose } from "@modules/player/utils/player-physics-idle-hold"
+import { playerPhysicsApplyIdleSupportRecovery } from "@modules/player/utils/player-physics-idle-recovery-step"
 import {
   playerPhysicsCanBeginControlledRoll,
   playerPhysicsReadPosition,

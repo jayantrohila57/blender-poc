@@ -27,7 +27,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function readInteger(value: unknown, path: string, issues: WorldSessionDocumentValidationIssue[]): number | null {
+function readInteger(
+  value: unknown,
+  path: string,
+  issues: WorldSessionDocumentValidationIssue[]
+): number | null {
   if (typeof value !== "number" || !Number.isInteger(value)) {
     issues.push(issue(path, "Expected integer"))
     return null
@@ -43,12 +47,23 @@ function readLayout(
     issues.push(issue("layout", "Expected object"))
     return null
   }
-  const widthMeters = readInteger(value.widthMeters, "layout.widthMeters", issues)
-  const depthMeters = readInteger(value.depthMeters, "layout.depthMeters", issues)
+  const widthMeters = readInteger(
+    value.widthMeters,
+    "layout.widthMeters",
+    issues
+  )
+  const depthMeters = readInteger(
+    value.depthMeters,
+    "layout.depthMeters",
+    issues
+  )
   const tileSizeMeters = value.tileSizeMeters
   const gridElevationMeters = value.gridElevationMeters
   const gridVisible = value.gridVisible
-  if (typeof tileSizeMeters !== "number" || typeof gridElevationMeters !== "number") {
+  if (
+    typeof tileSizeMeters !== "number" ||
+    typeof gridElevationMeters !== "number"
+  ) {
     issues.push(issue("layout", "Invalid layout metrics"))
   }
   if (typeof gridVisible !== "boolean") {
@@ -61,7 +76,9 @@ function readLayout(
     gridElevationMeters !== WORLD_LAYOUT.gridElevationMeters ||
     gridVisible !== WORLD_LAYOUT.gridVisible
   ) {
-    issues.push(issue("layout", "Layout must match WORLD_LAYOUT for this build"))
+    issues.push(
+      issue("layout", "Layout must match WORLD_LAYOUT for this build")
+    )
   }
   return {
     widthMeters: WORLD_LAYOUT.widthMeters,
@@ -80,10 +97,26 @@ function readBounds(
     issues.push(issue("playableTileBounds", "Expected object"))
     return null
   }
-  const minTileX = readInteger(value.minTileX, "playableTileBounds.minTileX", issues)
-  const maxTileX = readInteger(value.maxTileX, "playableTileBounds.maxTileX", issues)
-  const minTileZ = readInteger(value.minTileZ, "playableTileBounds.minTileZ", issues)
-  const maxTileZ = readInteger(value.maxTileZ, "playableTileBounds.maxTileZ", issues)
+  const minTileX = readInteger(
+    value.minTileX,
+    "playableTileBounds.minTileX",
+    issues
+  )
+  const maxTileX = readInteger(
+    value.maxTileX,
+    "playableTileBounds.maxTileX",
+    issues
+  )
+  const minTileZ = readInteger(
+    value.minTileZ,
+    "playableTileBounds.minTileZ",
+    issues
+  )
+  const maxTileZ = readInteger(
+    value.maxTileZ,
+    "playableTileBounds.maxTileZ",
+    issues
+  )
   if (
     minTileX === null ||
     maxTileX === null ||
@@ -99,7 +132,9 @@ function readBounds(
     minTileZ !== expected.minTileZ ||
     maxTileZ !== expected.maxTileZ
   ) {
-    issues.push(issue("playableTileBounds", "Bounds must match derived playable bounds"))
+    issues.push(
+      issue("playableTileBounds", "Bounds must match derived playable bounds")
+    )
   }
   return expected
 }
@@ -161,10 +196,7 @@ function readCells(
     cells.push({ cellX, cellY, cellZ, blockId: blockId as VoxelBlockId })
   }
   cells.sort(
-    (a, b) =>
-      a.cellY - b.cellY ||
-      a.cellZ - b.cellZ ||
-      a.cellX - b.cellX
+    (a, b) => a.cellY - b.cellY || a.cellZ - b.cellZ || a.cellX - b.cellX
   )
   return cells
 }
@@ -178,7 +210,9 @@ export function worldValidateSessionDocument(
   }
 
   if (raw.version !== WORLD_SESSION_DOCUMENT_VERSION) {
-    issues.push(issue("version", `Expected version ${WORLD_SESSION_DOCUMENT_VERSION}`))
+    issues.push(
+      issue("version", `Expected version ${WORLD_SESSION_DOCUMENT_VERSION}`)
+    )
   }
 
   const layout = readLayout(raw.layout, issues)

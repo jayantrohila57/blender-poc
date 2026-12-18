@@ -59,12 +59,6 @@ function emitChange(): void {
   }
 }
 
-export function playerInputPreferencesResetStateForTests(): void {
-  preferences = clonePreferences(PLAYER_INPUT_PREFERENCES_DEFAULT)
-  lastResetScope = null
-  publishSnapshot()
-}
-
 export function playerInputPreferencesPeekLastResetScope():
   | PlayerInputPreferencesSection
   | "all"
@@ -72,7 +66,9 @@ export function playerInputPreferencesPeekLastResetScope():
   return lastResetScope
 }
 
-export function playerInputPreferencesSubscribe(listener: () => void): () => void {
+export function playerInputPreferencesSubscribe(
+  listener: () => void
+): () => void {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -127,9 +123,7 @@ function keyboardIsValid(
   return playerKeyboardBindingsValidate(normalized).length === 0
 }
 
-function sanitizeIncoming(
-  partial: unknown
-): PlayerInputPreferences | null {
+function sanitizeIncoming(partial: unknown): PlayerInputPreferences | null {
   if (!partial || typeof partial !== "object") {
     return null
   }
@@ -147,7 +141,11 @@ function sanitizeIncoming(
     return null
   }
 
-  if (!keyboardIsValid(keyboard) || !touchPadIsValid(touchPad) || !gamepadIsValid(gamepad)) {
+  if (
+    !keyboardIsValid(keyboard) ||
+    !touchPadIsValid(touchPad) ||
+    !gamepadIsValid(gamepad)
+  ) {
     return null
   }
 
@@ -184,7 +182,9 @@ export function playerInputPreferencesLoadFromStorage(): void {
   }
 
   try {
-    const raw = window.localStorage.getItem(PLAYER_INPUT_PREFERENCES_STORAGE_KEY)
+    const raw = window.localStorage.getItem(
+      PLAYER_INPUT_PREFERENCES_STORAGE_KEY
+    )
     if (!raw) {
       return
     }
@@ -259,7 +259,9 @@ export function playerInputPreferencesResetSection(
     case "keyboard":
       preferences = {
         ...preferences,
-        keyboard: playerKeyboardBindingsNormalize(PLAYER_KEYBOARD_DEFAULT_BINDINGS),
+        keyboard: playerKeyboardBindingsNormalize(
+          PLAYER_KEYBOARD_DEFAULT_BINDINGS
+        ),
       }
       break
     case "touchPad":

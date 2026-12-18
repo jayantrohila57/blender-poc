@@ -80,7 +80,10 @@ function playerGamepadStickLatchStillActive(
   }
 }
 
-function playerGamepadStickDominantCardinal(x: number, y: number): PlayerInputDirection {
+function playerGamepadStickDominantCardinal(
+  x: number,
+  y: number
+): PlayerInputDirection {
   const absX = Math.abs(x)
   const absY = Math.abs(y)
   return absX > absY ? (x > 0 ? "right" : "left") : y > 0 ? "down" : "up"
@@ -97,20 +100,13 @@ export function playerGamepadResolveStickCardinal(
     exitThreshold: PLAYER_GAMEPAD_STANDARD.stickExitThreshold,
   }
 ): PlayerInputDirection | null {
-  const x =
-    snapshot.axes[PLAYER_GAMEPAD_STANDARD.leftStickAxes.x] ?? 0
-  const y =
-    snapshot.axes[PLAYER_GAMEPAD_STANDARD.leftStickAxes.y] ?? 0
+  const x = snapshot.axes[PLAYER_GAMEPAD_STANDARD.leftStickAxes.x] ?? 0
+  const y = snapshot.axes[PLAYER_GAMEPAD_STANDARD.leftStickAxes.y] ?? 0
 
   if (latch.latched) {
     const latched = latch.latched
     if (
-      playerGamepadStickLatchStillActive(
-        latched,
-        x,
-        y,
-        options.exitThreshold
-      )
+      playerGamepadStickLatchStillActive(latched, x, y, options.exitThreshold)
     ) {
       return latched
     }

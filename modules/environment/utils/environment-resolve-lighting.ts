@@ -1,9 +1,9 @@
-import { ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT } from "@modules/environment/environment-lighting-default.constants"
+import type { GameEnvironmentTokens } from "@modules/environment/environment.types"
 import type {
   EnvironmentLightingConfiguration,
   ResolvedEnvironmentLighting,
 } from "@modules/environment/environment-lighting.types"
-import type { GameEnvironmentTokens } from "@modules/environment/environment.types"
+import { ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT } from "@modules/environment/environment-lighting-default.constants"
 
 export function environmentResolveLighting(
   tokens: GameEnvironmentTokens,

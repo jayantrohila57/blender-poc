@@ -1,8 +1,8 @@
 "use client"
 
 import { usePlayerStore } from "@modules/player/stores/player-store"
-import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
 import { SCENE_ISOMETRIC_CAMERA } from "@modules/scene/scene.constants"
+import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
 import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 import {
   sceneComputeIsometricCameraPosition,

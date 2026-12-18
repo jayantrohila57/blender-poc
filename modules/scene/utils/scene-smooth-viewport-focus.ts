@@ -1,6 +1,6 @@
 import type { PlayerMovementState } from "@modules/player/player.types"
 import { playerMovementIsScriptedPhase } from "@modules/player/utils/player-movement-gate"
-import { Vector3 } from "@workspace/three"
+import type { Vector3 } from "@workspace/three"
 
 export function sceneResolveViewportFocusGoal({
   holdRestingCenterHeightDuringScriptedMovement,

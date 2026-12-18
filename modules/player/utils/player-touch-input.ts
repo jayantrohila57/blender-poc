@@ -11,22 +11,6 @@ const activePointerIds = new Set<number>()
 /** Pointer that issued the latest touch submit (for source-aware cancel). */
 let lastSubmitPointerId: number | null = null
 
-/** Stable pointer id for Playwright (not a real hardware pointer). */
-export const PLAYER_TOUCH_INPUT_E2E_POINTER_ID = -42
-
-declare global {
-  interface Window {
-    __PLAYER_TOUCH_E2E_PRESS__?: (direction: PlayerInputDirection) => void
-  }
-}
-
-export function playerTouchInputE2ePress(
-  direction: PlayerInputDirection
-): void {
-  playerTouchInputHandlePointerDown(direction, PLAYER_TOUCH_INPUT_E2E_POINTER_ID)
-  playerTouchInputHandlePointerUp(PLAYER_TOUCH_INPUT_E2E_POINTER_ID)
-}
-
 export function playerTouchInputResetState(): void {
   activePointerIds.clear()
   lastSubmitPointerId = null

@@ -9,18 +9,22 @@ export const PLAYER_TOUCH_PAD = {
   gridGapClassName: "gap-1.5",
 } as const
 
-export const PLAYER_TOUCH_DIRECTION_LABELS: Record<PlayerInputDirection, string> =
-  {
-    up: "Move up",
-    down: "Move down",
-    left: "Move left",
-    right: "Move right",
-  }
+export const PLAYER_TOUCH_DIRECTION_LABELS: Record<
+  PlayerInputDirection,
+  string
+> = {
+  up: "Move up",
+  down: "Move down",
+  left: "Move left",
+  right: "Move right",
+}
 
-export const PLAYER_TOUCH_DIRECTION_TEST_IDS: Record<PlayerInputDirection, string> =
-  {
-    up: "player-touch-up",
-    down: "player-touch-down",
-    left: "player-touch-left",
-    right: "player-touch-right",
-  }
+export const PLAYER_TOUCH_DIRECTION_SLOTS: Record<
+  PlayerInputDirection,
+  string
+> = {
+  up: "player-touch-up",
+  down: "player-touch-down",
+  left: "player-touch-left",
+  right: "player-touch-right",
+}

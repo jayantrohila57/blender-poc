@@ -2,7 +2,7 @@
 
 Plan for wiring `WorldVoxelVolume` into rendering, physics, and player movement.
 
-Related references: [`docs/voxel-foundation.md`](./voxel-foundation.md), [`docs/world-voxel-data.md`](./world-voxel-data.md), [`docs/environment.md`](./environment.md), [`docs/testing-coverage.md`](./testing-coverage.md).
+Related references: [`docs/voxel-foundation.md`](./voxel-foundation.md), [`docs/world-voxel-data.md`](./world-voxel-data.md), [`docs/environment.md`](./environment.md).
 
 ---
 
@@ -282,7 +282,7 @@ sequenceDiagram
 **Tests**
 
 - Unit: cell/world round-trip, seed fills expected cell keys, iterator visits only stored cells.
-- Coverage per `docs/testing-coverage.md`.
+- Local verification via `pnpm run validate`.
 
 **Performance**
 
@@ -534,16 +534,13 @@ sequenceDiagram
 
 ---
 
-## 7. Testing requirements (summary)
+## 7. Verification (summary)
 
 | Layer | Phase 07 expectation |
 | ----- | -------------------- |
-| Vitest | New pure builders, cell math, queries—**100%** on included paths per `vitest.config.ts` |
-| Rapier integration | Collider counts / player rest on voxel floor (`player-physics-rapier.integration.test.ts` pattern) |
-| Manual browser | Canvas mount, movement, touch pad, gamepad on dev build (`pnpm dev`) |
+| Local | `pnpm run validate` (typecheck, Biome check, production build) |
+| Manual browser | Canvas mount, movement, touch pad, gamepad on `pnpm dev` |
 | Manual | GPU check: instancing, shadows, orthographic framing with 20×20 field |
-
-Do **not** recreate GitHub Actions workflows (repo uses local `pnpm run validate`).
 
 ---
 
@@ -578,7 +575,7 @@ Do **not** recreate GitHub Actions workflows (repo uses local `pnpm run validate
 | Deep imports | Enforce facade exports in each subphase PR |
 | Duplicate floor colliders | Keep `WorldPhysicsPlayfield` floor until voxel floor proven; then remove one source |
 | Five-sample roll validation insufficient for 3D obstacles | Add world traversal / sweep queries in 07.4 |
-| Inspector / e2e do not prove GPU or Rapier pose | Require manual visual check + Rapier integration tests per `docs/testing-coverage.md` |
+| Inspector does not prove GPU or Rapier pose | Require manual visual check on `pnpm dev` |
 
 **Implementation entry:** start with **Phase 07.1** (storage, coordinates, session). Flat-world milestone: no climbing, falling, or in-roll editing until later design.
 

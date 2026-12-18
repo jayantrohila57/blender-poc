@@ -22,7 +22,9 @@ function worldSatCross(a: WorldSatVec3, b: WorldSatVec3): WorldSatVec3 {
   }
 }
 
-function worldSatObbWorldAxes(pose: WorldOrientedCubePose): [WorldSatVec3, WorldSatVec3, WorldSatVec3] {
+function worldSatObbWorldAxes(
+  pose: WorldOrientedCubePose
+): [WorldSatVec3, WorldSatVec3, WorldSatVec3] {
   const q = pose.quaternion
   const xx = q.x * q.x
   const yy = q.y * q.y

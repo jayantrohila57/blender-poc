@@ -2,26 +2,25 @@
 
 import {
   PLAYER_PHYSICS,
+  playerBindWorldSessionHooks,
+  playerInputPreferencesLoadFromStorage,
   usePlayerCubeRoll,
   usePlayerGamepadInputListeners,
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
-  usePlayerWorldSessionInit,
-  usePlayerTouchInputListeners,
   usePlayerStore,
-  playerBindWorldSessionHooks,
-  playerInputPreferencesLoadFromStorage,
+  usePlayerTouchInputListeners,
+  usePlayerWorldSessionInit,
 } from "@modules/player"
-import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
+import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { sceneDerivePlayerAvailability } from "@modules/scene/utils/scene-derive-player-availability"
 import { sceneFloorCollidersReady } from "@modules/scene/utils/scene-floor-colliders-ready"
-import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
+import { VOXEL_UNIT } from "@modules/voxel"
 import {
   worldPeekSessionLifecycle,
   worldSubscribeSessionLifecycle,
 } from "@modules/world/utils/world-session-lifecycle"
-import { VOXEL_UNIT } from "@modules/voxel"
 import {
   CuboidCollider,
   type MeshLambertMaterial,
@@ -55,8 +54,6 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   })
 
   const position = usePlayerStore((state) => state.position)
-  const movementState = usePlayerStore((state) => state.movementState)
-  const tilePosition = usePlayerStore((state) => state.tilePosition)
   const sessionGeneration = session.getSessionGeneration()
 
   useEffect(() => {
@@ -79,44 +76,6 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
     spawnResolved,
     availability === "ready"
   )
-
-  useEffect(() => {
-    const canvasRoot = document.getElementById(SCENE_CANVAS_ROOT_ID)
-    if (!canvasRoot) {
-      return
-    }
-
-    const playerReady = availability === "ready"
-    canvasRoot.setAttribute("data-test-player-availability", availability)
-    canvasRoot.setAttribute(
-      "data-test-player-ready",
-      playerReady ? "true" : "false"
-    )
-    canvasRoot.setAttribute("data-test-session-lifecycle", lifecyclePhase)
-    canvasRoot.setAttribute(
-      "data-test-session-generation",
-      String(sessionGeneration)
-    )
-    if (playerReady) {
-      canvasRoot.setAttribute("data-test-tile-x", String(tilePosition.tileX))
-      canvasRoot.setAttribute("data-test-tile-z", String(tilePosition.tileZ))
-      canvasRoot.setAttribute("data-test-movement-state", movementState)
-    } else {
-      canvasRoot.removeAttribute("data-test-tile-x")
-      canvasRoot.removeAttribute("data-test-tile-z")
-      canvasRoot.removeAttribute("data-test-movement-state")
-    }
-
-    return () => {
-      canvasRoot.removeAttribute("data-test-player-availability")
-      canvasRoot.removeAttribute("data-test-player-ready")
-      canvasRoot.removeAttribute("data-test-session-lifecycle")
-      canvasRoot.removeAttribute("data-test-session-generation")
-      canvasRoot.removeAttribute("data-test-tile-x")
-      canvasRoot.removeAttribute("data-test-tile-z")
-      canvasRoot.removeAttribute("data-test-movement-state")
-    }
-  }, [availability, lifecyclePhase, movementState, sessionGeneration, tilePosition])
 
   useEffect(() => {
     if (!materialRef.current || color === "transparent") {

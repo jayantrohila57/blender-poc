@@ -2,9 +2,7 @@ import type { PlayerTilePosition } from "@modules/player/player.types"
 import type { PlayerRollPathValidationStats } from "@modules/player/utils/player-roll-path-validation-stats"
 
 export type PlayerRollValidationRejectReason =
-  | "target-not-traversable"
-  | "path-blocked"
-  | "landing-mismatch"
+  "target-not-traversable" | "path-blocked" | "landing-mismatch"
 
 export type PlayerRollValidationDiagnostic = {
   accepted: boolean

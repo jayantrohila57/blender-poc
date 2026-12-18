@@ -4,13 +4,9 @@ import { usePlayerInputPreferences } from "@modules/player/hooks/player-use-inpu
 import { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
 import {
   PLAYER_TOUCH_DIRECTION_LABELS,
-  PLAYER_TOUCH_DIRECTION_TEST_IDS,
+  PLAYER_TOUCH_DIRECTION_SLOTS,
   PLAYER_TOUCH_PAD,
 } from "@modules/player/player-touch.constants"
-import {
-  playerTouchPadControlSizeClassName,
-  playerTouchPadPositionClassName,
-} from "@modules/player/utils/player-touch-pad-layout"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import {
   playerTouchInputClear,
@@ -18,10 +14,14 @@ import {
   playerTouchInputHandlePointerDown,
   playerTouchInputHandlePointerUp,
 } from "@modules/player/utils/player-touch-input"
+import {
+  playerTouchPadControlSizeClassName,
+  playerTouchPadPositionClassName,
+} from "@modules/player/utils/player-touch-pad-layout"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
-import { useEffect, type PointerEvent } from "react"
+import { type PointerEvent, useEffect } from "react"
 
 const DIRECTION_ICONS = {
   up: ChevronUp,
@@ -73,7 +73,7 @@ function PlayerTouchDirectionButton({
         controlSizeClassName,
         "bg-sidebar/90 text-sidebar-foreground border-sidebar-border touch-manipulation shadow-sm backdrop-blur-sm select-none"
       )}
-      data-testid={PLAYER_TOUCH_DIRECTION_TEST_IDS[direction]}
+      data-slot={PLAYER_TOUCH_DIRECTION_SLOTS[direction]}
       onLostPointerCapture={onLostPointerCapture}
       onPointerCancel={onPointerCancel}
       onPointerDown={onPointerDown}
@@ -115,7 +115,6 @@ export function PlayerTouchDirectionalPad() {
         positionClassName
       )}
       data-slot="player-touch-pad"
-      data-testid="player-touch-pad"
       role="group"
     >
       <div

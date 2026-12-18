@@ -35,7 +35,6 @@
 | `WorldGameSession.getSpawnState` | Refreshed when volume revision changes |
 | `WorldGameSession.getSessionGeneration` | Bumps on each new session instance (remount identity) |
 | `worldPeekGameSession` / `worldGetGameSession` | Read the active session |
-| `worldCreateIsolatedGameSession` | Tests / tooling — does not replace the global session |
 | `WorldVoxelVolume.getRevision` / `subscribe` / `createSnapshot` | Change tracking; no-op writes do not bump revision |
 
 Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `voxelWorldToCellCoord`).

@@ -58,15 +58,11 @@ export function playerPhysicsMaybeHoldIdleGroundPose(
     orientationQuaternion.z,
     orientationQuaternion.w
   )
-  playerPhysicsHoldGroundedIdlePose(
-    body,
-    position,
-    idleHoldQuaternionScratch
-  )
+  playerPhysicsHoldGroundedIdlePose(body, position, idleHoldQuaternionScratch)
   return true
 }
 
-/** @internal Test isolation */
-export function playerResetIdleHoldSignatureForTests(): void {
+/** Drops the cached idle-hold pose signature (session replacement). */
+export function playerResetIdleHoldSignature(): void {
   lastIdleHoldSignature = null
 }

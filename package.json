@@ -8,12 +8,11 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
-    "validate": "pnpm run typecheck && pnpm run lint && pnpm run build",
+    "validate": "pnpm run typecheck && biome check . && pnpm run build",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {
     "@cube/modules": "workspace:*",
-    "@dimforge/rapier3d-compat": "^0.19.2",
     "@biomejs/biome": "^2.6.11",
     "@workspace/typescript-config": "workspace:*",
     "turbo": "^2.11.14",

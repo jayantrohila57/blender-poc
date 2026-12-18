@@ -1,9 +1,9 @@
-import { ENVIRONMENT_DAYTIME_DEFAULT } from "@modules/environment/environment-daytime-default.constants"
 import type {
   EnvironmentComposeInput,
   EnvironmentProfileDefinition,
   GameEnvironmentTokens,
 } from "@modules/environment/environment.types"
+import { ENVIRONMENT_DAYTIME_DEFAULT } from "@modules/environment/environment-daytime-default.constants"
 import { environmentReadGameTokensFromDocument } from "@modules/environment/utils/environment-read-game-tokens"
 
 const ENVIRONMENT_PROFILE_BY_ID = {

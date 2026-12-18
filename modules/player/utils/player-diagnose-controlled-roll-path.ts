@@ -9,9 +9,12 @@ import {
 } from "@modules/player/utils/player-roll-path-validation-stats"
 import type { PlayerRollValidationRejectReason } from "@modules/player/utils/player-roll-validation-diagnostics.types"
 import { playerValidateRollPathSwept } from "@modules/player/utils/player-validate-roll-path-swept"
-import { voxelTileToWorldPosition, voxelWorldToTilePosition } from "@modules/voxel"
-import { worldQueryTileTraversalEligible } from "@modules/world"
+import {
+  voxelTileToWorldPosition,
+  voxelWorldToTilePosition,
+} from "@modules/voxel"
 import type { WorldVoxelRollValidationContext } from "@modules/world"
+import { worldQueryTileTraversalEligible } from "@modules/world"
 import type { Quaternion, Vector3 } from "@workspace/three"
 
 const HALF_PI = Math.PI / 2

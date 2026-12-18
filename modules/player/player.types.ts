@@ -1,10 +1,6 @@
 import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
 
-export type PlayerMovementState =
-  | "idle"
-  | "rolling"
-  | "falling"
-  | "settling"
+export type PlayerMovementState = "idle" | "rolling" | "falling" | "settling"
 
 export type PlayerPosition = VoxelWorldPosition
 

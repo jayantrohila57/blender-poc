@@ -87,11 +87,5 @@ export function usePlayerWorldSessionInit(
     return () => {
       cancelAnimationFrame(animationFrame)
     }
-  }, [
-    bodyRef,
-    floorCollidersReady,
-    markLifecycleReady,
-    session,
-    spawnResolved,
-  ])
+  }, [bodyRef, floorCollidersReady, markLifecycleReady, session, spawnResolved])
 }

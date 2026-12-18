@@ -8,11 +8,13 @@ import {
   InspectorPropertyAxisGroup,
   InspectorPropertyGrid,
 } from "@modules/_shared/components/inspector-property-row"
-import { PHYSICS_WORLD } from "@modules/physics"
 import {
   gameVoxelInspectorDiagnosticsPeek,
   gameVoxelInspectorDiagnosticsSubscribe,
 } from "@modules/_shared/utils/game-voxel-inspector-diagnostics"
+import { PHYSICS_WORLD } from "@modules/physics"
+import { worldIsActiveRollMutationLocked } from "@modules/world"
+import { WorldSessionControls } from "@modules/world/components/world-session-controls"
 import {
   worldFormatBlockDistributionSummary,
   worldFormatFloorCoverage,
@@ -23,14 +25,12 @@ import {
   worldFormatTileBounds,
   worldFormatTileCount,
 } from "@modules/world/utils/world-format-inspector"
-import { WorldSessionControls } from "@modules/world/components/world-session-controls"
+import { worldSubscribeInspectorSnapshot } from "@modules/world/utils/world-inspector-snapshot-subscribe"
 import { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 import {
   worldPeekSessionLifecycle,
   worldSubscribeSessionLifecycle,
 } from "@modules/world/utils/world-session-lifecycle"
-import { worldSubscribeInspectorSnapshot } from "@modules/world/utils/world-inspector-snapshot-subscribe"
-import { worldIsActiveRollMutationLocked } from "@modules/world"
 import { useSyncExternalStore } from "react"
 
 const WORLD_INSPECTOR_SECTIONS = [

@@ -1,5 +1,5 @@
-import { playerIsFormInputTarget } from "@modules/player/utils/player-is-form-input-target"
 import { playerInputKeyCaptureIsActive } from "@modules/player/utils/player-input-key-capture"
+import { playerIsFormInputTarget } from "@modules/player/utils/player-is-form-input-target"
 import { worldIsSessionGameplayBlocked } from "@modules/world/utils/world-session-lifecycle"
 
 /** Settings / modal overlay is mounted (blocks device-neutral submits without a keyboard target). */
@@ -44,7 +44,10 @@ export function playerIsGameplayInputBlockedFromDocument(): boolean {
     return true
   }
 
-  if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+  if (
+    typeof document !== "undefined" &&
+    document.visibilityState === "hidden"
+  ) {
     return true
   }
 

@@ -1,4 +1,3 @@
-import { PLAYER_INPUT_E2E_ENABLED } from "@modules/player/player-input-e2e.constants"
 import {
   PLAYER_GAMEPAD_POLL,
   PLAYER_GAMEPAD_STANDARD,
@@ -8,14 +7,14 @@ import {
   playerDirectionalInputClear,
   playerDirectionalInputSubmit,
 } from "@modules/player/utils/player-directional-input"
-import { playerInputDeviceSyncGamepadConnectionCount } from "@modules/player/utils/player-input-device"
+import { playerGamepadStickThresholdsFromDeadZone } from "@modules/player/utils/player-gamepad-dead-zone"
 import {
   type PlayerGamepadSnapshot,
   type PlayerGamepadStickLatch,
   playerGamepadCollectActiveDirections,
   playerGamepadSnapshotFromGamepad,
 } from "@modules/player/utils/player-gamepad-snapshot"
-import { playerGamepadStickThresholdsFromDeadZone } from "@modules/player/utils/player-gamepad-dead-zone"
+import { playerInputDeviceSyncGamepadConnectionCount } from "@modules/player/utils/player-input-device"
 import { playerInputPreferencesPeekGamepad } from "@modules/player/utils/player-input-preferences"
 import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
@@ -32,16 +31,6 @@ let lastConnectedPadInfo: Readonly<{
   index: number
   mapping: string
 }> | null = null
-
-declare global {
-  interface Window {
-    __PLAYER_GAMEPAD_TEST_SNAPSHOT__?: PlayerGamepadSnapshot | null
-  }
-}
-
-export function playerGamepadInputIsTestInjectionEnabled(): boolean {
-  return PLAYER_INPUT_E2E_ENABLED
-}
 
 export function playerGamepadInputResetState(): void {
   engagedDirections.clear()
@@ -93,7 +82,9 @@ function playerGamepadInputIsolatePadSwitch(nextIndex: number): void {
 function playerGamepadInputSelectPad(
   gamepads: readonly (Gamepad | null)[]
 ): Gamepad | null {
-  const connected = gamepads.filter((pad): pad is Gamepad => Boolean(pad?.connected))
+  const connected = gamepads.filter((pad): pad is Gamepad =>
+    Boolean(pad?.connected)
+  )
 
   if (connected.length === 0) {
     return null
@@ -112,11 +103,9 @@ function playerGamepadInputSelectPad(
     activeGamepadIndex !== null &&
     connected.some((pad) => pad.index === activeGamepadIndex)
   ) {
-    /* v8 ignore next -- `some` above guarantees a matching pad */
     return connected.find((pad) => pad.index === activeGamepadIndex) ?? null
   }
 
-  /* v8 ignore next -- `connected.length` checked above */
   return connected[0] ?? null
 }
 
@@ -222,24 +211,15 @@ export function playerGamepadInputPoll(
 
   playerInputDeviceSyncGamepadConnectionCount(connectedCount)
 
-  if (
-    playerGamepadInputIsTestInjectionEnabled() &&
-    typeof window !== "undefined" &&
-    "__PLAYER_GAMEPAD_TEST_SNAPSHOT__" in window
-  ) {
-    playerGamepadInputPollSnapshot(
-      window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__ ?? null
-    )
-    return
-  }
-
   const selected = playerGamepadInputSelectPad(pads)
   playerGamepadInputPollSnapshot(
     selected ? playerGamepadSnapshotFromGamepad(selected) : null
   )
 }
 
-export function playerGamepadInputHandleDisconnect(disconnectedIndex: number): void {
+export function playerGamepadInputHandleDisconnect(
+  disconnectedIndex: number
+): void {
   if (activeGamepadIndex !== disconnectedIndex) {
     return
   }

@@ -31,8 +31,7 @@ export function worldSubscribeActiveRollMutationUnlock(
   }
 }
 
-/** @internal Test isolation */
-export function worldResetActiveRollMutationPolicyForTests(): void {
+/** Clears a stuck roll-mutation lock without dropping unlock subscribers. */
+export function worldResetActiveRollMutationLockCount(): void {
   worldActiveRollMutationLockCount = 0
-  worldRollMutationUnlockListeners.clear()
 }

@@ -66,11 +66,9 @@ function playerComputeCubeRollPivotWorld({
   for (const [indexA, indexB] of localEdges) {
     const cornerA = localCorners[indexA]
     const cornerB = localCorners[indexB]
-    /* v8 ignore start -- defensive guard for malformed edge index pairs */
     if (!cornerA || !cornerB) {
       continue
     }
-    /* v8 ignore end */
     edgeA
       .copy(cornerA)
       .multiplyScalar(h)

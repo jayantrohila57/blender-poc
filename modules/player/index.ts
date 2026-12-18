@@ -8,11 +8,9 @@ export { usePlayerInputPreferences } from "@modules/player/hooks/player-use-inpu
 export { usePlayerKeyboardInputListeners } from "@modules/player/hooks/player-use-keyboard-input-listeners"
 export { usePlayerLogicalMotionSync } from "@modules/player/hooks/player-use-logical-motion-sync"
 export { usePlayerPhysicsSimulation } from "@modules/player/hooks/player-use-physics-simulation"
-export { usePlayerWorldSessionInit } from "@modules/player/hooks/player-use-world-session-init"
-export { playerBindWorldSessionHooks } from "@modules/player/utils/player-bind-world-session-hooks"
-export { playerResetForWorldSession } from "@modules/player/utils/player-reset-for-world-session"
 export { usePlayerTouchInputListeners } from "@modules/player/hooks/player-use-touch-input-listeners"
 export { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
+export { usePlayerWorldSessionInit } from "@modules/player/hooks/player-use-world-session-init"
 export { PLAYER_WORLD } from "@modules/player/player.constants"
 export type {
   PlayerMovementState,
@@ -24,7 +22,6 @@ export {
   PLAYER_GAMEPAD_POLL,
   PLAYER_GAMEPAD_STANDARD,
 } from "@modules/player/player-gamepad.constants"
-export { PLAYER_INPUT_E2E_ENABLED } from "@modules/player/player-input-e2e.constants"
 export {
   PLAYER_GAMEPAD_DEAD_ZONE,
   PLAYER_GAMEPAD_DEFAULT_PREFERENCES,
@@ -46,10 +43,9 @@ export type {
   PlayerTouchPadVisibilityMode,
 } from "@modules/player/player-input-preferences.types"
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
-export { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
 export {
   PLAYER_TOUCH_DIRECTION_LABELS,
-  PLAYER_TOUCH_DIRECTION_TEST_IDS,
+  PLAYER_TOUCH_DIRECTION_SLOTS,
   PLAYER_TOUCH_PAD,
 } from "@modules/player/player-touch.constants"
 export {
@@ -57,6 +53,7 @@ export {
   playerSampleSpeedMetersPerSecond,
   usePlayerStore,
 } from "@modules/player/stores/player-store"
+export { playerBindWorldSessionHooks } from "@modules/player/utils/player-bind-world-session-hooks"
 export type {
   PlayerDirectionalInputPending,
   PlayerDirectionalInputSource,
@@ -79,7 +76,6 @@ export {
   playerGamepadInputActiveGamepadIndex,
   playerGamepadInputClear,
   playerGamepadInputHandleDisconnect,
-  playerGamepadInputIsTestInjectionEnabled,
   playerGamepadInputPeekConnectedPadInfo,
   playerGamepadInputPoll,
   playerGamepadInputPollSnapshot,
@@ -120,7 +116,6 @@ export {
   playerInputPreferencesReplaceTouchPad,
   playerInputPreferencesResetAll,
   playerInputPreferencesResetSection,
-  playerInputPreferencesResetStateForTests,
   playerInputPreferencesSubscribe,
 } from "@modules/player/utils/player-input-preferences"
 export {
@@ -140,6 +135,8 @@ export {
   playerKeyboardBindingsNormalize,
   playerKeyboardBindingsValidate,
 } from "@modules/player/utils/player-keyboard-bindings"
+export { playerResetForWorldSession } from "@modules/player/utils/player-reset-for-world-session"
+export { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
 export {
   playerTouchInputClear,
   playerTouchInputHandlePointerCancel,

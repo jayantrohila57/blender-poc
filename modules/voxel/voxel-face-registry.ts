@@ -1,4 +1,7 @@
-import type { VoxelFaceDefinition, VoxelFaceId } from "@modules/voxel/voxel-face.types"
+import type {
+  VoxelFaceDefinition,
+  VoxelFaceId,
+} from "@modules/voxel/voxel-face.types"
 
 const VOXEL_FACE_DEFINITION_LIST = [
   {
@@ -49,12 +52,15 @@ export const VOXEL_FACE_IDS = VOXEL_FACE_DEFINITION_LIST.map(
   (face) => face.id
 ) as VoxelFaceId[]
 
-export const VOXEL_FACE_BY_ID: Readonly<Record<VoxelFaceId, VoxelFaceDefinition>> =
-  Object.fromEntries(
-    VOXEL_FACE_DEFINITION_LIST.map((face) => [face.id, face])
-  ) as Record<VoxelFaceId, VoxelFaceDefinition>
+export const VOXEL_FACE_BY_ID: Readonly<
+  Record<VoxelFaceId, VoxelFaceDefinition>
+> = Object.fromEntries(
+  VOXEL_FACE_DEFINITION_LIST.map((face) => [face.id, face])
+) as Record<VoxelFaceId, VoxelFaceDefinition>
 
-export function voxelGetFaceDefinition(faceId: VoxelFaceId): VoxelFaceDefinition {
+export function voxelGetFaceDefinition(
+  faceId: VoxelFaceId
+): VoxelFaceDefinition {
   return VOXEL_FACE_BY_ID[faceId]
 }
 

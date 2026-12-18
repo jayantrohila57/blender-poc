@@ -16,8 +16,3 @@ export function worldNotifyVolumeSyncListeners(): void {
     listener()
   }
 }
-
-/** @internal Test isolation */
-export function worldResetVolumeSyncListenersForTests(): void {
-  listeners.clear()
-}

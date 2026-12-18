@@ -100,7 +100,9 @@ export function playerInputDeviceNoteGameplayInput(
   }
 }
 
-export function playerInputDeviceSyncTouchCapability(touchCapable: boolean): void {
+export function playerInputDeviceSyncTouchCapability(
+  touchCapable: boolean
+): void {
   if (availability.touchCapable === touchCapable) {
     return
   }

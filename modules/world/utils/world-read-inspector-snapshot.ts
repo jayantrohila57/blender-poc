@@ -20,9 +20,7 @@ import type {
 } from "@modules/world/world-spawn.types"
 
 export type WorldInspectorSessionStatus =
-  | "uninitialized"
-  | "detached"
-  | "active"
+  "uninitialized" | "detached" | "active"
 
 export type WorldInspectorSnapshot = {
   widthMeters: number
@@ -134,7 +132,7 @@ let cachedInspectorSnapshot: WorldInspectorSnapshot | null = null
 let cachedInspectorSnapshotKey: string | null = null
 
 /** @internal Test isolation */
-export function worldResetInspectorVolumeMetricsCacheForTests(): void {
+export function worldResetInspectorVolumeMetricsCache(): void {
   cachedVolumeMetrics = null
   worldInvalidateInspectorSnapshotCache()
 }

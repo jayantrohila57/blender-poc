@@ -1,6 +1,6 @@
+import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 import { worldDerivePlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
-import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import {
   WORLD_DEFAULT_SPAWN_TILE,
@@ -23,12 +23,7 @@ function worldBuildDocumentFromSnapshot(
       cellZ: cell.cellZ,
       blockId,
     }))
-    .sort(
-      (a, b) =>
-        a.cellY - b.cellY ||
-        a.cellZ - b.cellZ ||
-        a.cellX - b.cellX
-    )
+    .sort((a, b) => a.cellY - b.cellY || a.cellZ - b.cellZ || a.cellX - b.cellX)
 
   return {
     version: WORLD_SESSION_DOCUMENT_VERSION,
@@ -62,10 +57,7 @@ export function worldSerializeDefaultSeededSessionDocument(): WorldSessionDocume
         blockId,
       }))
       .sort(
-        (a, b) =>
-          a.cellY - b.cellY ||
-          a.cellZ - b.cellZ ||
-          a.cellX - b.cellX
+        (a, b) => a.cellY - b.cellY || a.cellZ - b.cellZ || a.cellX - b.cellX
       ),
   }
 }

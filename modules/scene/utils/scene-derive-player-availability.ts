@@ -1,10 +1,7 @@
 import type { WorldSessionLifecyclePhase } from "@modules/world/world-session-lifecycle.types"
 
 export type ScenePlayerAvailability =
-  | "ready"
-  | "waiting-floor"
-  | "waiting-spawn"
-  | "unavailable"
+  "ready" | "waiting-floor" | "waiting-spawn" | "unavailable"
 
 export function sceneDerivePlayerAvailability({
   lifecyclePhase,

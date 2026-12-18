@@ -24,6 +24,6 @@ export function worldAcquireRollValidationContext(
 }
 
 /** @internal Test isolation */
-export function worldResetRollValidationContextCacheForTests(): void {
+export function worldResetRollValidationContextCache(): void {
   worldRollValidationContextCache = null
 }

@@ -9,7 +9,7 @@ import {
 } from "@modules/world"
 import { worldSubscribeSessionLifecycle } from "@modules/world/utils/world-session-lifecycle"
 import { Button } from "@workspace/ui/components/button"
-import { useSyncExternalStore, useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 
 export function WorldSessionControls() {
   const lifecycle = useSyncExternalStore(
@@ -26,7 +26,10 @@ export function WorldSessionControls() {
     lifecycle.phase === "initializing"
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2" data-slot="world-session-controls">
+    <div
+      className="flex w-full min-w-0 flex-col gap-2"
+      data-slot="world-session-controls"
+    >
       <div className="flex flex-wrap gap-2">
         <Button
           disabled={busy}

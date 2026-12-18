@@ -1,9 +1,9 @@
-import { VOXEL_CUBE_BODY } from "@modules/voxel/voxel-cube.constants"
-import { VOXEL_UNIT } from "@modules/voxel/voxel-unit.constants"
 import type {
   VoxelTileCoord,
   VoxelWorldPosition,
 } from "@modules/voxel/voxel.types"
+import { VOXEL_CUBE_BODY } from "@modules/voxel/voxel-cube.constants"
+import { VOXEL_UNIT } from "@modules/voxel/voxel-unit.constants"
 
 /** Tile index → unit cube centre (grid lines at integer world coordinates). */
 export function voxelTileToWorldPosition(

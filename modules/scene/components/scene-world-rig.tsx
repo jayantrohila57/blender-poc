@@ -1,11 +1,9 @@
 "use client"
 
 import { SceneWorldVoxelSyncProvider } from "@modules/scene/components/scene-world-voxel-sync-provider"
-import { playerBindE2eTestApi } from "@modules/player/utils/player-e2e-test-api"
 import {
   type WorldGameSession,
   worldAttachGameSession,
-  worldBindE2eTestApi,
   worldDetachGameSession,
   worldPeekGameSession,
   worldSubscribeActiveGameSession,
@@ -39,8 +37,6 @@ export function SceneWorldRig({ children }: SceneWorldRigProps) {
   useEffect(() => {
     const attached = worldAttachGameSession()
     setSession(attached)
-    const unbindE2e = worldBindE2eTestApi(attached)
-    const unbindPlayerE2e = playerBindE2eTestApi(attached)
     const unbindActiveSession = worldSubscribeActiveGameSession((next) => {
       if (next) {
         setSession(next)
@@ -49,8 +45,6 @@ export function SceneWorldRig({ children }: SceneWorldRigProps) {
 
     return () => {
       unbindActiveSession()
-      unbindE2e?.()
-      unbindPlayerE2e()
       worldDetachGameSession()
       setSession(worldPeekGameSession())
     }

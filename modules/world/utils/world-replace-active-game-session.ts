@@ -20,8 +20,3 @@ export function worldNotifyActiveGameSessionChanged(
     listener(session)
   }
 }
-
-/** @internal Test isolation */
-export function worldResetActiveGameSessionListenersForTests(): void {
-  activeSessionListeners.clear()
-}

@@ -22,7 +22,11 @@ function sceneBuildGroundGridLinePositions(
   const positions = new Float32Array(lineCount * 2 * 2 * 3)
   let index = 0
 
-  for (let coordinate = start; coordinate <= end + 1e-6; coordinate += stepMeters) {
+  for (
+    let coordinate = start;
+    coordinate <= end + 1e-6;
+    coordinate += stepMeters
+  ) {
     positions[index++] = coordinate
     positions[index++] = elevationMeters
     positions[index++] = -half

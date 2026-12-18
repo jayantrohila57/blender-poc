@@ -14,9 +14,6 @@ importers:
       '@cube/modules':
         specifier: workspace:*
         version: link:modules
-      '@dimforge/rapier3d-compat':
-        specifier: ^0.19.2
-        version: 0.19.2
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:packages/typescript-config

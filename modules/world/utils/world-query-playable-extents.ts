@@ -1,8 +1,8 @@
-import { WORLD_LAYOUT } from "@modules/world/world.constants"
 import {
   type WorldOrientedCubePose,
   worldComputeOrientedCubeWorldAabb,
 } from "@modules/world/utils/world-query-oriented-cube-math"
+import { WORLD_LAYOUT } from "@modules/world/world.constants"
 
 /** Oriented cube AABB stays inside the layout playfield (aligned with boundary colliders). */
 export function worldQueryOrientedCubeInsidePlayableExtents(

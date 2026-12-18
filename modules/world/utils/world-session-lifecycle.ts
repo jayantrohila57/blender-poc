@@ -77,13 +77,14 @@ export function worldSessionLifecycleEnterPhase(
   setLifecycle({
     phase,
     errorMessage: options.errorMessage ?? null,
-    sessionGeneration:
-      options.sessionGeneration ?? lifecycle.sessionGeneration,
+    sessionGeneration: options.sessionGeneration ?? lifecycle.sessionGeneration,
     blockedReason: options.blockedReason ?? null,
   })
 }
 
-export function worldSessionLifecycleMarkReady(sessionGeneration: number): void {
+export function worldSessionLifecycleMarkReady(
+  sessionGeneration: number
+): void {
   setLifecycle({
     phase: "ready",
     errorMessage: null,
@@ -99,15 +100,4 @@ export function worldSessionLifecycleMarkError(message: string): void {
     sessionGeneration: lifecycle.sessionGeneration,
     blockedReason: message,
   })
-}
-
-/** @internal Test isolation */
-export function worldResetSessionLifecycleForTests(): void {
-  lifecycle = {
-    phase: "unavailable",
-    errorMessage: null,
-    sessionGeneration: null,
-    blockedReason: null,
-  }
-  listeners.clear()
 }

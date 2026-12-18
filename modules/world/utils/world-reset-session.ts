@@ -17,10 +17,7 @@ export type WorldLoadSessionResult =
   | { ok: true; sessionGeneration: number }
   | {
       ok: false
-      reason:
-        | "no-active-session"
-        | "roll-mutation-locked"
-        | "invalid-document"
+      reason: "no-active-session" | "roll-mutation-locked" | "invalid-document"
       issues?: { path: string; message: string }[]
     }
 

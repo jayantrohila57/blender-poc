@@ -1,10 +1,5 @@
 export type WorldSessionLifecyclePhase =
-  | "unavailable"
-  | "initializing"
-  | "ready"
-  | "loading"
-  | "resetting"
-  | "error"
+  "unavailable" | "initializing" | "ready" | "loading" | "resetting" | "error"
 
 export type WorldSessionLifecycleSnapshot = {
   phase: WorldSessionLifecyclePhase

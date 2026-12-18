@@ -48,9 +48,3 @@ export function gameVoxelInspectorDiagnosticsSubscribe(
     listeners.delete(listener)
   }
 }
-
-/** @internal Test isolation */
-export function gameVoxelInspectorDiagnosticsResetForTests(): void {
-  currentDiagnostics = EMPTY_DIAGNOSTICS
-  listeners.clear()
-}

@@ -41,7 +41,7 @@ Device-neutral cardinal stepping for cube rolls. Keyboard, touch, and gamepad ad
 | ------ | ---- |
 | `PLAYER_GAMEPAD_STANDARD` | W3C **standard** mapping indices (left stick axes 0–1, d-pad buttons 12–15) |
 | `PLAYER_GAMEPAD_POLL` | Poll preferences (prefer `mapping === "standard"`) |
-| `playerGamepadInputPoll` | Read `navigator.getGamepads()`; optional e2e snapshot when `PLAYER_INPUT_E2E_ENABLED` |
+| `playerGamepadInputPoll` | Read `navigator.getGamepads()` and apply snapshot polling |
 | `playerGamepadInputPollSnapshot` | Apply one logical pad reading (dead zone + hysteresis + edge submit) |
 | `playerGamepadInputRequireHardwareQuiescence` | Ignore held directions until hardware releases (focus/block/pad switch) |
 | `playerGamepadInputClear` | Gamepad-only clear (engaged directions, stick latch, pending) |
@@ -59,13 +59,6 @@ Device-neutral cardinal stepping for cube rolls. Keyboard, touch, and gamepad ad
 | `usePlayerInputPreferences` / `PlayerSettingsControlsPanel` | Persisted controls + Settings → Controls UI |
 
 All adapters stay mounted; switching is driven by the last **meaningful** `submit` (latest-input-wins unchanged).
-
-**E2E hooks** (disabled in production — require `NEXT_PUBLIC_PLAYER_INPUT_E2E=1` at build time):
-
-- Gamepad: `window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__`
-- Touch: `window.__PLAYER_TOUCH_E2E_PRESS__(direction)`
-
-Set `NEXT_PUBLIC_PLAYER_INPUT_E2E=1` on the build when you need injection hooks in a local browser build.
 
 ## Data flow
 
@@ -133,12 +126,6 @@ Keyboard blur uses full clear. Touch and gamepad use **source-aware** clear so a
 
 Mounted from `ShellSceneInset` when `usePlayerTouchPadVisible()` is true: user visibility mode (`auto` / `always` / `hidden`), viewport breakpoint, touch/coarse signals (including large touchscreens), size/position preferences. Uses `touch-action: none` on the control grid.
 
-## Testing
-
-- Vitest: `player-input-device`, `player-touch-pad-visibility`, `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`
-
-See `docs/testing-coverage.md` for coverage scope and local test commands.
-
 ## Input preferences (Phase 05)
 
 Versioned JSON in `localStorage` (`PLAYER_INPUT_PREFERENCES_STORAGE_KEY`). Loaded on `ScenePlayer` mount; changes apply immediately (no reload).
@@ -158,7 +145,7 @@ Versioned JSON in `localStorage` (`PLAYER_INPUT_PREFERENCES_STORAGE_KEY`). Loade
 - Touch capability synced on pointer / `maxTouchPoints` media changes; large touchscreens show the pad in `auto` when coarse touch is available above the narrow breakpoint.
 - Gamepad poll is ignored while the tab is hidden or the window lacks focus.
 - `playerInputDeviceGetSnapshot` returns defensive copies; preferences snapshots are cloned on read.
-- Production builds omit E2E injection hooks unless `NEXT_PUBLIC_PLAYER_INPUT_E2E=1`.
+
 ## Out of scope (future)
 
 Vibration, camera controls, and per-game action remapping beyond rook cardinals remain future work.
@@ -167,8 +154,8 @@ Vibration, camera controls, and per-game action remapping beyond rook cardinals 
 
 | Check | Simulated (automated) | Physical device |
 | ----- | --------------------- | --------------- |
-| Keyboard / touch / gamepad adapters | Vitest | Manual: USB gamepad, touchscreen, keyboard on dev (`pnpm dev`) |
-| Controls settings + persistence | Vitest `player-input-preferences*` | Manual: Settings → Controls, reload page |
+| Keyboard / touch / gamepad adapters | `pnpm run validate` | Manual: USB gamepad, touchscreen, keyboard on dev (`pnpm dev`) |
+| Controls settings + persistence | N/A | Manual: Settings → Controls, reload page |
 | Viewports | N/A (manual) | Manual resize or device lab (390 / 834 / 1280) |
 | `useSyncExternalStore` snapshots | Stable cached snapshots in `player-input-preferences` / `player-input-device` | N/A |
 

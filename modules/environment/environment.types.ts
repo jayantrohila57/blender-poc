@@ -18,10 +18,7 @@ export type EnvironmentProfileId = "daytime-default"
 
 /** Optional modifiers composed onto a base profile in future systems. */
 export type EnvironmentModifierId =
-  | "time-of-day"
-  | "weather"
-  | "season"
-  | "biome"
+  "time-of-day" | "weather" | "season" | "biome"
 
 export type EnvironmentProfileDefinition = {
   id: EnvironmentProfileId

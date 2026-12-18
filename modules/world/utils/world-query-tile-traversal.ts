@@ -19,8 +19,7 @@ export function worldQueryTileTraversalEligible(
     return false
   }
 
-  const expectedCenterY =
-    supportTop + VOXEL_CUBE_BODY.cubeHalfExtentMeters
+  const expectedCenterY = supportTop + VOXEL_CUBE_BODY.cubeHalfExtentMeters
   const nominalCenterY = voxelTileToWorldPosition(tile).y
   if (Math.abs(expectedCenterY - nominalCenterY) > 0.06) {
     return false

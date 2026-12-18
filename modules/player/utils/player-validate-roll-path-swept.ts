@@ -5,8 +5,8 @@ import {
   playerRollPathValidationStatsRecordPose,
   playerRollPathValidationStatsRecordSubdivision,
 } from "@modules/player/utils/player-roll-path-validation-stats"
-import { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world"
 import type { WorldVoxelRollValidationContext } from "@modules/world"
+import { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world"
 import type { Quaternion, Vector3 } from "@workspace/three"
 
 const cornerScratchA = { x: 0, y: 0, z: 0 }

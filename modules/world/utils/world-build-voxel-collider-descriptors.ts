@@ -5,11 +5,15 @@ import {
 } from "@modules/voxel"
 import { voxelCellToWorldPosition } from "@modules/voxel/utils/voxel-cell-world-coordinates"
 import { worldSnapshotHasVoxelFloor } from "@modules/world/utils/world-snapshot-has-voxel-floor"
-import type { WorldVoxelColliderBuildResult } from "@modules/world/world-voxel-collider.types"
-import type { WorldVoxelColliderDescriptor } from "@modules/world/world-voxel-collider.types"
 import type { WorldVoxelSnapshot } from "@modules/world/world-voxel.types"
+import type {
+  WorldVoxelColliderBuildResult,
+  WorldVoxelColliderDescriptor,
+} from "@modules/world/world-voxel-collider.types"
 
-function worldResolveColliderFriction(blockId: WorldVoxelColliderDescriptor["blockId"]): number {
+function worldResolveColliderFriction(
+  blockId: WorldVoxelColliderDescriptor["blockId"]
+): number {
   const friction = voxelGetBlockDefinition(blockId).physical.friction
   return friction ?? VOXEL_BOUNDARY_PHYSICS.friction
 }

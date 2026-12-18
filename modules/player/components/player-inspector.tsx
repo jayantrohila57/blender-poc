@@ -89,14 +89,7 @@ export function PlayerInspector() {
   const targetTile = traversal.targetTile
 
   return (
-    <div
-      className="w-full min-w-0"
-      data-slot="player-inspector"
-      data-testid="player-inspector"
-      data-test-movement-state={movementState}
-      data-test-tile-x={tilePosition.tileX}
-      data-test-tile-z={tilePosition.tileZ}
-    >
+    <div className="w-full min-w-0" data-slot="player-inspector">
       <InspectorAccordion defaultOpen={[...PLAYER_INSPECTOR_SECTIONS]}>
         <InspectorAccordionSection title="Tile" value="tile">
           <InspectorPropertyAxisGroup

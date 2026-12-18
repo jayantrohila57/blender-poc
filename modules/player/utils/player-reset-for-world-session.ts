@@ -1,11 +1,12 @@
 import { PLAYER_WORLD } from "@modules/player/player.constants"
 import { usePlayerStore } from "@modules/player/stores/player-store"
+import { playerResetSpawnRecoveryDedupe } from "@modules/player/utils/player-apply-spawn-recovery"
 import { playerDirectionalInputClear } from "@modules/player/utils/player-directional-input"
 import { playerGamepadInputClear } from "@modules/player/utils/player-gamepad-input"
 import { playerKinematicsResetSample } from "@modules/player/utils/player-kinematics-sampler"
-import { playerResetIdleHoldSignatureForTests } from "@modules/player/utils/player-physics-idle-hold"
-import { playerResetRollValidationDiagnosticsForTests } from "@modules/player/utils/player-roll-validation-diagnostics"
-import { playerResetSpawnRecoveryDiagnosticsForTests } from "@modules/player/utils/player-spawn-recovery-diagnostics"
+import { playerResetIdleHoldSignature } from "@modules/player/utils/player-physics-idle-hold"
+import { playerClearRollValidationDiagnostics } from "@modules/player/utils/player-roll-validation-diagnostics"
+import { playerClearSpawnRecoveryDiagnostic } from "@modules/player/utils/player-spawn-recovery-diagnostics"
 import { playerTouchInputClear } from "@modules/player/utils/player-touch-input"
 
 /** Clears movement and pending input; preserves `playerInputPreferences`. */
@@ -22,7 +23,8 @@ export function playerResetForWorldSession(): void {
   playerTouchInputClear()
   playerGamepadInputClear()
   playerKinematicsResetSample(PLAYER_WORLD.initialPosition)
-  playerResetIdleHoldSignatureForTests()
-  playerResetRollValidationDiagnosticsForTests()
-  playerResetSpawnRecoveryDiagnosticsForTests()
+  playerResetIdleHoldSignature()
+  playerClearRollValidationDiagnostics()
+  playerClearSpawnRecoveryDiagnostic()
+  playerResetSpawnRecoveryDedupe()
 }

@@ -50,7 +50,9 @@ export function playerFormatSupportTopYMeters(value: number | null): string {
   return `${value.toFixed(2)} m`
 }
 
-export function playerFormatTraversalEligible(eligible: boolean | null): string {
+export function playerFormatTraversalEligible(
+  eligible: boolean | null
+): string {
   if (eligible === null) {
     return "—"
   }
@@ -70,9 +72,7 @@ export function playerFormatTileRestingSupported(
   return supported ? "Yes" : "No"
 }
 
-export function playerFormatSpawnRecoveryStatus(
-  status: string | null
-): string {
+export function playerFormatSpawnRecoveryStatus(status: string | null): string {
   if (!status || status === "none") {
     return "—"
   }

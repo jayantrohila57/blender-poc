@@ -23,7 +23,7 @@ All **unit cube size**, **tile coordinates**, **horizontal face / rook deltas**,
 
 Do **not** duplicate metres, tile size, half-extent values, or block/material literals in `player/`, `scene/`, or `world/`. **App theme** (`modules/theme`) is UI-only. **Game environment** (`modules/environment`, `--game-*` tokens, `docs/environment.md`) owns sky/lighting/fog/grid/selection. Voxel **mesh** colours live in `voxel-material-registry` (`surfaceColor`).
 
-Add or change block types in `voxel-block-registry.ts` and materials in `voxel-material-registry.ts`. Extend `modules/voxel/**/*.test.ts` when altering registry rules.
+Add or change block types in `voxel-block-registry.ts` and materials in `voxel-material-registry.ts`.
 
 ## Module roles
 
