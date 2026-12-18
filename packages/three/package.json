@@ -22,7 +22,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
-    "@workspace/typescript-config": "*",
+    "@workspace/typescript-config": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "^5"
