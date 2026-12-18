@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest"
 import { ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT } from "@modules/environment/environment-lighting-default.constants"
 import { environmentValidateLightingConfiguration } from "@modules/environment/utils/environment-validate-lighting-config"
+import { describe, expect, it } from "vitest"
 
 describe("environmentValidateLightingConfiguration", () => {
   it("accepts daytime defaults", () => {

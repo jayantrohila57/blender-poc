@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest"
 import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import { sceneValidateRenderingConfiguration } from "@modules/scene/utils/scene-validate-rendering-config"
+import { describe, expect, it } from "vitest"
 
 describe("sceneValidateRenderingConfiguration", () => {
   it("keeps expensive effects disabled by default", () => {

@@ -3,17 +3,20 @@
 import { environmentResolveLighting } from "@modules/environment"
 import { ScenePhysicsProvider } from "@modules/physics"
 import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
-import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
-import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
+import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
 import {
   SCENE_CANVAS_LAYOUT,
   SCENE_CANVAS_ROOT_ID,
   sceneResolveShellStyle,
 } from "@modules/scene/scene.constants"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
+import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
-import { VOXEL_MATERIAL_ROLE, voxelResolveSurfaceColorForRole } from "@modules/voxel"
+import {
+  VOXEL_MATERIAL_ROLE,
+  voxelResolveSurfaceColorForRole,
+} from "@modules/voxel"
 import { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 import { Canvas } from "@workspace/three"
 import { lazy, Suspense, useMemo } from "react"

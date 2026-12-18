@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest"
 import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
 import { sceneValidateCameraConfiguration } from "@modules/scene/utils/scene-validate-camera-config"
+import { describe, expect, it } from "vitest"
 
 describe("sceneValidateCameraConfiguration", () => {
   it("validates orthographic isometric defaults", () => {

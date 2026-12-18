@@ -22,7 +22,10 @@ export function SceneEnvironmentLighting({
           color={directional.color}
           intensity={directional.intensity}
           position={directional.position}
-          shadow-mapSize={[directional.shadowMapSize, directional.shadowMapSize]}
+          shadow-mapSize={[
+            directional.shadowMapSize,
+            directional.shadowMapSize,
+          ]}
           shadow-camera-far={directional.shadowCameraSize * 4}
           shadow-camera-left={-directional.shadowCameraSize}
           shadow-camera-right={directional.shadowCameraSize}
