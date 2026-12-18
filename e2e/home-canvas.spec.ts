@@ -12,5 +12,15 @@ test.describe("home shell and canvas", () => {
     await expect(page.locator("canvas").first()).toBeAttached({
       timeout: 30_000,
     })
+
+    const canvasRoot = page.locator("#scene-game-canvas-root")
+    await expect(canvasRoot).toHaveAttribute("data-test-voxel-mesh-ready", "true", {
+      timeout: 30_000,
+    })
+    await expect(canvasRoot).toHaveAttribute(
+      "data-test-voxel-instance-count",
+      "400"
+    )
+    await expect(canvasRoot).toHaveAttribute("data-test-voxel-draw-calls", "1")
   })
 })

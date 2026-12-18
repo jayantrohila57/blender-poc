@@ -1,11 +1,14 @@
 import {
+  worldAttachGameSession,
   worldCreateGameSession,
   worldCreateIsolatedGameSession,
   worldCreateSnapshotFromSession,
+  worldDetachGameSession,
   worldDisposeGameSessionForTests,
   worldGetGameSession,
   worldInitGameSession,
   worldPeekGameSession,
+  worldPeekGameSessionAttachCount,
 } from "@modules/world/utils/world-game-session"
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import { WORLD_DEFAULT_SPAWN_TILE, WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
@@ -16,22 +19,43 @@ describe("world game session lifecycle", () => {
     worldDisposeGameSessionForTests()
   })
 
-  it("initializes a seeded session once per lifecycle", () => {
-    const first = worldInitGameSession()
-    const second = worldInitGameSession()
+  it("ignores detach when no canvas is attached", () => {
+    worldDetachGameSession()
+    expect(worldPeekGameSessionAttachCount()).toBe(0)
+  })
+
+  it("ref-counts canvas attach and detach", () => {
+    expect(worldPeekGameSessionAttachCount()).toBe(0)
+
+    const first = worldAttachGameSession()
+    expect(worldPeekGameSessionAttachCount()).toBe(1)
+    const second = worldAttachGameSession()
     expect(second).toBe(first)
-    expect(first.getRevision()).toBeGreaterThan(0)
+    expect(worldPeekGameSessionAttachCount()).toBe(2)
+
+    worldDetachGameSession()
+    expect(worldPeekGameSession()).toBe(first)
+    worldDetachGameSession()
+    expect(worldPeekGameSession()).toBeNull()
+    expect(worldPeekGameSessionAttachCount()).toBe(0)
+  })
+
+  it("initializes a seeded session on first attach", () => {
+    const session = worldAttachGameSession()
+    expect(session.getRevision()).toBeGreaterThan(0)
     expect(
-      first.volume.getBlockId({
+      session.volume.getBlockId({
         cellX: WORLD_DEFAULT_SPAWN_TILE.tileX,
         cellY: WORLD_FLOOR_CELL_Y,
         cellZ: WORLD_DEFAULT_SPAWN_TILE.tileZ,
       })
     ).not.toBe("air")
+
+    worldDetachGameSession()
   })
 
   it("isolates detached sessions from the global singleton", () => {
-    const global = worldInitGameSession()
+    const global = worldAttachGameSession()
     const isolated = worldCreateIsolatedGameSession({
       storage: createWorldSparseVoxelStorage(),
     })
@@ -43,6 +67,8 @@ describe("world game session lifecycle", () => {
     expect(global.volume.isOccupied({ cellX: 99, cellY: 0, cellZ: 0 })).toBe(
       false
     )
+
+    worldDetachGameSession()
   })
 
   it("peeks and requires initialization", () => {
@@ -52,6 +78,7 @@ describe("world game session lifecycle", () => {
     const session = worldInitGameSession()
     expect(worldPeekGameSession()).toBe(session)
     expect(worldGetGameSession()).toBe(session)
+    worldDetachGameSession()
   })
 
   it("creates snapshots from an explicit session", () => {
@@ -62,9 +89,10 @@ describe("world game session lifecycle", () => {
   })
 
   it("creates snapshots from the active session", () => {
-    worldInitGameSession()
+    worldAttachGameSession()
     const snapshot = worldCreateSnapshotFromSession()
     expect(snapshot.occupiedCells.length).toBe(400)
+    worldDetachGameSession()
   })
 
   it("allows unseeded sessions for storage contract tests", () => {

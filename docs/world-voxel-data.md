@@ -36,8 +36,14 @@
 
 Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `voxelWorldToCellCoord`).
 
+### Rendering (Phase 07.2)
+
+- `worldBuildVoxelInstanceBatches(snapshot)` groups instances by material id + opacity.
+- `SceneVoxelBlocks` renders `InstancedMesh` batches; updates only on volume revision changes.
+- Decorative `SceneGroundPlane` is hidden when the session has occupied cells; grid overlay remains.
+
 ### Out of scope here
 
-Chunk meshing, per-block Rapier colliders in the scene, terrain generators, and voxel rendering (Phase 07.2+). Boundary colliders and decorative ground plane remain until collider/mesh integration.
+Per-block Rapier colliders (Phase 07.3+), terrain generators, chunk streaming.
 
 Tests: `modules/world/**/*.test.ts` via `pnpm test`.

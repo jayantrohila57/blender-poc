@@ -299,7 +299,9 @@ sequenceDiagram
 
 ---
 
-### Phase 07.2 — Voxel rendering
+### Phase 07.2 — Voxel rendering (complete)
+
+**Status:** Implemented — `InstancedMesh` batches from session snapshots; decorative ground plane hidden when voxels render.
 
 **Scope:** Draw occupied cells using registry colours/materials.
 
@@ -329,9 +331,10 @@ sequenceDiagram
 
 **Acceptance criteria**
 
-- [ ] Seeded blocks visible; colours match `voxel-material-registry`.
-- [ ] No duplicate block map in scene store.
-- [ ] Canvas still mounts in e2e; no WebGL pixel assertions required.
+- [x] Seeded blocks visible; colours match `voxel-material-registry` (grass `#6d7f5a`).
+- [x] No duplicate block map in scene store — rebuild from `createSnapshot()` on revision only.
+- [x] Canvas exposes `data-test-voxel-mesh-ready`, instance count **400**, draw calls **1**; e2e passes.
+- [x] `worldAttachGameSession` / `worldDetachGameSession` ref-count canvas ownership.
 
 ---
 

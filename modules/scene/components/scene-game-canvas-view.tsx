@@ -5,11 +5,7 @@ import { ScenePhysicsProvider } from "@modules/physics"
 import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
-import {
-  SCENE_CANVAS_LAYOUT,
-  SCENE_CANVAS_ROOT_ID,
-  sceneResolveShellStyle,
-} from "@modules/scene/scene.constants"
+import { SCENE_CANVAS_ROOT_ID, sceneResolveShellStyle } from "@modules/scene/scene.constants"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
 import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
@@ -33,15 +29,9 @@ const SceneWorldRig = lazy(() =>
   }))
 )
 
-const SceneGroundPlane = lazy(() =>
-  import("@modules/scene/components/scene-ground-plane").then((module) => ({
-    default: module.SceneGroundPlane,
-  }))
-)
-
-const SceneGroundGrid = lazy(() =>
-  import("@modules/scene/components/scene-ground-grid").then((module) => ({
-    default: module.SceneGroundGrid,
+const SceneWorldFloor = lazy(() =>
+  import("@modules/scene/components/scene-world-floor").then((module) => ({
+    default: module.SceneWorldFloor,
   }))
 )
 
@@ -85,14 +75,12 @@ export function SceneGameCanvasView({
           <ScenePhysicsProvider>
             <SceneWorldRig>
               <WorldPhysicsPlayfield />
-              <SceneGroundPlane
-                color={voxelResolveSurfaceColorForRole(
+              <SceneWorldFloor
+                gridColor={gameEnvironment.grid}
+                groundFillColor={voxelResolveSurfaceColorForRole(
                   VOXEL_MATERIAL_ROLE.groundFill
                 )}
               />
-              {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
-                <SceneGroundGrid color={gameEnvironment.grid} />
-              ) : null}
               <ScenePlayer
                 color={voxelResolveSurfaceColorForRole(
                   VOXEL_MATERIAL_ROLE.playerCube

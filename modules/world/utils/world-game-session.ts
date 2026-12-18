@@ -43,15 +43,34 @@ function wrapGameSession(volume: WorldVoxelVolume): WorldGameSession {
 }
 
 let activeGameSession: WorldGameSession | null = null
+let gameSessionAttachCount = 0
 
-/** Idempotent: one authoritative session per browser game lifecycle. */
-export function worldInitGameSession(): WorldGameSession {
-  if (activeGameSession) {
-    return activeGameSession
+/**
+ * Binds the authoritative world volume to a mounted game canvas.
+ * Ref-counted: multiple rig mounts share one session; disposal runs at zero.
+ */
+export function worldAttachGameSession(): WorldGameSession {
+  gameSessionAttachCount += 1
+  if (!activeGameSession) {
+    activeGameSession = worldCreateGameSession()
+  }
+  return activeGameSession
+}
+
+export function worldDetachGameSession(): void {
+  if (gameSessionAttachCount <= 0) {
+    return
   }
 
-  activeGameSession = worldCreateGameSession()
-  return activeGameSession
+  gameSessionAttachCount -= 1
+  if (gameSessionAttachCount === 0) {
+    activeGameSession = null
+  }
+}
+
+/** @deprecated Prefer `worldAttachGameSession` with paired detach. */
+export function worldInitGameSession(): WorldGameSession {
+  return worldAttachGameSession()
 }
 
 export function worldPeekGameSession(): WorldGameSession | null {
@@ -61,16 +80,21 @@ export function worldPeekGameSession(): WorldGameSession | null {
 export function worldGetGameSession(): WorldGameSession {
   if (!activeGameSession) {
     throw new Error(
-      "World game session is not initialized. Call worldInitGameSession() first."
+      "World game session is not initialized. Call worldAttachGameSession() first."
     )
   }
 
   return activeGameSession
 }
 
+export function worldPeekGameSessionAttachCount(): number {
+  return gameSessionAttachCount
+}
+
 /** @internal Test isolation — not for production routes. */
 export function worldDisposeGameSessionForTests(): void {
   activeGameSession = null
+  gameSessionAttachCount = 0
 }
 
 /** Detached session for unit tests (does not mutate the global singleton). */

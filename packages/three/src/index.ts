@@ -27,14 +27,17 @@ export {
 } from "@workspace/three/rapier"
 export type {
   Camera,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   OrthographicCamera,
 } from "three"
 export {
   ACESFilmicToneMapping,
+  BoxGeometry,
   Color,
+  Matrix4,
+  MeshLambertMaterial,
   MOUSE,
   NoToneMapping,
   Quaternion,
