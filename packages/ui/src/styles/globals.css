@@ -201,14 +201,14 @@
   --code-highlight: --alpha(var(--color-black) / 4%);
 
   /* Game environment (`modules/environment`) — not overridden in `.dark` */
-  --game-canvas-background: #5c8fb8;
-  --game-ambient-light: #e8f0ff;
-  --game-ambient-light-intensity: 0.85;
-  --game-directional-light: #fff4d6;
-  --game-directional-light-intensity: 1.1;
-  --game-fog: #9eb8d4;
+  --game-canvas-background: #09090b;
+  --game-ambient-light: #d4d4d8;
+  --game-ambient-light-intensity: 0.45;
+  --game-directional-light: #ffffff;
+  --game-directional-light-intensity: 0.95;
+  --game-fog: #09090b;
   --game-fog-density: 0;
-  --game-grid: #c5d4e8;
+  --game-grid: #3f3f46;
   --game-selection: #f5d547;
 }
 

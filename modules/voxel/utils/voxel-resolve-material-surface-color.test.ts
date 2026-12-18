@@ -9,10 +9,10 @@ describe("voxel material surface colors", () => {
   it("resolves registry surface colors for roles", () => {
     expect(
       voxelResolveSurfaceColorForRole(VOXEL_MATERIAL_ROLE.playerCube)
-    ).toBe("#d97b3d")
+    ).toBe("#ffffff")
     expect(
       voxelResolveSurfaceColorForRole(VOXEL_MATERIAL_ROLE.groundFill)
-    ).toBe("#6d7f5a")
+    ).toBe("#27272a")
   })
 
   it("returns null for air", () => {

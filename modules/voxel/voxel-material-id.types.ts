@@ -5,6 +5,7 @@ export type VoxelMaterialId =
   | "voxel-foliage"
   | "voxel-glass"
   | "voxel-grass"
+  | "voxel-ground-fill"
   | "voxel-player-cube"
   | "voxel-stone"
   | "voxel-water"

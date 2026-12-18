@@ -9,7 +9,7 @@ const VOXEL_CANONICAL_MATERIAL_BY_ROLE: Record<
   VoxelMaterialRole,
   VoxelMaterialId
 > = {
-  [VOXEL_MATERIAL_ROLE.groundFill]: "voxel-grass",
+  [VOXEL_MATERIAL_ROLE.groundFill]: "voxel-ground-fill",
   [VOXEL_MATERIAL_ROLE.playerCube]: "voxel-player-cube",
 }
 
@@ -25,7 +25,9 @@ export function voxelResolveSurfaceColorForRole(
   const materialId = VOXEL_CANONICAL_MATERIAL_BY_ROLE[role]
   const material = voxelGetMaterialDefinition(materialId)
   if (material.surfaceColor === null) {
-    throw new Error(`No surface color registered for voxel material role: ${role}`)
+    throw new Error(
+      `No surface color registered for voxel material role: ${role}`
+    )
   }
   return material.surfaceColor
 }

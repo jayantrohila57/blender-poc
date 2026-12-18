@@ -11,14 +11,20 @@ const VOXEL_MATERIAL_LIST = [
   },
   {
     id: "voxel-grass",
-    sceneMaterialRole: VOXEL_MATERIAL_ROLE.groundFill,
+    sceneMaterialRole: null,
     surfaceColor: "#6d7f5a",
     defaultOpacity: 1,
   },
   {
     id: "voxel-dirt",
-    sceneMaterialRole: VOXEL_MATERIAL_ROLE.groundFill,
+    sceneMaterialRole: null,
     surfaceColor: "#7a6648",
+    defaultOpacity: 1,
+  },
+  {
+    id: "voxel-ground-fill",
+    sceneMaterialRole: VOXEL_MATERIAL_ROLE.groundFill,
+    surfaceColor: "#27272a",
     defaultOpacity: 1,
   },
   {
@@ -54,7 +60,7 @@ const VOXEL_MATERIAL_LIST = [
   {
     id: "voxel-player-cube",
     sceneMaterialRole: VOXEL_MATERIAL_ROLE.playerCube,
-    surfaceColor: "#d97b3d",
+    surfaceColor: "#ffffff",
     defaultOpacity: 1,
   },
 ] as const satisfies readonly VoxelMaterialDefinition[]
