@@ -77,9 +77,11 @@ export function voxelGetMaterialDefinition(
   return VOXEL_MATERIAL_BY_ID[materialId]
 }
 
-export function voxelValidateMaterialRegistry(): void {
+export function voxelValidateMaterialRegistry(
+  materials: readonly VoxelMaterialDefinition[] = VOXEL_MATERIAL_LIST
+): void {
   const ids = new Set<VoxelMaterialId>()
-  for (const material of VOXEL_MATERIAL_LIST) {
+  for (const material of materials) {
     const { id, defaultOpacity, sceneMaterialRole, surfaceColor } = material
     if (ids.has(id)) {
       throw new Error(`Duplicate voxel material id: ${id}`)

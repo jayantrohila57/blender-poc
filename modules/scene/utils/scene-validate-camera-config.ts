@@ -1,7 +1,8 @@
 import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
-
-export function sceneValidateCameraConfiguration(): void {
-  const { clip, zoom, frustumHeightMeters } = SCENE_CAMERA_CONFIGURATION
+export function sceneValidateCameraConfiguration(
+  configuration: typeof SCENE_CAMERA_CONFIGURATION = SCENE_CAMERA_CONFIGURATION
+): void {
+  const { clip, zoom, frustumHeightMeters } = configuration
   if (clip.near <= 0 || clip.far <= clip.near) {
     throw new Error("Camera clip planes must satisfy 0 < near < far.")
   }

@@ -1,8 +1,11 @@
+import type { SceneRenderingConfiguration } from "@modules/scene/scene-rendering.types"
 import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 
-export function sceneValidateRenderingConfiguration(): void {
+export function sceneValidateRenderingConfiguration(
+  configuration: SceneRenderingConfiguration = SCENE_RENDERING_CONFIGURATION
+): void {
   const { toneMapping, depthOfField, bloom, ambientOcclusion, pixelRatioCap } =
-    SCENE_RENDERING_CONFIGURATION
+    configuration
 
   if (toneMapping.exposure <= 0) {
     throw new Error("Tone mapping exposure must be positive.")

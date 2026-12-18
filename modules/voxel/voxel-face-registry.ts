@@ -62,13 +62,15 @@ export function voxelGetOppositeFaceId(faceId: VoxelFaceId): VoxelFaceId {
   return VOXEL_FACE_BY_ID[faceId].oppositeFaceId
 }
 
-export function voxelValidateFaceRegistry(): void {
-  if (VOXEL_FACE_DEFINITION_LIST.length !== 6) {
+export function voxelValidateFaceRegistry(
+  faces: readonly VoxelFaceDefinition[] = VOXEL_FACE_DEFINITION_LIST
+): void {
+  if (faces.length !== 6) {
     throw new Error("Voxel face registry must define exactly six faces.")
   }
 
   const ids = new Set<VoxelFaceId>()
-  for (const face of VOXEL_FACE_DEFINITION_LIST) {
+  for (const face of faces) {
     if (ids.has(face.id)) {
       throw new Error(`Duplicate voxel face id: ${face.id}`)
     }

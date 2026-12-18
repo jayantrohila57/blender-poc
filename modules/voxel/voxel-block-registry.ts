@@ -118,13 +118,18 @@ export function voxelGetBlockDefinition(
   return VOXEL_BLOCK_BY_ID[blockId]
 }
 
-export function voxelResolveBlockOpacity(blockId: VoxelBlockId): number {
-  const block = VOXEL_BLOCK_BY_ID[blockId]
+export function voxelResolveBlockOpacityFromDefinition(
+  block: VoxelBlockDefinition
+): number {
   if (block.visual.opacity !== null) {
     return block.visual.opacity
   }
 
   return VOXEL_MATERIAL_BY_ID[block.visual.materialId].defaultOpacity
+}
+
+export function voxelResolveBlockOpacity(blockId: VoxelBlockId): number {
+  return voxelResolveBlockOpacityFromDefinition(VOXEL_BLOCK_BY_ID[blockId])
 }
 
 function voxelAssertMaterialExists(materialId: VoxelMaterialId): void {
@@ -133,9 +138,11 @@ function voxelAssertMaterialExists(materialId: VoxelMaterialId): void {
   }
 }
 
-export function voxelValidateBlockRegistry(): void {
+export function voxelValidateBlockRegistry(
+  blocks: readonly VoxelBlockDefinition[] = VOXEL_BLOCK_LIST
+): void {
   const ids = new Set<VoxelBlockId>()
-  for (const block of VOXEL_BLOCK_LIST) {
+  for (const block of blocks) {
     if (ids.has(block.id)) {
       throw new Error(`Duplicate voxel block id: ${block.id}`)
     }
