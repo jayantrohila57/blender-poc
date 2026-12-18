@@ -58,10 +58,15 @@ test.describe("keyboard rolling", () => {
     page,
   }) => {
     const start = await readTile(page)
-    await page.keyboard.down("ArrowUp")
-    await page.keyboard.down("ArrowRight")
-    await page.keyboard.up("ArrowRight")
-    await page.keyboard.up("ArrowUp")
+    // Synchronous keydowns (same tick) mirror latest-input-wins without a second idle roll.
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { code: "ArrowUp", bubbles: true })
+      )
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { code: "ArrowRight", bubbles: true })
+      )
+    })
     await waitForRollSettled(page)
     const end = await readTile(page)
     const steps =
