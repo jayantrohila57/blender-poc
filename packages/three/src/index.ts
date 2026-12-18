@@ -28,6 +28,7 @@ export type {
   Camera,
   Mesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   OrthographicCamera,
 } from "three"
 export {

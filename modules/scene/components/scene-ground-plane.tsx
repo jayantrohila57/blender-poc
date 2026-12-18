@@ -1,7 +1,7 @@
 "use client"
 
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
-import type { MeshBasicMaterial } from "@workspace/three"
+import type { MeshLambertMaterial } from "@workspace/three"
 import { useEffect, useRef } from "react"
 
 type SceneGroundPlaneProps = Readonly<{
@@ -9,7 +9,7 @@ type SceneGroundPlaneProps = Readonly<{
 }>
 
 export function SceneGroundPlane({ color }: SceneGroundPlaneProps) {
-  const materialRef = useRef<MeshBasicMaterial>(null)
+  const materialRef = useRef<MeshLambertMaterial>(null)
   const size = SCENE_CANVAS_LAYOUT.groundSizeMeters
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function SceneGroundPlane({ color }: SceneGroundPlaneProps) {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
       <planeGeometry args={[size, size]} />
-      <meshBasicMaterial
+      <meshLambertMaterial
         ref={materialRef}
         color={color}
         polygonOffset

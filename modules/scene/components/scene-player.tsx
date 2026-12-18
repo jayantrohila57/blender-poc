@@ -6,7 +6,7 @@ import {
   usePlayerLogicalMotionSync,
 } from "@modules/player"
 import { VOXEL_UNIT } from "@modules/voxel"
-import type { Mesh, MeshBasicMaterial } from "@workspace/three"
+import type { Mesh, MeshLambertMaterial } from "@workspace/three"
 import { useEffect, useRef } from "react"
 
 type ScenePlayerProps = Readonly<{
@@ -15,7 +15,7 @@ type ScenePlayerProps = Readonly<{
 
 export function ScenePlayer({ color }: ScenePlayerProps) {
   const meshRef = useRef<Mesh>(null)
-  const materialRef = useRef<MeshBasicMaterial>(null)
+  const materialRef = useRef<MeshLambertMaterial>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
 
   usePlayerKeyboardInputListeners()
@@ -33,7 +33,7 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   return (
     <mesh ref={meshRef} renderOrder={2}>
       <boxGeometry args={[footprintMeters, footprintMeters, footprintMeters]} />
-      <meshBasicMaterial ref={materialRef} color={color} />
+      <meshLambertMaterial ref={materialRef} color={color} />
     </mesh>
   )
 }
