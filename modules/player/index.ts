@@ -1,4 +1,5 @@
 export { PlayerInspector } from "@modules/player/components/player-inspector"
+export { PlayerTouchDirectionalPad } from "@modules/player/components/player-touch-directional-pad"
 export { usePlayerCubeRoll } from "@modules/player/hooks/player-use-cube-roll"
 export { usePlayerKeyboardInputListeners } from "@modules/player/hooks/player-use-keyboard-input-listeners"
 export { usePlayerLogicalMotionSync } from "@modules/player/hooks/player-use-logical-motion-sync"
@@ -13,16 +14,29 @@ export type {
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
 export type {
   PlayerDirectionalInputPending,
+  PlayerDirectionalInputSource,
   PlayerInputDirection,
 } from "@modules/player/utils/player-directional-input"
+export {
+  PLAYER_TOUCH_DIRECTION_LABELS,
+  PLAYER_TOUCH_DIRECTION_TEST_IDS,
+  PLAYER_TOUCH_PAD,
+} from "@modules/player/player-touch.constants"
 export {
   playerCreateDirectionalInputPending,
   playerDirectionalInputClear,
   playerDirectionalInputHasPending,
   playerDirectionalInputPeekPending,
+  playerDirectionalInputPeekPendingSource,
   playerDirectionalInputSubmit,
   playerDirectionalInputTryConsumeWhenReady,
 } from "@modules/player/utils/player-directional-input"
+export {
+  playerTouchInputClear,
+  playerTouchInputHandlePointerCancel,
+  playerTouchInputHandlePointerDown,
+  playerTouchInputHandlePointerUp,
+} from "@modules/player/utils/player-touch-input"
 export {
   playerIsGameplayInputBlocked,
   playerIsGameplayInputBlockedFromDocument,

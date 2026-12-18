@@ -6,7 +6,7 @@
 | ------ | ------- |
 | `pnpm test` | Vitest unit/integration tests under `modules/**/*.test.ts` |
 | `pnpm run test:coverage` | Same run with V8 coverage and **100%** thresholds on the included scope |
-| `pnpm run test:e2e` | Playwright shell, canvas mount, and keyboard movement regressions (`e2e/`) |
+| `pnpm run test:e2e` | Playwright shell, canvas, keyboard and touch movement regressions (`e2e/`) |
 | `pnpm run validate` | `typecheck` → `lint` → `test` → `test:coverage` → `build` |
 
 Coverage HTML report: `coverage/index.html` after `test:coverage`.

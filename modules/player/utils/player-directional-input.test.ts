@@ -114,4 +114,24 @@ describe("playerDirectionalInput latest-wins pending", () => {
     playerDirectionalInputSubmit("left")
     expect(playerDirectionalInputHasPending()).toBe(true)
   })
+
+  it("clears by source without dropping other adapters pending intent", () => {
+    playerDirectionalInputClear()
+    playerDirectionalInputSubmit("up", "touch")
+    playerDirectionalInputSubmit("right", "keyboard")
+    playerDirectionalInputClear("touch")
+    expect(playerDirectionalInputPeekPending()).toBe("right")
+    playerDirectionalInputClear("keyboard")
+    expect(playerDirectionalInputPeekPending()).toBeNull()
+  })
+
+  it("tracks pending source on factory instances", () => {
+    const pending = playerCreateDirectionalInputPending()
+    pending.submit("down", "touch")
+    expect(pending.peekPendingSource()).toBe("touch")
+    pending.clear("keyboard")
+    expect(pending.peekPending()).toBe("down")
+    pending.clear("touch")
+    expect(pending.peekPending()).toBeNull()
+  })
 })

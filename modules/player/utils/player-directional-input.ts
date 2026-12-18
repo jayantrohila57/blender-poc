@@ -1,13 +1,19 @@
 import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
-/** Device-neutral cardinal step (keyboard, future touch/gamepad). */
+/** Device-neutral cardinal step (keyboard, touch, future gamepad). */
 export type PlayerInputDirection = "up" | "down" | "left" | "right"
 
+export type PlayerDirectionalInputSource = "keyboard" | "touch"
+
 export type PlayerDirectionalInputPending = {
-  clear: () => void
+  clear: (source?: PlayerDirectionalInputSource) => void
   hasPending: () => boolean
   peekPending: () => PlayerInputDirection | null
-  submit: (direction: PlayerInputDirection) => void
+  peekPendingSource: () => PlayerDirectionalInputSource | null
+  submit: (
+    direction: PlayerInputDirection,
+    source?: PlayerDirectionalInputSource
+  ) => void
   tryConsumeWhenReady: (
     isReady: () => boolean,
     canApplyDirection: (direction: PlayerInputDirection) => boolean
@@ -17,10 +23,16 @@ export type PlayerDirectionalInputPending = {
 /** Latest cardinal wins; at most one pending roll between idle windows. */
 export function playerCreateDirectionalInputPending(): PlayerDirectionalInputPending {
   let pending: PlayerInputDirection | null = null
+  let pendingSource: PlayerDirectionalInputSource | null = null
 
   return {
-    clear() {
+    clear(source) {
+      if (source !== undefined && pendingSource !== source) {
+        return
+      }
+
       pending = null
+      pendingSource = null
     },
 
     hasPending() {
@@ -31,8 +43,13 @@ export function playerCreateDirectionalInputPending(): PlayerDirectionalInputPen
       return pending
     },
 
-    submit(direction) {
+    peekPendingSource() {
+      return pendingSource
+    },
+
+    submit(direction, source) {
       pending = direction
+      pendingSource = source ?? null
     },
 
     tryConsumeWhenReady(isReady, canApplyDirection) {
@@ -43,10 +60,12 @@ export function playerCreateDirectionalInputPending(): PlayerDirectionalInputPen
       const direction = pending
       if (!canApplyDirection(direction)) {
         pending = null
+        pendingSource = null
         return null
       }
 
       pending = null
+      pendingSource = null
       return direction
     },
   }
@@ -54,8 +73,14 @@ export function playerCreateDirectionalInputPending(): PlayerDirectionalInputPen
 
 const directionalInputPending = playerCreateDirectionalInputPending()
 
-export function playerDirectionalInputClear(): void {
-  directionalInputPending.clear()
+export function playerDirectionalInputClear(
+  source?: PlayerDirectionalInputSource
+): void {
+  directionalInputPending.clear(source)
+}
+
+export function playerDirectionalInputPeekPendingSource(): PlayerDirectionalInputSource | null {
+  return directionalInputPending.peekPendingSource()
 }
 
 export function playerDirectionalInputHasPending(): boolean {
@@ -67,13 +92,14 @@ export function playerDirectionalInputPeekPending(): PlayerInputDirection | null
 }
 
 export function playerDirectionalInputSubmit(
-  direction: PlayerInputDirection
+  direction: PlayerInputDirection,
+  source?: PlayerDirectionalInputSource
 ): void {
   if (playerIsGameplayInputBlockedFromDocument()) {
     return
   }
 
-  directionalInputPending.submit(direction)
+  directionalInputPending.submit(direction, source)
 }
 
 export function playerDirectionalInputTryConsumeWhenReady(

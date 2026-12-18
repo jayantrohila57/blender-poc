@@ -41,7 +41,7 @@ export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
   }
 
   event.preventDefault()
-  playerDirectionalInputSubmit(direction)
+  playerDirectionalInputSubmit(direction, "keyboard")
 }
 
 export function playerKeyboardInputHandleKeyUp(event: KeyboardEvent): void {

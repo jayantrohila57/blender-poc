@@ -14,6 +14,19 @@ const SceneGameCanvas = dynamic(
   }
 )
 
+const PlayerTouchDirectionalPad = dynamic(
+  () =>
+    import("@modules/player").then((module) => ({
+      default: module.PlayerTouchDirectionalPad,
+    })),
+  { ssr: false }
+)
+
 export function ShellSceneInset() {
-  return <SceneGameCanvas placement="inset" />
+  return (
+    <div className="relative h-full min-h-0 w-full flex-1">
+      <SceneGameCanvas placement="inset" />
+      <PlayerTouchDirectionalPad />
+    </div>
+  )
 }
