@@ -45,13 +45,15 @@ Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `vo
 ### Physics colliders (Phase 07.3)
 
 - `worldBuildVoxelColliderDescriptors(snapshot)` emits fixed cuboids for collision-enabled blocks (skips air, water, etc.).
-- `SceneVoxelColliderField` rebuilds Rapier cuboids on revision; fallback `WorldPhysicsPlayfield` ground is omitted when a voxel floor is present.
+- `SceneVoxelColliderField` rebuilds Rapier cuboids on revision; `WorldPhysicsPlayfield` does not add a fallback ground collider (voxel floor only).
 - Boundary walls use `worldDeriveBoundaryColliderLayout` at the playable tile outer footprint.
 
-### Player rolls (Phase 07.4)
+### Player rolls (Phase 07.4 / 07.4.1)
 
-- `worldCreateRollValidationContext(snapshot)` pins block data for one roll; live volume mutations do not affect an in-flight roll.
-- `playerValidateControlledRollPath` queries support, traversal, and oriented-cube collision via `@modules/world` helpers.
+- `worldAcquireRollValidationContext(session)` caches snapshot lookups by revision; `worldCreateRollValidationContext` still pins data for an active roll.
+- `worldAcquireActiveRollMutationLock` blocks volume writes during active rolls; `usePlayerCubeRoll` pins a snapshot after validation.
+- Collision uses full OBB–AABB SAT (`world-query-oriented-cube-sat.ts`) plus geometric support contact (shared tolerances in `WORLD_PLAYER_ROLL_PHYSICS`).
+- `playerValidateControlledRollPath` runs coarse segment seeds plus bounded adaptive swept subdivision (`player-validate-roll-path-swept.ts`).
 - Playable limits use `worldDerivePlayableTileBounds` / `worldTileIsInsidePlayableBounds`.
 
 ### Out of scope here

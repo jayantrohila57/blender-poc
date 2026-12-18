@@ -1,9 +1,11 @@
 import {
   playerComputeCubeCornerMinY,
 } from "@modules/player/utils/player-compute-cube-roll-transform"
-import { worldQueryCubeHasSupportAtMinY } from "@modules/world/utils/world-query-support-under-cube"
-import { worldQueryOrientedCubeIntersectsBlockingCollision } from "@modules/world/utils/world-query-oriented-cube-collision"
-import type { WorldVoxelRollValidationContext } from "@modules/world"
+import {
+  worldQueryCubeHasSupportAtMinY,
+  worldQueryOrientedCubeIntersectsBlockingCollision,
+  type WorldVoxelRollValidationContext,
+} from "@modules/world"
 import type { Quaternion, Vector3 } from "@workspace/three"
 
 export function playerRollPathSampleAllowsPose(

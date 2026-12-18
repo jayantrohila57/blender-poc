@@ -410,6 +410,46 @@ sequenceDiagram
 
 ---
 
+### Phase 07.4.1 — Collision correctness and hardening
+
+**Scope:** Close correctness gaps in roll validation before Phase 07.5.
+
+**Tasks**
+
+- Replace SAT-lite corner/center checks with full **OBB vs unit-cell AABB SAT** (15 axes, including edge–edge) in `world-query-oriented-cube-sat.ts`.
+- **Adaptive swept** roll validation: coarse segment seeds (`pathSampleCount`) plus bounded binary subdivision on corner displacement (`sweptMaxCornerDisplacementMeters`, `sweptMaxSubdivisionDepth`).
+- **Support vs penetration:** geometric support contact (cell top within `groundContactMaxLiftMeters` of cube lowest corner); side/body hits still block.
+- **Session mutation policy:** `worldAcquireActiveRollMutationLock` blocks `placeBlock` / `replaceBlock` / `removeBlock` during active rolls; player hook pins snapshot and acquires the lock after validation.
+- **No fallback physics ground** (`ScenePhysicsPlayfield` always `includeGround={false}`); decorative `SceneGroundPlane` removed — missing floor cells are not masked.
+- **Cached roll context:** `worldAcquireRollValidationContext` keyed by volume revision for movement attempts.
+- **Facade imports only** from `@modules/world` in player roll utilities.
+
+**Affected files**
+
+- `modules/world/utils/world-query-oriented-cube-sat.ts`, `world-query-oriented-cube-collision.ts`, `world-query-oriented-cube-math.ts`
+- `modules/world/utils/world-roll-mutation-policy.ts`, `world-acquire-roll-validation-context.ts`
+- `modules/player/utils/player-validate-roll-path-swept.ts`, `player-validate-roll-path.ts`
+- `modules/player/hooks/player-use-cube-roll.ts`
+- `modules/scene/components/scene-physics-playfield.tsx`, `scene-world-floor.tsx`
+- `modules/world/world-player-roll.constants.ts`, `modules/world/index.ts`
+
+**Tests**
+
+- Regression: grazing body contact, edge–edge SAT, between-sample swept hits, overhead obstacles, missing floor, active-roll volume mutations, four playable boundaries.
+- 100% scoped Vitest coverage maintained; existing Rapier integration + Playwright e2e unchanged.
+
+**Acceptance criteria**
+
+- [x] Full OBB–AABB SAT for oriented cube vs cells (edge–edge axes included).
+- [x] Conservatively swept roll path (adaptive subdivision, not fixed sample count alone).
+- [x] Support contact distinguished from penetration via shared tolerances.
+- [x] World mutations blocked during active rolls; snapshot pinned at roll start.
+- [x] No Rapier fallback ground or decorative plane concealing missing support.
+- [x] No blanket floor-layer collision exemption; geometric support only.
+- [x] Roll validation context cache reused until revision changes.
+
+---
+
 ### Phase 07.5 — Tooling, inspector, docs
 
 **Scope:** Observability and developer UX.

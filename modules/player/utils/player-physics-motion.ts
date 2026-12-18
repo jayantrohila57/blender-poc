@@ -37,11 +37,13 @@ export function playerPhysicsHasGroundContact(
 }
 
 export function playerPhysicsResolveMovementState({
+  currentMovementState,
   isControlledRoll,
   hasGroundContact,
   linearSpeedMetersPerSecond,
   angularSpeedRadiansPerSecond,
 }: {
+  currentMovementState: PlayerMovementState
   isControlledRoll: boolean
   hasGroundContact: boolean
   linearSpeedMetersPerSecond: number
@@ -49,6 +51,19 @@ export function playerPhysicsResolveMovementState({
 }): PlayerMovementState {
   if (isControlledRoll) {
     return "rolling"
+  }
+
+  if (currentMovementState === "idle") {
+    return hasGroundContact ? "idle" : "falling"
+  }
+
+  if (currentMovementState === "settling") {
+    return playerPhysicsIsAtRest(
+      linearSpeedMetersPerSecond,
+      angularSpeedRadiansPerSecond
+    )
+      ? "idle"
+      : "settling"
   }
 
   if (!hasGroundContact) {

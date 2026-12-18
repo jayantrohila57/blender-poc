@@ -27,9 +27,12 @@ import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-wor
 import { playerValidateControlledRollPath } from "@modules/player/utils/player-validate-roll-path"
 import { VOXEL_CUBE_BODY, VOXEL_UNIT, voxelAddTileDelta } from "@modules/voxel"
 import {
+  worldAcquireActiveRollMutationLock,
+  worldAcquireRollValidationContext,
   worldCanApplyTileDelta,
   worldCreateRollValidationContext,
   worldPeekGameSession,
+  worldReleaseActiveRollMutationLock,
 } from "@modules/world"
 import type { WorldVoxelRollValidationContext } from "@modules/world"
 import type { RapierRigidBody } from "@workspace/three"
@@ -100,9 +103,7 @@ export function usePlayerCubeRoll(
       return
     }
 
-    rollWorldRef.current = worldCreateRollValidationContext(
-      session.createSnapshot()
-    )
+    const validationContext = worldAcquireRollValidationContext(session)
 
     if (
       !playerValidateControlledRollPath({
@@ -111,12 +112,16 @@ export function usePlayerCubeRoll(
         halfSizeMeters: halfSize,
         moveWorld,
         targetTile,
-        world: rollWorldRef.current,
+        world: validationContext,
       })
     ) {
-      rollWorldRef.current = null
       return
     }
+
+    rollWorldRef.current = worldCreateRollValidationContext(
+      session.createSnapshot()
+    )
+    worldAcquireActiveRollMutationLock()
 
     rollAngleRef.current = 0
     isRollingRef.current = true
@@ -135,6 +140,29 @@ export function usePlayerCubeRoll(
       },
       PLAYER_WORLD.moveSpeedMetersPerSecond
     )
+  }
+
+  function drainPostRollSettling(body: RapierRigidBody): void {
+    while (settlingStepsRef.current > 0) {
+      holdSettlingPose(body)
+      settlingStepsRef.current -= 1
+
+      if (settlingStepsRef.current === 0) {
+        const { position, orientationQuaternion } = usePlayerStore.getState()
+        playerPhysicsEnterGroundedIdleMode(
+          body,
+          position,
+          new Quaternion(
+            orientationQuaternion.x,
+            orientationQuaternion.y,
+            orientationQuaternion.z,
+            orientationQuaternion.w
+          )
+        )
+        playerKinematicsResetSample(position)
+        finishPostRollSettling()
+      }
+    }
   }
 
   function completeRoll(body: RapierRigidBody): void {
@@ -173,6 +201,8 @@ export function usePlayerCubeRoll(
     rollAngleRef.current = 0
     settlingStepsRef.current = PLAYER_PHYSICS.postRollSettlingPhysicsSteps
     rollWorldRef.current = null
+    worldReleaseActiveRollMutationLock()
+    drainPostRollSettling(body)
   }
 
   function holdSettlingPose(body: RapierRigidBody): void {

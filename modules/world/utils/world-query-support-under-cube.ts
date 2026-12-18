@@ -1,11 +1,11 @@
-import { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world/world-player-roll.constants"
+import { worldTileIsInsidePlayableBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import {
   type WorldOrientedCubePose,
   worldFloorCellIndex,
   worldTransformLocalCubePointToWorld,
 } from "@modules/world/utils/world-query-oriented-cube-math"
-import { worldTileIsInsidePlayableBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldQueryColumnSupportTopYMeters } from "@modules/world/utils/world-query-tile-support"
+import { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world/world-player-roll.constants"
 import type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
 import type { Quaternion, Vector3 } from "@workspace/three"
 
@@ -28,8 +28,17 @@ export function worldQueryBottomFootprintColumnKeys(
   for (const sx of [-1, 1] as const) {
     for (const sy of [-1, 1] as const) {
       for (const sz of [-1, 1] as const) {
-        worldTransformLocalCubePointToWorld(sx * h, sy * h, sz * h, pose, worldPoint)
-        if (worldPoint.y > cubeMinY + 0.02) {
+        worldTransformLocalCubePointToWorld(
+          sx * h,
+          sy * h,
+          sz * h,
+          pose,
+          worldPoint
+        )
+        if (
+          worldPoint.y >
+          cubeMinY + WORLD_PLAYER_ROLL_PHYSICS.groundContactMaxLiftMeters * 0.5
+        ) {
           continue
         }
         columns.add(
@@ -70,14 +79,13 @@ export function worldQueryMinSupportTopUnderCube(
     const cellZ = Number(cellZRaw)
     const supportTop = worldQueryColumnSupportTopYMeters(context, cellX, cellZ)
     if (supportTop === null) {
-      if (
-        !worldTileIsInsidePlayableBounds({ tileX: cellX, tileZ: cellZ })
-      ) {
+      if (!worldTileIsInsidePlayableBounds({ tileX: cellX, tileZ: cellZ })) {
         continue
       }
       return null
     }
-    minSupport = minSupport === null ? supportTop : Math.min(minSupport, supportTop)
+    minSupport =
+      minSupport === null ? supportTop : Math.min(minSupport, supportTop)
   }
 
   return minSupport

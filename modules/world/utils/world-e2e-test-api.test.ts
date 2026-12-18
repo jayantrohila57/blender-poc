@@ -37,7 +37,9 @@ describe("worldBindE2eTestApi", () => {
     const unbind = worldBindE2eTestApi(session)
     expect(window.__WORLD_E2E__).toBeDefined()
     window.__WORLD_E2E__?.placeBlock({ cellX: 0, cellY: -1, cellZ: 0 }, "grass")
-    expect(session.volume.isOccupied({ cellX: 0, cellY: -1, cellZ: 0 })).toBe(true)
+    expect(session.volume.isOccupied({ cellX: 0, cellY: -1, cellZ: 0 })).toBe(
+      true
+    )
     expect(window.__WORLD_E2E__?.getRevision()).toBe(session.getRevision())
     unbind()
     expect(window.__WORLD_E2E__).toBeUndefined()

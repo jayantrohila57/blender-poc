@@ -1,10 +1,10 @@
 import { worldCreateRollValidationContext } from "@modules/world/utils/world-create-roll-validation-context"
+import { worldCreateIsolatedGameSession } from "@modules/world/utils/world-game-session"
 import {
   worldQueryBottomFootprintColumnKeys,
   worldQueryCubeHasSupportAtMinY,
   worldQueryMinSupportTopUnderCube,
 } from "@modules/world/utils/world-query-support-under-cube"
-import { worldCreateIsolatedGameSession } from "@modules/world/utils/world-game-session"
 import { Quaternion, Vector3 } from "@workspace/three"
 import { describe, expect, it } from "vitest"
 
@@ -73,7 +73,10 @@ describe("worldQueryCubeHasSupportAtMinY", () => {
       worldCreateIsolatedGameSession().createSnapshot()
     )
     const position = new Vector3(9.7, 0.55, 0.5)
-    const quaternion = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 0.35)
+    const quaternion = new Quaternion().setFromAxisAngle(
+      new Vector3(0, 0, 1),
+      0.35
+    )
     expect(
       worldQueryCubeHasSupportAtMinY(context, position, quaternion, 0.5, 0.01)
     ).toBe(true)

@@ -47,6 +47,7 @@ export function playerComputeDynamicSimulationStep(
     speeds.angularSpeedRadiansPerSecond
   )
   const movementState = playerPhysicsResolveMovementState({
+    currentMovementState,
     isControlledRoll: false,
     hasGroundContact,
     linearSpeedMetersPerSecond: speeds.linearSpeedMetersPerSecond,

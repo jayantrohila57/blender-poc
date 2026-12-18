@@ -6,6 +6,7 @@ import {
 } from "@modules/voxel"
 import { worldAssertIntegerCellCoord } from "@modules/world/utils/world-assert-integer-cell-coord"
 import { worldAssertVoxelBlockId } from "@modules/world/utils/world-assert-voxel-block-id"
+import { worldIsActiveRollMutationLocked } from "@modules/world/utils/world-roll-mutation-policy"
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import type {
   WorldVoxelCellNeighbors,
@@ -89,12 +90,18 @@ export function createWorldVoxelVolume(
     placeBlock(cell, blockId) {
       worldAssertIntegerCellCoord(cell)
       worldAssertVoxelBlockId(blockId)
+      if (worldIsActiveRollMutationLocked()) {
+        return
+      }
       notifyIfChanged(writeIfChanged(cell, blockId))
     },
 
     replaceBlock(cell, blockId) {
       worldAssertIntegerCellCoord(cell)
       worldAssertVoxelBlockId(blockId)
+      if (worldIsActiveRollMutationLocked()) {
+        return worldResolveBlockId(storage, cell)
+      }
       const previous = worldResolveBlockId(storage, cell)
       notifyIfChanged(writeIfChanged(cell, blockId))
       return previous
@@ -102,6 +109,9 @@ export function createWorldVoxelVolume(
 
     removeBlock(cell) {
       worldAssertIntegerCellCoord(cell)
+      if (worldIsActiveRollMutationLocked()) {
+        return false
+      }
       const changed = writeIfChanged(cell, "air")
       notifyIfChanged(changed)
       return changed

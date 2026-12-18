@@ -48,12 +48,23 @@ describe("worldComputeOrientedCubeWorldAabb", () => {
         pose
       )
     ).toBe(false)
-    expect(
-      worldQueryCubeCornerInsideCellAabb(pose, 5, 0, 0, 6, 1, 1)
-    ).toBe(false)
-    expect(
-      worldQueryCellCornerInsideOrientedCube(pose, 5, 0, 0, 6, 1, 1)
-    ).toBe(false)
+    expect(worldQueryCubeCornerInsideCellAabb(pose, 5, 0, 0, 6, 1, 1)).toBe(
+      false
+    )
+    expect(worldQueryCellCornerInsideOrientedCube(pose, 5, 0, 0, 6, 1, 1)).toBe(
+      false
+    )
+  })
+
+  it("reports corner containment for SAT-backed unit-cell checks", () => {
+    const pose = {
+      position: new Vector3(0.5, 0.5, 0.5),
+      quaternion: new Quaternion(),
+      halfSizeMeters: 0.5,
+    }
+    expect(worldQueryCubeCornerInsideCellAabb(pose, 0, 0, 0, 1, 1, 1)).toBe(
+      true
+    )
   })
 
   it("checks cell corners directly for edge grazing contact", () => {
@@ -62,9 +73,9 @@ describe("worldComputeOrientedCubeWorldAabb", () => {
       quaternion: new Quaternion(),
       halfSizeMeters: 0.5,
     }
-    expect(
-      worldQueryCellCornerInsideOrientedCube(pose, 2, 0, 0, 3, 1, 1)
-    ).toBe(true)
+    expect(worldQueryCellCornerInsideOrientedCube(pose, 2, 0, 0, 3, 1, 1)).toBe(
+      true
+    )
   })
 
   it("matches the axis-aligned bounds of a unit cube at the origin", () => {

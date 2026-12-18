@@ -3,23 +3,13 @@ import type {
   PlayerTilePosition,
 } from "@modules/player/player.types"
 import { playerComputeCubeRollTransform } from "@modules/player/utils/player-compute-cube-roll-transform"
-import { playerRollPathSampleAllowsPose } from "@modules/player/utils/player-roll-path-sample"
+import { playerValidateRollPathSwept } from "@modules/player/utils/player-validate-roll-path-swept"
 import { voxelTileToWorldPosition, voxelWorldToTilePosition } from "@modules/voxel"
-import { worldQueryTileTraversalEligible } from "@modules/world/utils/world-query-tile-traversal"
-import { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world/world-player-roll.constants"
-import type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
+import { worldQueryTileTraversalEligible } from "@modules/world"
+import type { WorldVoxelRollValidationContext } from "@modules/world"
 import type { Quaternion, Vector3 } from "@workspace/three"
 
 const HALF_PI = Math.PI / 2
-
-function playerRollPathAngles(): number[] {
-  const samples = WORLD_PLAYER_ROLL_PHYSICS.pathSampleCount
-  const angles: number[] = []
-  for (let index = 0; index <= samples; index += 1) {
-    angles.push((HALF_PI * index) / samples)
-  }
-  return angles
-}
 
 export function playerValidateControlledRollPath({
   anchor,
@@ -40,25 +30,16 @@ export function playerValidateControlledRollPath({
     return false
   }
 
-  for (const rollAngleRadians of playerRollPathAngles()) {
-    const { position, quaternion } = playerComputeCubeRollTransform({
+  if (
+    !playerValidateRollPathSwept(
+      world,
       anchor,
       accumulatedQuaternion,
       halfSizeMeters,
-      moveWorld,
-      rollAngleRadians,
-    })
-
-    if (
-      !playerRollPathSampleAllowsPose(
-        world,
-        halfSizeMeters,
-        position,
-        quaternion
-      )
-    ) {
-      return false
-    }
+      moveWorld
+    )
+  ) {
+    return false
   }
 
   const end = playerComputeCubeRollTransform({

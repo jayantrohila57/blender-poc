@@ -19,6 +19,15 @@ export async function waitForGameplayCanvas(page: Page) {
   await expect(root).toHaveAttribute("data-test-player-ready", "true", {
     timeout: 30_000,
   })
+  await expect(root).toHaveAttribute("data-test-voxel-mesh-ready", "true", {
+    timeout: 30_000,
+  })
+  await expect
+    .poll(
+      async () => Number(await root.getAttribute("data-test-voxel-collider-count")),
+      { timeout: 30_000 }
+    )
+    .toBeGreaterThanOrEqual(400)
   return root
 }
 

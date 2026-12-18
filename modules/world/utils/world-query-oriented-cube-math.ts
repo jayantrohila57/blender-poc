@@ -1,9 +1,13 @@
+import type { VoxelCellCoord } from "@modules/voxel"
 import {
   VOXEL_UNIT,
   voxelCellBottomSurfaceYMeters,
   voxelCellTopSurfaceYMeters,
 } from "@modules/voxel"
-import type { VoxelCellCoord } from "@modules/voxel"
+import {
+  worldSatOrientedCubeAabbOverlapDepth,
+  worldSatOrientedCubeIntersectsAabb,
+} from "@modules/world/utils/world-query-oriented-cube-sat"
 import type { Quaternion, Vector3 } from "@workspace/three"
 
 export type WorldOrientedCubePose = {
@@ -37,7 +41,9 @@ export function worldTransformLocalCubePointToWorld(
     (1 - 2 * (q.x * q.x + q.y * q.y)) * localZ
 }
 
-export function worldComputeOrientedCubeWorldAabb(pose: WorldOrientedCubePose): {
+export function worldComputeOrientedCubeWorldAabb(
+  pose: WorldOrientedCubePose
+): {
   minX: number
   minY: number
   minZ: number
@@ -57,7 +63,13 @@ export function worldComputeOrientedCubeWorldAabb(pose: WorldOrientedCubePose): 
   for (const sx of [-1, 1] as const) {
     for (const sy of [-1, 1] as const) {
       for (const sz of [-1, 1] as const) {
-        worldTransformLocalCubePointToWorld(sx * h, sy * h, sz * h, pose, scratch)
+        worldTransformLocalCubePointToWorld(
+          sx * h,
+          sy * h,
+          sz * h,
+          pose,
+          scratch
+        )
         minX = Math.min(minX, scratch.x)
         minY = Math.min(minY, scratch.y)
         minZ = Math.min(minZ, scratch.z)
@@ -118,7 +130,13 @@ export function worldQueryCubeCornerInsideCellAabb(
   for (const sx of [-1, 1] as const) {
     for (const sy of [-1, 1] as const) {
       for (const sz of [-1, 1] as const) {
-        worldTransformLocalCubePointToWorld(sx * h, sy * h, sz * h, pose, scratch)
+        worldTransformLocalCubePointToWorld(
+          sx * h,
+          sy * h,
+          sz * h,
+          pose,
+          scratch
+        )
         if (
           scratch.x >= minX - 1e-6 &&
           scratch.x <= maxX + 1e-6 &&
@@ -156,10 +174,11 @@ export function worldQueryCellCornerInsideOrientedCube(
   return false
 }
 
-/** SAT-lite overlap test between a unit cell AABB and an oriented cube. */
+/** OBB-vs-AABB overlap between a unit cell and an oriented cube (full SAT). */
 export function worldQueryOrientedCubeIntersectsUnitCell(
   cell: VoxelCellCoord,
-  pose: WorldOrientedCubePose
+  pose: WorldOrientedCubePose,
+  separationEpsilon = 0
 ): boolean {
   const unit = VOXEL_UNIT.cubeFootprintMeters
   const minX = cell.cellX * unit
@@ -169,30 +188,39 @@ export function worldQueryOrientedCubeIntersectsUnitCell(
   const maxY = voxelCellTopSurfaceYMeters(cell)
   const maxZ = minZ + unit
 
-  if (
-    worldQueryPointInOrientedCube(
-      (minX + maxX) * 0.5,
-      (minY + maxY) * 0.5,
-      (minZ + maxZ) * 0.5,
-      pose
-    )
-  ) {
-    return true
-  }
-
-  if (
-    worldQueryCubeCornerInsideCellAabb(pose, minX, minY, minZ, maxX, maxY, maxZ)
-  ) {
-    return true
-  }
-
-  return worldQueryCellCornerInsideOrientedCube(
+  return worldSatOrientedCubeIntersectsAabb(
     pose,
     minX,
     minY,
     minZ,
     maxX,
     maxY,
-    maxZ
+    maxZ,
+    separationEpsilon
+  )
+}
+
+export function worldQueryOrientedCubeUnitCellOverlapDepth(
+  cell: VoxelCellCoord,
+  pose: WorldOrientedCubePose,
+  separationEpsilon = 0
+): number | null {
+  const unit = VOXEL_UNIT.cubeFootprintMeters
+  const minX = cell.cellX * unit
+  const minY = voxelCellBottomSurfaceYMeters(cell)
+  const minZ = cell.cellZ * unit
+  const maxX = minX + unit
+  const maxY = voxelCellTopSurfaceYMeters(cell)
+  const maxZ = minZ + unit
+
+  return worldSatOrientedCubeAabbOverlapDepth(
+    pose,
+    minX,
+    minY,
+    minZ,
+    maxX,
+    maxY,
+    maxZ,
+    separationEpsilon
   )
 }

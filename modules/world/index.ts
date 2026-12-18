@@ -3,6 +3,7 @@ export { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-p
 export { worldBindE2eTestApi } from "@modules/world/utils/world-e2e-test-api"
 export type { WorldE2eTestApi } from "@modules/world/utils/world-e2e-test-api"
 export { worldBuildVoxelColliderDescriptors } from "@modules/world/utils/world-build-voxel-collider-descriptors"
+export { worldAcquireRollValidationContext } from "@modules/world/utils/world-acquire-roll-validation-context"
 export { worldCreateRollValidationContext } from "@modules/world/utils/world-create-roll-validation-context"
 export { worldBuildVoxelInstanceBatches } from "@modules/world/utils/world-build-voxel-instance-batches"
 export { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
@@ -29,6 +30,18 @@ export {
 export type { WorldInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldResolveBlockInstanceAppearance } from "@modules/world/utils/world-resolve-block-instance-appearance"
+export {
+  worldAcquireActiveRollMutationLock,
+  worldIsActiveRollMutationLocked,
+  worldReleaseActiveRollMutationLock,
+  worldSubscribeActiveRollMutationUnlock,
+} from "@modules/world/utils/world-roll-mutation-policy"
+export { worldQueryOrientedCubeIntersectsBlockingCollision } from "@modules/world/utils/world-query-oriented-cube-collision"
+export {
+  worldQueryCubeHasSupportAtMinY,
+  worldQueryMinSupportTopUnderCube,
+} from "@modules/world/utils/world-query-support-under-cube"
+export { worldQueryTileTraversalEligible } from "@modules/world/utils/world-query-tile-traversal"
 export { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 export { worldSessionHasRenderableVoxels } from "@modules/world/utils/world-session-rendering"
 export { worldSnapshotHasVoxelFloor } from "@modules/world/utils/world-snapshot-has-voxel-floor"
