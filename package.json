@@ -16,7 +16,7 @@
     "@workspace/typescript-config": "*",
     "turbo": "^2.11.14",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.11"
   },
   "packageManager": "npm@11.21.3",
   "engines": {
