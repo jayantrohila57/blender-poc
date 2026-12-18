@@ -4,14 +4,14 @@ import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-vo
 import { CuboidCollider, RigidBody } from "@workspace/three"
 
 export function SceneVoxelColliderField() {
-  const { colliders, revision } = useSceneWorldVoxelSync()
+  const { colliders } = useSceneWorldVoxelSync()
 
   if (colliders.length === 0) {
     return null
   }
 
   return (
-    <RigidBody colliders={false} key={`voxel-colliders-${revision}`} type="fixed">
+    <RigidBody colliders={false} type="fixed">
       {colliders.map((descriptor) => (
         <CuboidCollider
           args={descriptor.halfExtents}

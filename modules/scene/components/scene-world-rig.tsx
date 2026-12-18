@@ -4,6 +4,7 @@ import { SceneWorldVoxelSyncProvider } from "@modules/scene/components/scene-wor
 import {
   type WorldGameSession,
   worldAttachGameSession,
+  worldBindE2eTestApi,
   worldDetachGameSession,
 } from "@modules/world"
 import {
@@ -35,8 +36,10 @@ export function SceneWorldRig({ children }: SceneWorldRigProps) {
   useEffect(() => {
     const attached = worldAttachGameSession()
     setSession(attached)
+    const unbindE2e = worldBindE2eTestApi(attached)
 
     return () => {
+      unbindE2e?.()
       worldDetachGameSession()
       setSession(null)
     }

@@ -20,9 +20,11 @@ import { Canvas } from "@workspace/three"
 import { lazy, Suspense, useMemo } from "react"
 
 const ScenePhysicsPlayfield = lazy(() =>
-  import("@modules/scene/components/scene-physics-playfield").then((module) => ({
-    default: module.ScenePhysicsPlayfield,
-  }))
+  import("@modules/scene/components/scene-physics-playfield").then(
+    (module) => ({
+      default: module.ScenePhysicsPlayfield,
+    })
+  )
 )
 
 const SceneVoxelColliderField = lazy(() =>

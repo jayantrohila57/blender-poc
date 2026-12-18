@@ -48,8 +48,14 @@ Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `vo
 - `SceneVoxelColliderField` rebuilds Rapier cuboids on revision; fallback `WorldPhysicsPlayfield` ground is omitted when a voxel floor is present.
 - Boundary walls use `worldDeriveBoundaryColliderLayout` at the playable tile outer footprint.
 
+### Player rolls (Phase 07.4)
+
+- `worldCreateRollValidationContext(snapshot)` pins block data for one roll; live volume mutations do not affect an in-flight roll.
+- `playerValidateControlledRollPath` queries support, traversal, and oriented-cube collision via `@modules/world` helpers.
+- Playable limits use `worldDerivePlayableTileBounds` / `worldTileIsInsidePlayableBounds`.
+
 ### Out of scope here
 
-Voxel-aware roll validation (Phase 07.4), terrain generators, chunk streaming.
+Climbing/jumping/falling, terrain generators, chunk streaming, block-editing UI.
 
 Tests: `modules/world/**/*.test.ts` via `pnpm test`.

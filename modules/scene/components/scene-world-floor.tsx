@@ -20,9 +20,7 @@ export function SceneWorldFloor({
   return (
     <>
       <SceneVoxelBlocks />
-      {hasVoxelFloor ? null : (
-        <SceneGroundPlane color={groundFillColor} />
-      )}
+      {hasVoxelFloor ? null : <SceneGroundPlane color={groundFillColor} />}
       {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
         <SceneGroundGrid color={gridColor} />
       ) : null}

@@ -1,8 +1,10 @@
 export { WorldInspector } from "@modules/world/components/world-inspector"
 export { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
+export { worldBindE2eTestApi } from "@modules/world/utils/world-e2e-test-api"
+export type { WorldE2eTestApi } from "@modules/world/utils/world-e2e-test-api"
 export { worldBuildVoxelColliderDescriptors } from "@modules/world/utils/world-build-voxel-collider-descriptors"
+export { worldCreateRollValidationContext } from "@modules/world/utils/world-create-roll-validation-context"
 export { worldBuildVoxelInstanceBatches } from "@modules/world/utils/world-build-voxel-instance-batches"
-export { worldSnapshotHasVoxelFloor } from "@modules/world/utils/world-snapshot-has-voxel-floor"
 export { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 export { worldDeriveBoundaryColliderLayout } from "@modules/world/utils/world-derive-boundary-collider-layout"
 export {
@@ -29,6 +31,7 @@ export { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-insp
 export { worldResolveBlockInstanceAppearance } from "@modules/world/utils/world-resolve-block-instance-appearance"
 export { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 export { worldSessionHasRenderableVoxels } from "@modules/world/utils/world-session-rendering"
+export { worldSnapshotHasVoxelFloor } from "@modules/world/utils/world-snapshot-has-voxel-floor"
 export { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 export {
   worldTileToFloorCellCoord,
@@ -53,10 +56,12 @@ export type {
   WorldVoxelVolume,
 } from "@modules/world/world-voxel.types"
 export type {
-  WorldVoxelInstanceBatch,
-  WorldVoxelInstanceBuildResult,
-} from "@modules/world/world-voxel-render.types"
-export type {
   WorldVoxelColliderBuildResult,
   WorldVoxelColliderDescriptor,
 } from "@modules/world/world-voxel-collider.types"
+export type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
+export { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world/world-player-roll.constants"
+export type {
+  WorldVoxelInstanceBatch,
+  WorldVoxelInstanceBuildResult,
+} from "@modules/world/world-voxel-render.types"

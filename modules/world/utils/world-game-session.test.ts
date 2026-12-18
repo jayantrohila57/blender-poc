@@ -113,7 +113,8 @@ describe("world game session lifecycle", () => {
     expect(remounted).not.toBe(mounted)
     expect(remounted.getRevision()).toBeGreaterThan(0)
     expect(
-      worldBuildVoxelColliderDescriptors(remounted.createSnapshot()).colliderCount
+      worldBuildVoxelColliderDescriptors(remounted.createSnapshot())
+        .colliderCount
     ).toBe(collidersBefore)
     expect(revision).toBeGreaterThan(0)
 

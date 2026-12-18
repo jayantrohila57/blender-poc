@@ -2,8 +2,8 @@
 
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
-import type { WorldVoxelInstanceBatch } from "@modules/world"
 import { VOXEL_UNIT } from "@modules/voxel"
+import type { WorldVoxelInstanceBatch } from "@modules/world"
 import type { InstancedMesh } from "@workspace/three"
 import { BoxGeometry, Matrix4, MeshLambertMaterial } from "@workspace/three"
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react"

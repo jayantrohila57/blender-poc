@@ -11,6 +11,10 @@ import { playerMovementAcceptsBufferedRoll } from "@modules/player/utils/player-
 import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
 import { playerValidateControlledRollPath } from "@modules/player/utils/player-validate-roll-path"
 import { VOXEL_CUBE_BODY, voxelAddTileDelta } from "@modules/voxel"
+import {
+  worldCreateIsolatedGameSession,
+  worldCreateRollValidationContext,
+} from "@modules/world"
 import { Quaternion, Vector3 } from "@workspace/three"
 import { describe, expect, it } from "vitest"
 
@@ -40,6 +44,9 @@ describe("movement stability regressions", () => {
   })
 
   it("advances exactly one tile per validated roll across repeated moves", () => {
+    const world = worldCreateRollValidationContext(
+      worldCreateIsolatedGameSession().createSnapshot()
+    )
     let tile = { tileX: 0, tileZ: 0 }
     let anchor = playerTileToWorldPosition(tile)
     let accumulated = identity.clone()
@@ -59,6 +66,7 @@ describe("movement stability regressions", () => {
           halfSizeMeters: half,
           moveWorld,
           targetTile,
+          world,
         })
       ).toBe(true)
 
@@ -83,6 +91,9 @@ describe("movement stability regressions", () => {
     const anchor = playerTileToWorldPosition({ tileX: 0, tileZ: 0 })
     const moveWorld = new Vector3(1, 0, 0)
 
+    const world = worldCreateRollValidationContext(
+      worldCreateIsolatedGameSession().createSnapshot()
+    )
     expect(
       playerValidateControlledRollPath({
         anchor,
@@ -90,6 +101,7 @@ describe("movement stability regressions", () => {
         halfSizeMeters: half,
         moveWorld,
         targetTile: { tileX: 0, tileZ: 1 },
+        world,
       })
     ).toBe(false)
   })

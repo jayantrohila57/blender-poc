@@ -1,10 +1,10 @@
+import type { SceneWorldVoxelRenderState } from "@modules/scene/utils/scene-build-world-voxel-render-state"
 import {
   type WorldGameSession,
   type WorldVoxelColliderDescriptor,
   worldBuildVoxelColliderDescriptors,
   worldBuildVoxelInstanceBatches,
 } from "@modules/world"
-import type { SceneWorldVoxelRenderState } from "@modules/scene/utils/scene-build-world-voxel-render-state"
 
 export type SceneWorldVoxelSyncState = SceneWorldVoxelRenderState & {
   colliders: WorldVoxelColliderDescriptor[]

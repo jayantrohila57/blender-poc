@@ -26,7 +26,12 @@ import {
 import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
 import { playerValidateControlledRollPath } from "@modules/player/utils/player-validate-roll-path"
 import { VOXEL_CUBE_BODY, VOXEL_UNIT, voxelAddTileDelta } from "@modules/voxel"
-import { worldCanApplyTileDelta } from "@modules/world"
+import {
+  worldCanApplyTileDelta,
+  worldCreateRollValidationContext,
+  worldPeekGameSession,
+} from "@modules/world"
+import type { WorldVoxelRollValidationContext } from "@modules/world"
 import type { RapierRigidBody } from "@workspace/three"
 import { Quaternion, useBeforePhysicsStep, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"
@@ -69,6 +74,7 @@ export function usePlayerCubeRoll(
     ...usePlayerStore.getState().tilePosition,
   })
   const settlingStepsRef = useRef(0)
+  const rollWorldRef = useRef<WorldVoxelRollValidationContext | null>(null)
 
   const halfSize = VOXEL_CUBE_BODY.cubeHalfExtentMeters
   const tileStep = VOXEL_UNIT.tileSizeMeters
@@ -89,6 +95,15 @@ export function usePlayerCubeRoll(
     rollAnchorRef.current = playerTileToWorldPosition(startTile)
     targetTileRef.current = targetTile
 
+    const session = worldPeekGameSession()
+    if (!session) {
+      return
+    }
+
+    rollWorldRef.current = worldCreateRollValidationContext(
+      session.createSnapshot()
+    )
+
     if (
       !playerValidateControlledRollPath({
         anchor: rollAnchorRef.current,
@@ -96,8 +111,10 @@ export function usePlayerCubeRoll(
         halfSizeMeters: halfSize,
         moveWorld,
         targetTile,
+        world: rollWorldRef.current,
       })
     ) {
+      rollWorldRef.current = null
       return
     }
 
@@ -155,6 +172,7 @@ export function usePlayerCubeRoll(
     isRollingRef.current = false
     rollAngleRef.current = 0
     settlingStepsRef.current = PLAYER_PHYSICS.postRollSettlingPhysicsSteps
+    rollWorldRef.current = null
   }
 
   function holdSettlingPose(body: RapierRigidBody): void {

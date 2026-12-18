@@ -1,5 +1,5 @@
-import { worldDerivePlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldDeriveBoundaryColliderLayout } from "@modules/world/utils/world-derive-boundary-collider-layout"
+import { worldDerivePlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { WORLD_LAYOUT } from "@modules/world/world.constants"
 import { describe, expect, it } from "vitest"
 

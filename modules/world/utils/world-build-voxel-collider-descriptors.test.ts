@@ -71,15 +71,23 @@ describe("worldBuildVoxelColliderDescriptors", () => {
     const session = worldCreateIsolatedGameSession({ seedFloor: false })
     const volume = session.volume
     volume.placeBlock({ cellX: 0, cellY: -1, cellZ: 0 }, "grass")
-    expect(worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount).toBe(1)
+    expect(
+      worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount
+    ).toBe(1)
 
     volume.replaceBlock({ cellX: 0, cellY: -1, cellZ: 0 }, "water")
-    expect(worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount).toBe(0)
+    expect(
+      worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount
+    ).toBe(0)
 
     volume.replaceBlock({ cellX: 0, cellY: -1, cellZ: 0 }, "dirt")
-    expect(worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount).toBe(1)
+    expect(
+      worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount
+    ).toBe(1)
 
     volume.removeBlock({ cellX: 0, cellY: -1, cellZ: 0 })
-    expect(worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount).toBe(0)
+    expect(
+      worldBuildVoxelColliderDescriptors(volume.createSnapshot()).colliderCount
+    ).toBe(0)
   })
 })

@@ -381,32 +381,32 @@ sequenceDiagram
 
 **Tasks**
 
-- `worldQuerySupportHeightAtTile(tile)` or sample corners using volume + cell math.
-- Integrate into `playerValidateControlledRollPath` and/or pre-roll gate.
-- Unify playfield extent check: delegate horizontal AABB to `worldDerivePlayableTileBounds` / shared helper (remove duplicated `WORLD_LAYOUT` halves in validate-roll-path).
+- `worldQueryTileSupportTopYMeters`, clearance, oriented-cube collision, traversal eligibility from snapshot-backed `WorldVoxelRollValidationContext`.
+- Integrate into `playerValidateControlledRollPath` (17 arc samples) + pin snapshot in `usePlayerCubeRoll`.
+- Playfield checks via `worldTileIsInsidePlayableBounds` (no duplicated `WORLD_LAYOUT` halves).
 
 **Affected files**
 
-- `modules/world/utils/world-query-support.ts` (new)
+- `modules/world/utils/world-query-*.ts`, `world-create-roll-validation-context.ts`
 - `modules/player/utils/player-validate-roll-path.ts`
 - `modules/player/hooks/player-use-cube-roll.ts`
-- `modules/world/utils/world-derive-playable-tile-bounds.ts` (optional shared AABB helper)
+- `modules/world/utils/world-e2e-test-api.ts` (Playwright block placement)
 
 **Tests**
 
-- Unit: roll blocked when gap; allowed on flat seeded floor; edge tiles still use bounds.
-- E2E: optional spec placing a wall block and asserting tile unchanged (if seed API exposed in test).
+- Unit + integration: obstacles, gaps, headroom, water, edges, negative coords, pinned revision.
+- E2E: `player-world-voxel.spec.ts` blocks roll into placed stone.
 
 **Performance**
 
-- Roll path samples ~5 angles × cheap height lookups—acceptable.
+- Roll path: 17 samples × (support + cell collision queries on ≤27 cells)—acceptable.
 
 **Acceptance criteria**
 
-- [ ] Cannot roll through solid voxel column.
-- [ ] Existing e2e movement specs pass on flat seeded world.
-- [ ] No constant `GROUND_Y` as sole support when volume defines surface.
-- [ ] Swept / adjacent checks for obstacles—not only five arc samples—for arbitrary geometry safety where feasible.
+- [x] Cannot roll through solid voxel column.
+- [x] Existing e2e movement specs pass on flat seeded world.
+- [x] Support from volume queries, not constant `GROUND_Y`.
+- [x] Oriented-cube vs cell collision along the arc (not angle-only corner checks).
 
 ---
 
