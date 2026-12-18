@@ -40,10 +40,16 @@ Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `vo
 
 - `worldBuildVoxelInstanceBatches(snapshot)` groups instances by material id + opacity.
 - `SceneVoxelBlocks` renders `InstancedMesh` batches; updates only on volume revision changes.
-- Decorative `SceneGroundPlane` is hidden when the session has occupied cells; grid overlay remains.
+- Decorative `SceneGroundPlane` is hidden when `hasVoxelFloor` (floor layer cells in the snapshot); grid overlay remains.
+
+### Physics colliders (Phase 07.3)
+
+- `worldBuildVoxelColliderDescriptors(snapshot)` emits fixed cuboids for collision-enabled blocks (skips air, water, etc.).
+- `SceneVoxelColliderField` rebuilds Rapier cuboids on revision; fallback `WorldPhysicsPlayfield` ground is omitted when a voxel floor is present.
+- Boundary walls use `worldDeriveBoundaryColliderLayout` at the playable tile outer footprint.
 
 ### Out of scope here
 
-Per-block Rapier colliders (Phase 07.3+), terrain generators, chunk streaming.
+Voxel-aware roll validation (Phase 07.4), terrain generators, chunk streaming.
 
 Tests: `modules/world/**/*.test.ts` via `pnpm test`.

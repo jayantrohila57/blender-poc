@@ -5,7 +5,10 @@ import { ScenePhysicsProvider } from "@modules/physics"
 import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
-import { SCENE_CANVAS_ROOT_ID, sceneResolveShellStyle } from "@modules/scene/scene.constants"
+import {
+  SCENE_CANVAS_ROOT_ID,
+  sceneResolveShellStyle,
+} from "@modules/scene/scene.constants"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
 import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
@@ -13,9 +16,22 @@ import {
   VOXEL_MATERIAL_ROLE,
   voxelResolveSurfaceColorForRole,
 } from "@modules/voxel"
-import { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 import { Canvas } from "@workspace/three"
 import { lazy, Suspense, useMemo } from "react"
+
+const ScenePhysicsPlayfield = lazy(() =>
+  import("@modules/scene/components/scene-physics-playfield").then((module) => ({
+    default: module.ScenePhysicsPlayfield,
+  }))
+)
+
+const SceneVoxelColliderField = lazy(() =>
+  import("@modules/scene/components/scene-voxel-collider-field").then(
+    (module) => ({
+      default: module.SceneVoxelColliderField,
+    })
+  )
+)
 
 const SceneCanvasBackground = lazy(() =>
   import("@modules/scene/components/scene-canvas-background").then(
@@ -74,7 +90,8 @@ export function SceneGameCanvasView({
           <SceneCanvasBackground color={gameEnvironment.canvasBackground} />
           <ScenePhysicsProvider>
             <SceneWorldRig>
-              <WorldPhysicsPlayfield />
+              <ScenePhysicsPlayfield />
+              <SceneVoxelColliderField />
               <SceneWorldFloor
                 gridColor={gameEnvironment.grid}
                 groundFillColor={voxelResolveSurfaceColorForRole(

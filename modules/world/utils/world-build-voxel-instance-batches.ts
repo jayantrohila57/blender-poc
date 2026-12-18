@@ -3,13 +3,13 @@ import { voxelCellToWorldPosition } from "@modules/voxel/utils/voxel-cell-world-
 import { worldResolveBlockInstanceAppearance } from "@modules/world/utils/world-resolve-block-instance-appearance"
 import { worldWriteInstanceMatrix } from "@modules/world/utils/world-write-instance-matrix"
 import type {
-  WorldVoxelInstanceBatch,
-  WorldVoxelInstanceBuildResult,
-} from "@modules/world/world-voxel-render.types"
-import type {
   WorldVoxelCellSnapshot,
   WorldVoxelSnapshot,
 } from "@modules/world/world-voxel.types"
+import type {
+  WorldVoxelInstanceBatch,
+  WorldVoxelInstanceBuildResult,
+} from "@modules/world/world-voxel-render.types"
 
 type BatchAccumulator = {
   appearance: ReturnType<typeof worldResolveBlockInstanceAppearance>

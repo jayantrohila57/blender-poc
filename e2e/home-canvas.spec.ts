@@ -22,5 +22,9 @@ test.describe("home shell and canvas", () => {
       "400"
     )
     await expect(canvasRoot).toHaveAttribute("data-test-voxel-draw-calls", "1")
+    await expect(canvasRoot).toHaveAttribute(
+      "data-test-voxel-collider-count",
+      "400"
+    )
   })
 })

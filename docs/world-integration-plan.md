@@ -344,21 +344,24 @@ sequenceDiagram
 
 **Tasks**
 
-- Pure layout: `worldBuildVoxelColliderDescriptors(volume)` → position + half extents + friction from block registry.
-- Component `WorldVoxelColliderField` (world module) inside `ScenePhysicsProvider`.
-- Coexist with `WorldPhysicsPlayfield` boundaries.
+- Pure layout: `worldBuildVoxelColliderDescriptors(snapshot)` → position + half extents + friction from block registry; skip air and `!physical.collision` (e.g. water).
+- `SceneVoxelColliderField` + `ScenePhysicsPlayfield` (scene compose Rapier) inside `SceneWorldVoxelSyncProvider`; `WorldPhysicsPlayfield` accepts `includeGround` — omitted when `hasVoxelFloor`.
+- `worldDeriveBoundaryColliderLayout` aligned to playable tile outer footprint.
+- Single `sceneSubscribeWorldVoxelSyncState` drives mesh + collider rebuild on revision only; rig attach/detach in `useEffect` (Strict Mode safe).
 
 **Affected files**
 
-- `modules/world/utils/world-build-voxel-colliders.ts` (new)
-- `modules/world/components/world-voxel-collider-field.tsx` (new)
-- `modules/world/index.ts`
-- `modules/scene/components/scene-game-canvas-view.tsx`
+- `modules/world/utils/world-build-voxel-collider-descriptors.ts`, `world-snapshot-has-voxel-floor.ts`
+- `modules/scene/components/scene-voxel-collider-field.tsx`, `scene-physics-playfield.tsx`, `scene-world-voxel-sync-provider.tsx`
+- `modules/scene/utils/scene-build/subscribe-world-voxel-sync-state.ts`
+- `modules/world/index.ts`, `modules/scene/components/scene-game-canvas-view.tsx`
 
 **Tests**
 
-- Unit: descriptors only for `physical.collision`; water/air omitted.
-- Rapier integration (existing pattern): cuboid count vs occupied collision blocks.
+- Unit: descriptors, floor detection, boundary layout, sync state; air/water omitted; friction fallback.
+- Rapier integration: player cuboid rests at **y = 0.5** on 400 floor cuboids.
+- Lifecycle: attach → detach → remount session; collider count stable.
+- E2E: `data-test-voxel-collider-count` **400**.
 
 **Performance**
 
@@ -367,8 +370,8 @@ sequenceDiagram
 
 **Acceptance criteria**
 
-- [ ] Player cube rests on voxel floor (no fall-through) with ground plane removed or disabled.
-- [ ] Boundary walls still constrain horizontal escape.
+- [x] Player cube rests on voxel floor (no fall-through) with decorative ground plane hidden when `hasVoxelFloor`.
+- [x] Boundary walls still constrain horizontal escape; no duplicate fallback ground + voxel floor.
 
 ---
 

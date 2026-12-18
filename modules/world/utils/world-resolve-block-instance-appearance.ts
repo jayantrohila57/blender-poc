@@ -1,10 +1,10 @@
 import type { VoxelBlockId } from "@modules/voxel"
-import type { VoxelMaterialId } from "@modules/voxel/voxel-material-id.types"
+import { voxelResolveMaterialSurfaceColor } from "@modules/voxel/utils/voxel-resolve-material-surface-color"
 import {
   voxelGetBlockDefinition,
   voxelResolveBlockOpacity,
 } from "@modules/voxel/voxel-block-registry"
-import { voxelResolveMaterialSurfaceColor } from "@modules/voxel/utils/voxel-resolve-material-surface-color"
+import type { VoxelMaterialId } from "@modules/voxel/voxel-material-id.types"
 
 export type WorldBlockInstanceAppearance = {
   materialId: VoxelMaterialId

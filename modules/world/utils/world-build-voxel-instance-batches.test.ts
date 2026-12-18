@@ -1,6 +1,6 @@
 import { voxelCellToWorldPosition } from "@modules/voxel"
-import { worldCreateIsolatedGameSession } from "@modules/world/utils/world-game-session"
 import { worldBuildVoxelInstanceBatches } from "@modules/world/utils/world-build-voxel-instance-batches"
+import { worldCreateIsolatedGameSession } from "@modules/world/utils/world-game-session"
 import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
 import { describe, expect, it } from "vitest"
 

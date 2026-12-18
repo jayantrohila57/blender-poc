@@ -1,13 +1,17 @@
 "use client"
 
-import type { WorldGameSession } from "@modules/world"
-import { worldAttachGameSession, worldDetachGameSession } from "@modules/world"
+import { SceneWorldVoxelSyncProvider } from "@modules/scene/components/scene-world-voxel-sync-provider"
+import {
+  type WorldGameSession,
+  worldAttachGameSession,
+  worldDetachGameSession,
+} from "@modules/world"
 import {
   createContext,
   type ReactNode,
   useContext,
   useEffect,
-  useRef,
+  useState,
 } from "react"
 
 const SceneWorldSessionContext = createContext<WorldGameSession | null>(null)
@@ -26,22 +30,27 @@ type SceneWorldRigProps = Readonly<{
 
 /** Playfield and physics stay in world space; the camera follows the player. */
 export function SceneWorldRig({ children }: SceneWorldRigProps) {
-  const sessionRef = useRef<WorldGameSession | null>(null)
-
-  if (!sessionRef.current) {
-    sessionRef.current = worldAttachGameSession()
-  }
+  const [session, setSession] = useState<WorldGameSession | null>(null)
 
   useEffect(() => {
+    const attached = worldAttachGameSession()
+    setSession(attached)
+
     return () => {
       worldDetachGameSession()
-      sessionRef.current = null
+      setSession(null)
     }
   }, [])
 
+  if (!session) {
+    return null
+  }
+
   return (
-    <SceneWorldSessionContext.Provider value={sessionRef.current}>
-      {children}
+    <SceneWorldSessionContext.Provider value={session}>
+      <SceneWorldVoxelSyncProvider session={session}>
+        {children}
+      </SceneWorldVoxelSyncProvider>
     </SceneWorldSessionContext.Provider>
   )
 }

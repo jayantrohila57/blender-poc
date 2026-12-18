@@ -1,3 +1,4 @@
+import { worldBuildVoxelColliderDescriptors } from "@modules/world/utils/world-build-voxel-collider-descriptors"
 import {
   worldAttachGameSession,
   worldCreateGameSession,
@@ -11,7 +12,10 @@ import {
   worldPeekGameSessionAttachCount,
 } from "@modules/world/utils/world-game-session"
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
-import { WORLD_DEFAULT_SPAWN_TILE, WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
+import {
+  WORLD_DEFAULT_SPAWN_TILE,
+  WORLD_FLOOR_CELL_Y,
+} from "@modules/world/world.constants"
 import { afterEach, describe, expect, it } from "vitest"
 
 describe("world game session lifecycle", () => {
@@ -92,6 +96,27 @@ describe("world game session lifecycle", () => {
     worldAttachGameSession()
     const snapshot = worldCreateSnapshotFromSession()
     expect(snapshot.occupiedCells.length).toBe(400)
+    worldDetachGameSession()
+  })
+
+  it("remounts like Strict Mode without duplicating the active volume", () => {
+    const mounted = worldAttachGameSession()
+    const revision = mounted.getRevision()
+    const collidersBefore = worldBuildVoxelColliderDescriptors(
+      mounted.createSnapshot()
+    ).colliderCount
+
+    worldDetachGameSession()
+    expect(worldPeekGameSession()).toBeNull()
+
+    const remounted = worldAttachGameSession()
+    expect(remounted).not.toBe(mounted)
+    expect(remounted.getRevision()).toBeGreaterThan(0)
+    expect(
+      worldBuildVoxelColliderDescriptors(remounted.createSnapshot()).colliderCount
+    ).toBe(collidersBefore)
+    expect(revision).toBeGreaterThan(0)
+
     worldDetachGameSession()
   })
 

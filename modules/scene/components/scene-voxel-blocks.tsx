@@ -1,16 +1,21 @@
 "use client"
 
-import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
+import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
-import type { SceneWorldVoxelRenderState } from "@modules/scene/utils/scene-build-world-voxel-render-state"
-import { sceneSubscribeWorldVoxelRenderState } from "@modules/scene/utils/scene-subscribe-world-voxel-render-state"
-import type { WorldVoxelInstanceBatch } from "@modules/world/world-voxel-render.types"
-import { BoxGeometry, Matrix4, MeshLambertMaterial } from "@workspace/three"
+import type { WorldVoxelInstanceBatch } from "@modules/world"
+import { VOXEL_UNIT } from "@modules/voxel"
 import type { InstancedMesh } from "@workspace/three"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { BoxGeometry, Matrix4, MeshLambertMaterial } from "@workspace/three"
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 
-const SHARED_UNIT_BOX = /*#__PURE__*/ new BoxGeometry(1, 1, 1)
 const matrixScratch = new Matrix4()
+
+function createUnitCubeGeometry(): BoxGeometry {
+  const footprint = VOXEL_UNIT.cubeFootprintMeters
+  return new BoxGeometry(footprint, footprint, footprint)
+}
+
+const SHARED_UNIT_BOX = /*#__PURE__*/ createUnitCubeGeometry()
 
 function SceneVoxelInstanceBatch({
   batch,
@@ -61,21 +66,9 @@ function SceneVoxelInstanceBatch({
   )
 }
 
-const EMPTY_RENDER_STATE: SceneWorldVoxelRenderState = {
-  revision: 0,
-  batches: [],
-  instanceCount: 0,
-  drawCallCount: 0,
-}
-
 export function SceneVoxelBlocks() {
-  const session = useSceneWorldSession()
-  const [renderState, setRenderState] =
-    useState<SceneWorldVoxelRenderState>(EMPTY_RENDER_STATE)
-
-  useEffect(() => {
-    return sceneSubscribeWorldVoxelRenderState(session, setRenderState)
-  }, [session])
+  const { batches, drawCallCount, instanceCount, colliderCount, revision } =
+    useSceneWorldVoxelSync()
 
   useEffect(() => {
     const canvasRoot = document.getElementById(SCENE_CANVAS_ROOT_ID)
@@ -83,32 +76,41 @@ export function SceneVoxelBlocks() {
       return
     }
 
-    if (renderState.instanceCount > 0) {
+    if (instanceCount > 0) {
       canvasRoot.setAttribute("data-test-voxel-mesh-ready", "true")
       canvasRoot.setAttribute(
         "data-test-voxel-instance-count",
-        String(renderState.instanceCount)
+        String(instanceCount)
       )
       canvasRoot.setAttribute(
         "data-test-voxel-draw-calls",
-        String(renderState.drawCallCount)
+        String(drawCallCount)
       )
+      canvasRoot.setAttribute(
+        "data-test-voxel-collider-count",
+        String(colliderCount)
+      )
+      canvasRoot.setAttribute("data-test-voxel-sync-revision", String(revision))
     } else {
       canvasRoot.removeAttribute("data-test-voxel-mesh-ready")
       canvasRoot.removeAttribute("data-test-voxel-instance-count")
       canvasRoot.removeAttribute("data-test-voxel-draw-calls")
+      canvasRoot.removeAttribute("data-test-voxel-collider-count")
+      canvasRoot.removeAttribute("data-test-voxel-sync-revision")
     }
 
     return () => {
       canvasRoot.removeAttribute("data-test-voxel-mesh-ready")
       canvasRoot.removeAttribute("data-test-voxel-instance-count")
       canvasRoot.removeAttribute("data-test-voxel-draw-calls")
+      canvasRoot.removeAttribute("data-test-voxel-collider-count")
+      canvasRoot.removeAttribute("data-test-voxel-sync-revision")
     }
-  }, [renderState])
+  }, [colliderCount, drawCallCount, instanceCount, revision])
 
   return (
     <>
-      {renderState.batches.map((batch) => (
+      {batches.map((batch) => (
         <SceneVoxelInstanceBatch batch={batch} key={batch.batchKey} />
       ))}
     </>
