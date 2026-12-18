@@ -7,6 +7,7 @@ import {
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
 } from "@modules/player"
+import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
   CuboidCollider,
@@ -27,6 +28,14 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   usePlayerKeyboardInputListeners()
   usePlayerCubeRoll(bodyRef)
   usePlayerLogicalMotionSync()
+
+  useEffect(() => {
+    const canvasRoot = document.getElementById(SCENE_CANVAS_ROOT_ID)
+    canvasRoot?.setAttribute("data-test-player-ready", "true")
+    return () => {
+      canvasRoot?.removeAttribute("data-test-player-ready")
+    }
+  }, [])
 
   useEffect(() => {
     if (!materialRef.current || color === "transparent") {

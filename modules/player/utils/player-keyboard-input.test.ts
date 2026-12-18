@@ -7,8 +7,6 @@ import {
   playerKeyboardInputClear,
   playerKeyboardInputHandleKeyDown,
   playerKeyboardInputHandleKeyUp,
-  playerKeyboardInputBufferedRollCount,
-  playerKeyboardInputTryConsumeRoll,
 } from "@modules/player/utils/player-keyboard-input"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -62,15 +60,6 @@ describe("playerKeyboardInput", () => {
     expect(playerDirectionalInputHasPending()).toBe(false)
   })
 
-  it("delegates consume to directional input", () => {
-    playerDirectionalInputSubmit("right")
-    const consumed = playerKeyboardInputTryConsumeRoll(
-      () => true,
-      () => true
-    )
-    expect(consumed).toBe("right")
-  })
-
   it("prevents default on keyup for mapped directions", () => {
     const event = keyEvent("keyup", "ArrowLeft")
     const prevent = vi.spyOn(event, "preventDefault")
@@ -91,9 +80,4 @@ describe("playerKeyboardInput", () => {
     dialog.remove()
   })
 
-  it("exposes deprecated buffer helpers", () => {
-    expect(playerKeyboardInputBufferedRollCount()).toBe(0)
-    playerDirectionalInputSubmit("up")
-    expect(playerKeyboardInputBufferedRollCount()).toBe(1)
-  })
 })

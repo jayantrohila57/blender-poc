@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@cube/modules": "workspace:*",
     "@workspace/three": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "^1.94.0",

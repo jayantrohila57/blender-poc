@@ -1,9 +1,7 @@
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import {
   playerDirectionalInputClear,
-  playerDirectionalInputHasPending,
   playerDirectionalInputSubmit,
-  playerDirectionalInputTryConsumeWhenReady,
 } from "@modules/player/utils/player-directional-input"
 import { playerIsGameplayInputBlocked } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
@@ -57,17 +55,4 @@ export function playerKeyboardInputHandleKeyUp(event: KeyboardEvent): void {
 
 export function playerKeyboardInputClear(): void {
   playerDirectionalInputClear()
-}
-
-/** @deprecated Prefer `playerDirectionalInputTryConsumeWhenReady`. */
-export function playerKeyboardInputTryConsumeRoll(
-  isReady: () => boolean,
-  canApplyDirection: (direction: PlayerInputDirection) => boolean
-): PlayerInputDirection | null {
-  return playerDirectionalInputTryConsumeWhenReady(isReady, canApplyDirection)
-}
-
-/** @deprecated Prefer `playerDirectionalInputHasPending`. */
-export function playerKeyboardInputBufferedRollCount(): number {
-  return playerDirectionalInputHasPending() ? 1 : 0
 }

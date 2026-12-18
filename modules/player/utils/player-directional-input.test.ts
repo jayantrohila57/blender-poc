@@ -7,6 +7,8 @@ import {
 } from "@modules/player/utils/player-directional-input"
 import { describe, expect, it } from "vitest"
 
+// @vitest-environment happy-dom
+
 describe("playerDirectionalInput latest-wins pending", () => {
   it("replaces pending direction on each submit", () => {
     const pending = playerCreateDirectionalInputPending()
@@ -76,5 +78,15 @@ describe("playerDirectionalInput latest-wins pending", () => {
         () => true
       )
     ).toBe("right")
+  })
+
+  it("does not submit while gameplay overlay is active", () => {
+    playerDirectionalInputClear()
+    const popup = document.createElement("div")
+    popup.setAttribute("data-slot", "dialog-popup")
+    document.body.append(popup)
+    playerDirectionalInputSubmit("left")
+    expect(playerDirectionalInputPeekPending()).toBeNull()
+    popup.remove()
   })
 })

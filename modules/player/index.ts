@@ -11,6 +11,20 @@ export type {
   PlayerTilePosition,
 } from "@modules/player/player.types"
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
+export type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+export {
+  playerCreateDirectionalInputPending,
+  playerDirectionalInputClear,
+  playerDirectionalInputHasPending,
+  playerDirectionalInputPeekPending,
+  playerDirectionalInputSubmit,
+  playerDirectionalInputTryConsumeWhenReady,
+} from "@modules/player/utils/player-directional-input"
+export {
+  playerIsGameplayInputBlocked,
+  playerIsGameplayInputBlockedFromDocument,
+  playerIsGameplayOverlayActive,
+} from "@modules/player/utils/player-is-gameplay-input-blocked"
 export {
   type PlayerStore,
   playerSampleSpeedMetersPerSecond,

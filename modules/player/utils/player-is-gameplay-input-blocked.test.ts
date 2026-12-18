@@ -1,4 +1,8 @@
-import { playerIsGameplayInputBlocked } from "@modules/player/utils/player-is-gameplay-input-blocked"
+import {
+  playerIsGameplayInputBlocked,
+  playerIsGameplayInputBlockedFromDocument,
+  playerIsGameplayOverlayActive,
+} from "@modules/player/utils/player-is-gameplay-input-blocked"
 import { describe, expect, it } from "vitest"
 
 // @vitest-environment happy-dom
@@ -20,5 +24,16 @@ describe("playerIsGameplayInputBlocked", () => {
   it("allows ordinary layout elements", () => {
     const div = document.createElement("div")
     expect(playerIsGameplayInputBlocked(div)).toBe(false)
+  })
+
+  it("blocks when settings overlay is mounted", () => {
+    const popup = document.createElement("div")
+    popup.setAttribute("data-slot", "dialog-popup")
+    document.body.append(popup)
+    const div = document.createElement("div")
+    expect(playerIsGameplayOverlayActive()).toBe(true)
+    expect(playerIsGameplayInputBlocked(div)).toBe(true)
+    expect(playerIsGameplayInputBlockedFromDocument()).toBe(true)
+    popup.remove()
   })
 })

@@ -1,3 +1,5 @@
+import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
+
 /** Device-neutral cardinal step (keyboard, future touch/gamepad). */
 export type PlayerInputDirection = "up" | "down" | "left" | "right"
 
@@ -67,6 +69,10 @@ export function playerDirectionalInputPeekPending(): PlayerInputDirection | null
 export function playerDirectionalInputSubmit(
   direction: PlayerInputDirection
 ): void {
+  if (playerIsGameplayInputBlockedFromDocument()) {
+    return
+  }
+
   directionalInputPending.submit(direction)
 }
 

@@ -57,7 +57,7 @@ export function SceneGroundGrid({
         elevationMeters,
         stepMeters
       ),
-    [elevationMeters, sizeMeters, stepMeters]
+    [elevationMeters, sizeMeters]
   )
 
   if (color === "transparent") {

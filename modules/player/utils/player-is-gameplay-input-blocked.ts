@@ -1,10 +1,23 @@
 import { playerIsFormInputTarget } from "@modules/player/utils/player-is-form-input-target"
 
-/** Block game rolls when typing or when shell overlays (e.g. settings dialog) are focused. */
+/** Settings / modal overlay is mounted (blocks device-neutral submits without a keyboard target). */
+export function playerIsGameplayOverlayActive(): boolean {
+  if (typeof document === "undefined") {
+    return false
+  }
+
+  return Boolean(document.querySelector('[data-slot="dialog-popup"]'))
+}
+
+/** Block game rolls when typing, when focus is inside a dialog, or when settings is open. */
 export function playerIsGameplayInputBlocked(
   target: EventTarget | null
 ): boolean {
   if (playerIsFormInputTarget(target)) {
+    return true
+  }
+
+  if (playerIsGameplayOverlayActive()) {
     return true
   }
 
@@ -13,4 +26,13 @@ export function playerIsGameplayInputBlocked(
   }
 
   return Boolean(target.closest('[role="dialog"]'))
+}
+
+/** Gate for touch/gamepad adapters that submit without a DOM event target. */
+export function playerIsGameplayInputBlockedFromDocument(): boolean {
+  if (typeof document === "undefined") {
+    return false
+  }
+
+  return playerIsGameplayInputBlocked(document.activeElement)
 }
