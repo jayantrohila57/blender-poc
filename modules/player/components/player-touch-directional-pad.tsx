@@ -1,5 +1,6 @@
 "use client"
 
+import { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
 import {
   PLAYER_TOUCH_DIRECTION_LABELS,
   PLAYER_TOUCH_DIRECTION_TEST_IDS,
@@ -78,18 +79,23 @@ function PlayerTouchDirectionButton({
 }
 
 export function PlayerTouchDirectionalPad() {
+  const visible = usePlayerTouchPadVisible()
+
   useEffect(() => {
     return () => {
       playerTouchInputClear()
     }
   }, [])
 
+  if (!visible) {
+    return null
+  }
+
   return (
     <div
       aria-label="Directional movement"
       className={cn(
-        PLAYER_TOUCH_PAD.visibilityClassName,
-        "pointer-events-none absolute inset-0 z-10 items-end justify-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]"
+        "pointer-events-none absolute inset-0 z-10 flex items-end justify-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]"
       )}
       data-slot="player-touch-pad"
       data-testid="player-touch-pad"

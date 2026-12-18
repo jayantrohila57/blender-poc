@@ -13,6 +13,8 @@ import {
   playerGamepadInputIsDirectionEngaged,
   playerGamepadInputPoll,
   playerGamepadInputPollSnapshot,
+  playerGamepadInputRequireHardwareQuiescence,
+  playerGamepadInputRequiresHardwareQuiescence,
   playerGamepadInputResetState,
 } from "@modules/player/utils/player-gamepad-input"
 import type { PlayerGamepadSnapshot } from "@modules/player/utils/player-gamepad-snapshot"
@@ -72,6 +74,11 @@ describe("playerGamepadInput", () => {
     expect(playerDirectionalInputPeekPending()).toBeNull()
     expect(playerGamepadInputIsDirectionEngaged("up")).toBe(false)
     popup.remove()
+    playerGamepadInputPollSnapshot(upSnapshot(true))
+    expect(playerDirectionalInputPeekPending()).toBeNull()
+    playerGamepadInputPollSnapshot(upSnapshot(false))
+    playerGamepadInputPollSnapshot(upSnapshot(true))
+    expect(playerDirectionalInputPeekPending()).toBe("up")
   })
 
   it("handles disconnect for the active pad", () => {
@@ -189,15 +196,19 @@ describe("playerGamepadInput", () => {
   })
 
   it("submits each cardinal once when multiple engage in one poll", () => {
-    playerGamepadInputApplyActiveDirections(new Set(["up", "right"]))
+    playerGamepadInputApplyActiveDirections(new Set(["up", "right"]), {
+      allowSubmit: true,
+    })
     expect(playerDirectionalInputPeekPending()).toBe("right")
     expect(playerGamepadInputIsDirectionEngaged("up")).toBe(true)
     expect(playerGamepadInputIsDirectionEngaged("right")).toBe(true)
   })
 
   it("releases engaged directions when apply sees them inactive", () => {
-    playerGamepadInputApplyActiveDirections(new Set(["up"]))
-    playerGamepadInputApplyActiveDirections(new Set())
+    playerGamepadInputApplyActiveDirections(new Set(["up"]), {
+      allowSubmit: true,
+    })
+    playerGamepadInputApplyActiveDirections(new Set(), { allowSubmit: true })
     expect(playerGamepadInputIsDirectionEngaged("up")).toBe(false)
   })
 
@@ -214,5 +225,24 @@ describe("playerGamepadInput", () => {
       ])
     )
     expect(playerGamepadInputActiveGamepadIndex()).toBe(0)
+  })
+
+  it("requires release after hardware quiescence before submitting", () => {
+    playerGamepadInputPollSnapshot(upSnapshot(true))
+    playerGamepadInputRequireHardwareQuiescence()
+    expect(playerGamepadInputRequiresHardwareQuiescence()).toBe(true)
+    playerGamepadInputPollSnapshot(upSnapshot(true))
+    expect(playerDirectionalInputPeekPending()).toBeNull()
+    playerGamepadInputPollSnapshot(upSnapshot(false))
+    expect(playerGamepadInputRequiresHardwareQuiescence()).toBe(false)
+    playerGamepadInputPollSnapshot(upSnapshot(true))
+    expect(playerDirectionalInputPeekPending()).toBe("up")
+  })
+
+  it("isolates engagement when the active controller index changes", () => {
+    playerGamepadInputPollSnapshot({ ...upSnapshot(true), index: 0 })
+    playerGamepadInputPollSnapshot({ ...upSnapshot(true), index: 1 })
+    expect(playerDirectionalInputPeekPending()).toBeNull()
+    expect(playerGamepadInputRequiresHardwareQuiescence()).toBe(true)
   })
 })

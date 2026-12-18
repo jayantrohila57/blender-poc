@@ -41,16 +41,30 @@ Device-neutral cardinal stepping for cube rolls. Keyboard, touch, and gamepad ad
 | ------ | ---- |
 | `PLAYER_GAMEPAD_STANDARD` | W3C **standard** mapping indices (left stick axes 0–1, d-pad buttons 12–15) |
 | `PLAYER_GAMEPAD_POLL` | Poll preferences (prefer `mapping === "standard"`) |
-| `playerGamepadInputPoll` | Read `navigator.getGamepads()` or test injection hook |
+| `playerGamepadInputPoll` | Read `navigator.getGamepads()`; optional e2e snapshot when `PLAYER_INPUT_E2E_ENABLED` |
 | `playerGamepadInputPollSnapshot` | Apply one logical pad reading (dead zone + hysteresis + edge submit) |
+| `playerGamepadInputRequireHardwareQuiescence` | Ignore held directions until hardware releases (focus/block/pad switch) |
 | `playerGamepadInputClear` | Gamepad-only clear (engaged directions, stick latch, pending) |
 | `playerGamepadInputHandleDisconnect` | Active pad unplugged |
-| `usePlayerGamepadInputListeners` | `requestAnimationFrame` poll, connect/disconnect, blur, visibility, unmount |
+| `usePlayerGamepadInputListeners` | `requestAnimationFrame` poll, connect/disconnect, blur/focus, visibility, unmount |
 
-Test hooks (Playwright):
+### Input device management (Phase 04)
 
-- Gamepad: set `window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__` to a `PlayerGamepadSnapshot`; polling uses it instead of live hardware when present.
-- Touch: call `window.__PLAYER_TOUCH_E2E_PRESS__(direction)` to run the same pointer down/up handlers as the on-screen pad (production builds do not surface React pointer synthesis to Playwright reliably).
+| Symbol | Role |
+| ------ | ---- |
+| `playerInputDeviceGetSnapshot` / `PeekActive` / `PeekAvailability` | Active input method vs hardware availability (no React store) |
+| `playerInputDeviceNoteGameplayInput` | Called from `playerDirectionalInputSubmit` when a source is tagged |
+| `playerInputDeviceSyncGamepadConnectionCount` | Updated from gamepad poll (connected count, not active device) |
+| `playerTouchPadShouldShow` / `usePlayerTouchPadVisible` | Capability + viewport gating for the on-screen pad (hybrid touch, coarse pointer, active touch) |
+
+All adapters stay mounted; switching is driven by the last **meaningful** `submit` (latest-input-wins unchanged).
+
+**E2E hooks** (disabled in production — require `NEXT_PUBLIC_PLAYER_INPUT_E2E=1` at build time):
+
+- Gamepad: `window.__PLAYER_GAMEPAD_TEST_SNAPSHOT__`
+- Touch: `window.__PLAYER_TOUCH_E2E_PRESS__(direction)`
+
+Playwright starts the app with that flag via `playwright.config.ts`.
 
 ## Data flow
 
@@ -87,6 +101,8 @@ Movement, physics tuning, and camera **do not** import keyboard types. Roll exec
 | **Multiple pads** | Prefer first connected **standard**-mapped pad; else sticky `activeGamepadIndex`, else first connected |
 | **Non-standard mapping** | Still polled if no standard pad; button indices may be wrong on exotic layouts |
 | **Disconnect** | Clears engagement and gamepad pending when the active pad disconnects |
+| **Quiescence** | After settings close, tab focus, blur, or active pad index change, held directions do not submit until released |
+| **Pad switch** | Changing the polled controller index resets engagement without clearing keyboard/touch pending |
 
 ## Gameplay input blocking
 
@@ -106,7 +122,7 @@ All three listener hooks mount from `ScenePlayer`:
 | ---- | --------------------------- | ------- |
 | `usePlayerKeyboardInputListeners` | Full `playerDirectionalInputClear()` | Full clear + remove listeners |
 | `usePlayerTouchInputListeners` | `playerTouchInputClear()` (+ canvas root blur) | Touch clear + remove listeners |
-| `usePlayerGamepadInputListeners` | `playerGamepadInputClear()` | Gamepad clear + cancel rAF |
+| `usePlayerGamepadInputListeners` | `playerGamepadInputClear()`; focus restore → quiescence | Gamepad clear + cancel rAF |
 
 Touch `onLostPointerCapture` routes through `playerTouchInputHandlePointerCancel` so drifts off controls do not leave stale touch pending.
 
@@ -114,12 +130,12 @@ Keyboard blur uses full clear. Touch and gamepad use **source-aware** clear so a
 
 ## Touch pad UI
 
-Mounted from `ShellSceneInset` over the game canvas (pointer-events only on the pad). Uses `touch-action: none` and `touch-manipulation` on controls to avoid scroll/zoom gestures on the pad without affecting the rest of the shell.
+Mounted from `ShellSceneInset` when `usePlayerTouchPadVisible()` is true: below `PLAYER_TOUCH_PAD.maxViewportWidthPx` (1279px) and the device reports coarse/touch capability, touch was the last active input, or an e2e build flag is set. Uses `touch-action: none` on the control grid to avoid scroll/zoom on the pad.
 
 ## Testing
 
-- Vitest: `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`, `player-movement-stability.test.ts`
-- Playwright: `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts` (including 390px portrait), `e2e/player-gamepad.spec.ts` (injected snapshots)
+- Vitest: `player-input-device`, `player-touch-pad-visibility`, `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`
+- Playwright: `e2e/player-input-device.spec.ts`, `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts`, `e2e/player-gamepad.spec.ts`
 
 See `docs/testing-coverage.md` for coverage scope and local test commands.
 

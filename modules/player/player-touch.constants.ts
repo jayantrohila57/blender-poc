@@ -2,8 +2,8 @@ import type { PlayerInputDirection } from "@modules/player/utils/player-directio
 
 /** On-screen touch pad layout and chrome (gameplay UI, not app theme). */
 export const PLAYER_TOUCH_PAD = {
-  /** Show pad on viewports below `xl` (phones and tablets). */
-  visibilityClassName: "max-xl:flex hidden",
+  /** Tailwind `xl` breakpoint — pad only considered below this width. */
+  maxViewportWidthPx: 1279,
   /** Minimum interactive cell size for coarse pointers (WCAG target). */
   controlSizeClassName: "size-14 sm:size-16",
   gridGapClassName: "gap-1.5",

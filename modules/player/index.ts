@@ -4,6 +4,7 @@ export { usePlayerCubeRoll } from "@modules/player/hooks/player-use-cube-roll"
 export { usePlayerGamepadInputListeners } from "@modules/player/hooks/player-use-gamepad-input-listeners"
 export { usePlayerKeyboardInputListeners } from "@modules/player/hooks/player-use-keyboard-input-listeners"
 export { usePlayerTouchInputListeners } from "@modules/player/hooks/player-use-touch-input-listeners"
+export { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
 export { usePlayerLogicalMotionSync } from "@modules/player/hooks/player-use-logical-motion-sync"
 export { usePlayerPhysicsSimulation } from "@modules/player/hooks/player-use-physics-simulation"
 export { PLAYER_WORLD } from "@modules/player/player.constants"
@@ -14,6 +15,7 @@ export type {
   PlayerTilePosition,
 } from "@modules/player/player.types"
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
+export { PLAYER_INPUT_E2E_ENABLED } from "@modules/player/player-input-e2e.constants"
 export {
   PLAYER_GAMEPAD_POLL,
   PLAYER_GAMEPAD_STANDARD,
@@ -48,10 +50,32 @@ export {
   playerGamepadInputActiveGamepadIndex,
   playerGamepadInputClear,
   playerGamepadInputHandleDisconnect,
+  playerGamepadInputIsTestInjectionEnabled,
   playerGamepadInputPoll,
   playerGamepadInputPollSnapshot,
+  playerGamepadInputRequireHardwareQuiescence,
+  playerGamepadInputRequiresHardwareQuiescence,
   playerGamepadInputResetState,
 } from "@modules/player/utils/player-gamepad-input"
+export type {
+  PlayerInputDeviceAvailability,
+  PlayerInputDeviceKind,
+  PlayerInputDeviceSnapshot,
+} from "@modules/player/utils/player-input-device.types"
+export {
+  playerInputDeviceGetSnapshot,
+  playerInputDeviceNoteGameplayInput,
+  playerInputDevicePeekActive,
+  playerInputDevicePeekAvailability,
+  playerInputDeviceReset,
+  playerInputDeviceSubscribe,
+  playerInputDeviceSyncGamepadConnectionCount,
+  playerInputDeviceSyncTouchCapability,
+} from "@modules/player/utils/player-input-device"
+export {
+  playerTouchPadMaxWidthMediaQuery,
+  playerTouchPadShouldShow,
+} from "@modules/player/utils/player-touch-pad-visibility"
 export {
   playerIsGameplayInputBlocked,
   playerIsGameplayInputBlockedFromDocument,

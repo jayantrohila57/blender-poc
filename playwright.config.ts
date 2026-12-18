@@ -13,7 +13,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm --filter web start",
+    command:
+      "NEXT_PUBLIC_PLAYER_INPUT_E2E=1 pnpm --filter web build && pnpm --filter web start",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

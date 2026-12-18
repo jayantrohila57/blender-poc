@@ -4,6 +4,7 @@ import {
   playerGamepadInputClear,
   playerGamepadInputHandleDisconnect,
   playerGamepadInputPoll,
+  playerGamepadInputRequireHardwareQuiescence,
 } from "@modules/player/utils/player-gamepad-input"
 import { useEffect } from "react"
 
@@ -23,7 +24,14 @@ export function usePlayerGamepadInputListeners(): void {
     function onVisibilityChange() {
       if (document.visibilityState === "hidden") {
         playerGamepadInputClear()
+        return
       }
+
+      playerGamepadInputRequireHardwareQuiescence()
+    }
+
+    function onFocus() {
+      playerGamepadInputRequireHardwareQuiescence()
     }
 
     function onGamepadConnected() {
@@ -36,6 +44,7 @@ export function usePlayerGamepadInputListeners(): void {
 
     frameId = requestAnimationFrame(tick)
     window.addEventListener("blur", onBlur)
+    window.addEventListener("focus", onFocus)
     document.addEventListener("visibilitychange", onVisibilityChange)
     window.addEventListener("gamepadconnected", onGamepadConnected)
     window.addEventListener("gamepaddisconnected", onGamepadDisconnected)
@@ -43,6 +52,7 @@ export function usePlayerGamepadInputListeners(): void {
     return () => {
       cancelAnimationFrame(frameId)
       window.removeEventListener("blur", onBlur)
+      window.removeEventListener("focus", onFocus)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       window.removeEventListener("gamepadconnected", onGamepadConnected)
       window.removeEventListener("gamepaddisconnected", onGamepadDisconnected)

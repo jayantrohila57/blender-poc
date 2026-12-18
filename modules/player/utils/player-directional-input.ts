@@ -1,3 +1,4 @@
+import { playerInputDeviceNoteGameplayInput } from "@modules/player/utils/player-input-device"
 import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
 
 /** Device-neutral cardinal step (keyboard, touch, gamepad). */
@@ -100,6 +101,10 @@ export function playerDirectionalInputSubmit(
   }
 
   directionalInputPending.submit(direction, source)
+
+  if (source) {
+    playerInputDeviceNoteGameplayInput(source)
+  }
 }
 
 export function playerDirectionalInputTryConsumeWhenReady(

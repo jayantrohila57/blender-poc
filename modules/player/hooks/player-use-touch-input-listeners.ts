@@ -1,5 +1,6 @@
 "use client"
 
+import { PLAYER_INPUT_E2E_ENABLED } from "@modules/player/player-input-e2e.constants"
 import {
   playerTouchInputClear,
   playerTouchInputE2ePress,
@@ -25,10 +26,14 @@ export function usePlayerTouchInputListeners(): void {
     window.addEventListener("blur", onBlur)
     document.addEventListener("visibilitychange", onVisibilityChange)
     canvasRoot?.addEventListener("blur", onBlur)
-    window.__PLAYER_TOUCH_E2E_PRESS__ = playerTouchInputE2ePress
+    if (PLAYER_INPUT_E2E_ENABLED) {
+      window.__PLAYER_TOUCH_E2E_PRESS__ = playerTouchInputE2ePress
+    }
 
     return () => {
-      delete window.__PLAYER_TOUCH_E2E_PRESS__
+      if (PLAYER_INPUT_E2E_ENABLED) {
+        delete window.__PLAYER_TOUCH_E2E_PRESS__
+      }
       window.removeEventListener("blur", onBlur)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       canvasRoot?.removeEventListener("blur", onBlur)

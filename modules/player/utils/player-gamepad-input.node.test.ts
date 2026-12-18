@@ -36,4 +36,16 @@ describe("playerGamepadInput poll (node)", () => {
     playerGamepadInputPoll(vi.fn(() => [upGamepad()]))
     expect(playerDirectionalInputPeekPending()).toBe("up")
   })
+
+  it("disables injected snapshots when e2e flag is off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PLAYER_INPUT_E2E", "")
+    vi.resetModules()
+    const gamepad = await import("@modules/player/utils/player-gamepad-input")
+    const directional = await import(
+      "@modules/player/utils/player-directional-input"
+    )
+    directional.playerDirectionalInputClear()
+    gamepad.playerGamepadInputResetState()
+    expect(gamepad.playerGamepadInputIsTestInjectionEnabled()).toBe(false)
+  })
 })

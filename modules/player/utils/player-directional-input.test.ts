@@ -1,4 +1,8 @@
 import {
+  playerInputDevicePeekActive,
+  playerInputDeviceReset,
+} from "@modules/player/utils/player-input-device"
+import {
   playerCreateDirectionalInputPending,
   playerDirectionalInputClear,
   playerDirectionalInputHasPending,
@@ -113,6 +117,15 @@ describe("playerDirectionalInput latest-wins pending", () => {
     expect(playerDirectionalInputHasPending()).toBe(false)
     playerDirectionalInputSubmit("left")
     expect(playerDirectionalInputHasPending()).toBe(true)
+  })
+
+  it("notes active input device when submit includes a source", () => {
+    playerDirectionalInputClear()
+    playerInputDeviceReset()
+    playerDirectionalInputSubmit("up", "gamepad")
+    expect(playerInputDevicePeekActive()).toBe("gamepad")
+    playerDirectionalInputSubmit("left", "keyboard")
+    expect(playerInputDevicePeekActive()).toBe("keyboard")
   })
 
   it("clears by source without dropping other adapters pending intent", () => {

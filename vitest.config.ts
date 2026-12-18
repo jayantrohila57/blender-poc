@@ -28,6 +28,9 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    env: {
+      NEXT_PUBLIC_PLAYER_INPUT_E2E: "1",
+    },
     include: ["modules/**/*.test.ts"],
     coverage: {
       provider: "v8",
