@@ -24,8 +24,13 @@ import {
   playerPhysicsEnterRollingMode,
 } from "@modules/player/utils/player-physics-rigid-body"
 import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
-import { playerValidateControlledRollPath } from "@modules/player/utils/player-validate-roll-path"
+import {
+  playerClearActiveRollTargetTile,
+  playerSetActiveRollTargetTile,
+} from "@modules/player/utils/player-roll-validation-diagnostics"
+import { playerRunControlledRollPathValidation } from "@modules/player/utils/player-run-roll-validation-with-diagnostics"
 import { VOXEL_CUBE_BODY, VOXEL_UNIT, voxelAddTileDelta } from "@modules/voxel"
+import type { WorldVoxelRollValidationContext } from "@modules/world"
 import {
   worldAcquireActiveRollMutationLock,
   worldAcquireRollValidationContext,
@@ -34,7 +39,6 @@ import {
   worldPeekGameSession,
   worldReleaseActiveRollMutationLock,
 } from "@modules/world"
-import type { WorldVoxelRollValidationContext } from "@modules/world"
 import type { RapierRigidBody } from "@workspace/three"
 import { Quaternion, useBeforePhysicsStep, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"
@@ -106,17 +110,20 @@ export function usePlayerCubeRoll(
     const validationContext = worldAcquireRollValidationContext(session)
 
     if (
-      !playerValidateControlledRollPath({
+      !playerRunControlledRollPathValidation({
         anchor: rollAnchorRef.current,
         accumulatedQuaternion: accumulatedQuaternionRef.current,
         halfSizeMeters: halfSize,
         moveWorld,
+        startTile,
         targetTile,
         world: validationContext,
       })
     ) {
       return
     }
+
+    playerSetActiveRollTargetTile(targetTile)
 
     rollWorldRef.current = worldCreateRollValidationContext(
       session.createSnapshot()
@@ -202,6 +209,7 @@ export function usePlayerCubeRoll(
     settlingStepsRef.current = PLAYER_PHYSICS.postRollSettlingPhysicsSteps
     rollWorldRef.current = null
     worldReleaseActiveRollMutationLock()
+    playerClearActiveRollTargetTile()
     drainPostRollSettling(body)
   }
 

@@ -452,24 +452,28 @@ sequenceDiagram
 
 ### Phase 07.5 — Tooling, inspector, docs
 
-**Scope:** Observability and developer UX.
+**Scope:** Observability and developer UX (extend existing inspector sections only).
 
 **Tasks**
 
-- Extend `worldReadInspectorSnapshot` with occupied cell count, revision, bounds.
-- Document cell/tile conventions in `docs/world-voxel-data.md`.
-- Update `AGENTS.md` one-liner when integration is live.
+- Revision-cached `worldReadInspectorSnapshot`: session status, block distribution, playable bounds, floor coverage, spawn, boundary collider count.
+- `gameVoxelInspectorDiagnostics` published from scene voxel sync (instances, batches, estimated draw calls, collider counts).
+- Player inspector: traversal/support, last roll validation diagnostic (reason, timing, pose/subdivision stats).
+- Document authority model, tile/cell mapping, swept/support limitations (no continuous collision claim).
 
 **Affected files**
 
-- `modules/world/utils/world-read-inspector-snapshot.ts`
-- `modules/world/components/world-inspector.tsx`
-- `docs/world-voxel-data.md`, `docs/voxel-foundation.md`
+- `modules/world/utils/world-read-inspector-snapshot.ts`, `world-inspector-snapshot-subscribe.ts`, diagnostic builders
+- `modules/world/components/world-inspector.tsx`, `modules/player/components/player-inspector.tsx`
+- `modules/player/utils/player-*-diagnostic*`, `modules/_shared/utils/game-voxel-inspector-diagnostics.ts`
+- `docs/world-voxel-data.md`
 
 **Acceptance criteria**
 
-- [ ] Inspector shows non-zero block count after seed.
-- [ ] Docs describe authority model and coordinate mapping.
+- [x] Inspector shows non-zero block count after seed.
+- [x] Docs describe authority model, coordinate mapping, and collision sampling limits.
+- [x] Rendering panel distinguishes estimated voxel draw calls from renderer stats.
+- [x] Diagnostic builders covered at 100% scoped Vitest; E2E unchanged.
 
 ---
 

@@ -24,3 +24,39 @@ const MOVEMENT_STATE_LABELS: Record<PlayerMovementState, string> = {
 export function playerFormatMovementState(state: PlayerMovementState): string {
   return MOVEMENT_STATE_LABELS[state]
 }
+
+export function playerFormatRollValidationAccepted(accepted: boolean): string {
+  return accepted ? "Accepted" : "Rejected"
+}
+
+export function playerFormatRollValidationReason(
+  reason: string | null
+): string {
+  if (!reason) {
+    return "—"
+  }
+  const labels: Record<string, string> = {
+    "target-not-traversable": "Target not traversable",
+    "path-blocked": "Path blocked",
+    "landing-mismatch": "Landing mismatch",
+  }
+  return labels[reason] ?? reason
+}
+
+export function playerFormatSupportTopYMeters(value: number | null): string {
+  if (value === null) {
+    return "—"
+  }
+  return `${value.toFixed(2)} m`
+}
+
+export function playerFormatTraversalEligible(eligible: boolean | null): string {
+  if (eligible === null) {
+    return "—"
+  }
+  return eligible ? "Yes" : "No"
+}
+
+export function playerFormatDurationMs(ms: number): string {
+  return `${ms.toFixed(2)} ms`
+}

@@ -1,3 +1,5 @@
+import { worldNotifyInspectorSnapshotChanged } from "@modules/world/utils/world-inspector-snapshot-subscribe"
+import { worldResetInspectorVolumeMetricsCacheForTests } from "@modules/world/utils/world-read-inspector-snapshot"
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
@@ -54,6 +56,7 @@ export function worldAttachGameSession(): WorldGameSession {
   if (!activeGameSession) {
     activeGameSession = worldCreateGameSession()
   }
+  worldNotifyInspectorSnapshotChanged()
   return activeGameSession
 }
 
@@ -66,6 +69,7 @@ export function worldDetachGameSession(): void {
   if (gameSessionAttachCount === 0) {
     activeGameSession = null
   }
+  worldNotifyInspectorSnapshotChanged()
 }
 
 /** @deprecated Prefer `worldAttachGameSession` with paired detach. */
@@ -95,6 +99,8 @@ export function worldPeekGameSessionAttachCount(): number {
 export function worldDisposeGameSessionForTests(): void {
   activeGameSession = null
   gameSessionAttachCount = 0
+  worldResetInspectorVolumeMetricsCacheForTests()
+  worldNotifyInspectorSnapshotChanged()
 }
 
 /** Detached session for unit tests (does not mutate the global singleton). */

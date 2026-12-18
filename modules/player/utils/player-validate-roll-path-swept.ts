@@ -1,6 +1,10 @@
 import type { PlayerPosition } from "@modules/player/player.types"
 import { playerComputeCubeRollTransform } from "@modules/player/utils/player-compute-cube-roll-transform"
 import { playerRollPathSampleAllowsPose } from "@modules/player/utils/player-roll-path-sample"
+import {
+  playerRollPathValidationStatsRecordPose,
+  playerRollPathValidationStatsRecordSubdivision,
+} from "@modules/player/utils/player-roll-path-validation-stats"
 import { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world"
 import type { WorldVoxelRollValidationContext } from "@modules/world"
 import type { Quaternion, Vector3 } from "@workspace/three"
@@ -129,6 +133,7 @@ export function playerRollPathValidateSweptInterval(
   }
 
   const validateAngle = (rollAngleRadians: number): boolean => {
+    playerRollPathValidationStatsRecordPose()
     const { position, quaternion } = playerComputeCubeRollTransform({
       anchor,
       accumulatedQuaternion,
@@ -164,6 +169,7 @@ export function playerRollPathValidateSweptInterval(
   }
 
   const mid = (angleRadiansA + angleRadiansB) * 0.5
+  playerRollPathValidationStatsRecordSubdivision()
   return (
     playerRollPathValidateSweptInterval(
       world,

@@ -56,6 +56,22 @@ Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `vo
 - `playerValidateControlledRollPath` runs coarse segment seeds plus bounded adaptive swept subdivision (`player-validate-roll-path-swept.ts`).
 - Playable limits use `worldDerivePlayableTileBounds` / `worldTileIsInsidePlayableBounds`.
 
+**Collision limitations (no continuous guarantee):** roll path checks sample a finite set of orientations along each arc segment, with additional midpoint samples and bounded corner-displacement subdivision. Gaps can still remain between samples and inside cells for fast motion or grazing contacts; support detection uses footprint columns and shared tolerances, not a continuous sweep against mesh surfaces.
+
+### Developer inspector (Phase 07.5)
+
+Runtime panels (`WorldInspector`, `PlayerInspector`) read **authoritative session/volume revisions**, **scene sync snapshots** (mesh/collider batches), and **single-slot roll diagnostics** — no duplicate gameplay stores, no per-frame full-volume scans, and no unbounded validation history.
+
+| Panel | Source |
+| ----- | ------ |
+| World session / voxels | `worldReadInspectorSnapshot` (volume metrics cached per revision) |
+| Rendering / voxel physics counts | `gameVoxelInspectorDiagnostics` (published on volume revision via scene sync) |
+| Boundary colliders, gravity, timestep | `worldDeriveBoundaryColliderCount`, `PHYSICS_WORLD`, `worldIsActiveRollMutationLocked` |
+| Traversal / support | `playerReadTraversalInspectorSnapshot` + roll validation context cache |
+| Last roll attempt | `playerPeekRollValidationDiagnostic` (duration, sampled poses, subdivisions) |
+
+Estimated **voxel draw calls** in the inspector reflect instanced batching heuristics, not live WebGL or Three.js renderer statistics.
+
 ### Out of scope here
 
 Climbing/jumping/falling, terrain generators, chunk streaming, block-editing UI.

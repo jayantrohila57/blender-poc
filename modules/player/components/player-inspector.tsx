@@ -6,33 +6,74 @@ import {
 } from "@modules/_shared/components/inspector-accordion"
 import {
   InspectorPropertyAxisGroup,
+  InspectorPropertyGrid,
   InspectorPropertyKeyBindingsGrid,
   InspectorPropertySeparator,
 } from "@modules/_shared/components/inspector-property-row"
 import { usePlayerStore } from "@modules/player/stores/player-store"
 import {
   playerFormatAxisMeters,
+  playerFormatDurationMs,
   playerFormatMovementState,
+  playerFormatRollValidationAccepted,
+  playerFormatRollValidationReason,
   playerFormatSpeedMetersPerSecond,
+  playerFormatSupportTopYMeters,
   playerFormatTileCoordinate,
+  playerFormatTraversalEligible,
 } from "@modules/player/utils/player-format-inspector"
 import { playerReadIsometricWasdMapping } from "@modules/player/utils/player-read-isometric-wasd-mapping"
+import { playerReadTraversalInspectorSnapshot } from "@modules/player/utils/player-read-traversal-inspector-snapshot"
+import {
+  playerPeekRollValidationDiagnostic,
+  playerSubscribeRollValidationDiagnostics,
+} from "@modules/player/utils/player-roll-validation-diagnostics"
+import {
+  worldPeekInspectorSnapshotRevision,
+  worldSubscribeInspectorSnapshot,
+} from "@modules/world/utils/world-inspector-snapshot-subscribe"
+import { useSyncExternalStore } from "react"
 
 const PLAYER_INSPECTOR_SECTIONS = [
   "tile",
   "position",
   "movement",
+  "traversal",
+  "roll-validation",
   "controls",
 ] as const
 
 export function PlayerInspector() {
   const tilePosition = usePlayerStore((state) => state.tilePosition)
   const position = usePlayerStore((state) => state.position)
+  const orientationQuaternion = usePlayerStore(
+    (state) => state.orientationQuaternion
+  )
   const speedMetersPerSecond = usePlayerStore(
     (state) => state.speedMetersPerSecond
   )
   const movementState = usePlayerStore((state) => state.movementState)
   const wasd = playerReadIsometricWasdMapping()
+
+  useSyncExternalStore(
+    worldSubscribeInspectorSnapshot,
+    worldPeekInspectorSnapshotRevision,
+    worldPeekInspectorSnapshotRevision
+  )
+
+  const rollDiagnostic = useSyncExternalStore(
+    playerSubscribeRollValidationDiagnostics,
+    playerPeekRollValidationDiagnostic,
+    playerPeekRollValidationDiagnostic
+  )
+
+  const traversal = playerReadTraversalInspectorSnapshot({
+    tilePosition,
+    position,
+    orientationQuaternion,
+  })
+
+  const targetTile = traversal.targetTile
 
   return (
     <div
@@ -48,13 +89,25 @@ export function PlayerInspector() {
           <InspectorPropertyAxisGroup
             items={[
               {
-                label: "X",
+                label: "Current X",
                 value: playerFormatTileCoordinate(tilePosition.tileX),
               },
               {
-                label: "Z",
+                label: "Current Z",
                 value: playerFormatTileCoordinate(tilePosition.tileZ),
               },
+              ...(targetTile
+                ? [
+                    {
+                      label: "Target X",
+                      value: playerFormatTileCoordinate(targetTile.tileX),
+                    },
+                    {
+                      label: "Target Z",
+                      value: playerFormatTileCoordinate(targetTile.tileZ),
+                    },
+                  ]
+                : []),
             ]}
           />
         </InspectorAccordionSection>
@@ -88,6 +141,78 @@ export function PlayerInspector() {
               {
                 label: "State",
                 value: playerFormatMovementState(movementState),
+              },
+            ]}
+          />
+        </InspectorAccordionSection>
+
+        <InspectorAccordionSection title="Traversal" value="traversal">
+          <InspectorPropertyGrid
+            items={[
+              {
+                label: "Support top Y",
+                value: playerFormatSupportTopYMeters(
+                  traversal.supportTopYMeters
+                ),
+              },
+              {
+                label: "Target eligible",
+                value: playerFormatTraversalEligible(
+                  traversal.targetTraversalEligible
+                ),
+              },
+              {
+                label: "World revision",
+                value:
+                  traversal.worldRevision === null
+                    ? "—"
+                    : String(traversal.worldRevision),
+              },
+            ]}
+          />
+        </InspectorAccordionSection>
+
+        <InspectorAccordionSection
+          title="Roll validation"
+          value="roll-validation"
+        >
+          <InspectorPropertyGrid
+            items={[
+              {
+                label: "Last result",
+                value: rollDiagnostic
+                  ? playerFormatRollValidationAccepted(rollDiagnostic.accepted)
+                  : "—",
+              },
+              {
+                label: "Rejection reason",
+                value: playerFormatRollValidationReason(
+                  rollDiagnostic?.reason ?? null
+                ),
+              },
+              {
+                label: "Validation revision",
+                value: rollDiagnostic
+                  ? String(rollDiagnostic.worldRevision)
+                  : "—",
+              },
+              {
+                label: "Duration",
+                value: rollDiagnostic
+                  ? playerFormatDurationMs(rollDiagnostic.durationMs)
+                  : "—",
+              },
+              {
+                label: "Sampled poses",
+                value: rollDiagnostic
+                  ? String(rollDiagnostic.stats.sampledPoseCount)
+                  : "—",
+              },
+              {
+                label: "Subdivisions",
+                value: rollDiagnostic
+                  ? String(rollDiagnostic.stats.subdivisionCount)
+                  : "—",
               },
             ]}
           />
