@@ -1,19 +1,24 @@
 "use client"
 
+import { PHYSICS_WORLD } from "@modules/physics"
+import { usePlayerStore } from "@modules/player/stores/player-store"
+import { playerComputeDynamicSimulationStep } from "@modules/player/utils/player-apply-dynamic-simulation-step"
 import {
-  playerSampleKinematics,
-  usePlayerStore,
-} from "@modules/player/stores/player-store"
+  playerKinematicsResetSample,
+  playerKinematicsSampleSpeed,
+} from "@modules/player/utils/player-kinematics-sampler"
+import { playerMovementIsScriptedPhase } from "@modules/player/utils/player-movement-gate"
 import {
   playerPhysicsCanBeginControlledRoll,
-  playerPhysicsIsAtRest,
   playerPhysicsReadPosition,
-  playerPhysicsReadSpeeds,
 } from "@modules/player/utils/player-physics-rigid-body"
+import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import type { RapierRigidBody } from "@workspace/three"
 import { useAfterPhysicsStep } from "@workspace/three"
 import type { RefObject } from "react"
-import { useRef } from "react"
+
+const fixedDeltaSeconds = PHYSICS_WORLD.fixedTimestepSeconds
+const halfSize = VOXEL_CUBE_BODY.cubeHalfExtentMeters
 
 export function usePlayerPhysicsSimulation(
   bodyRef: RefObject<RapierRigidBody | null>
@@ -21,14 +26,10 @@ export function usePlayerPhysicsSimulation(
   const applySimulationPose = usePlayerStore(
     (state) => state.applySimulationPose
   )
-  const setKinematics = usePlayerStore((state) => state.setKinematics)
-  const previousPositionRef = useRef({
-    ...usePlayerStore.getState().position,
-  })
-  const fixedDeltaSeconds = 1 / 60
 
   useAfterPhysicsStep(() => {
-    if (usePlayerStore.getState().isRolling) {
+    const movementState = usePlayerStore.getState().movementState
+    if (playerMovementIsScriptedPhase(movementState)) {
       return
     }
 
@@ -37,27 +38,35 @@ export function usePlayerPhysicsSimulation(
       return
     }
 
-    const position = playerPhysicsReadPosition(body)
-    const rotation = body.rotation()
-    const speeds = playerPhysicsReadSpeeds(body)
-    const atRest = playerPhysicsIsAtRest(
-      speeds.linearSpeedMetersPerSecond,
-      speeds.angularSpeedRadiansPerSecond
-    )
+    if (body.isSleeping() && movementState === "idle") {
+      return
+    }
 
-    applySimulationPose(
-      position,
-      { x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w },
-      { syncTileWhenAtRest: atRest }
-    )
-
-    const kinematics = playerSampleKinematics(
-      position,
-      previousPositionRef.current,
+    const sampledSpeed = playerKinematicsSampleSpeed(
+      playerPhysicsReadPosition(body),
       fixedDeltaSeconds
     )
-    previousPositionRef.current = { ...position }
-    setKinematics(kinematics)
+    const step = playerComputeDynamicSimulationStep(
+      body,
+      halfSize,
+      sampledSpeed,
+      movementState
+    )
+
+    if (step.shouldWakeForFall) {
+      body.wakeUp()
+    }
+
+    applySimulationPose(step.position, step.orientationQuaternion, {
+      movementState: step.movementState,
+      speedMetersPerSecond: step.speedMetersPerSecond,
+      syncTileWhenAtRest: step.syncTileWhenAtRest,
+    })
+
+    if (step.shouldSleep && !body.isSleeping()) {
+      playerKinematicsResetSample(step.position)
+      body.sleep()
+    }
   })
 }
 

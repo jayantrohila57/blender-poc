@@ -12,5 +12,6 @@ export {
   Physics,
   RigidBody,
   useAfterPhysicsStep,
+  useBeforePhysicsStep,
   useRapier,
 } from "@react-three/rapier"

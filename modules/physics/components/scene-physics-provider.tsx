@@ -12,7 +12,7 @@ export function ScenePhysicsProvider({ children }: ScenePhysicsProviderProps) {
   return (
     <Physics
       gravity={[0, -PHYSICS_WORLD.gravityMetersPerSecondSquared, 0]}
-      timeStep={1 / 60}
+      timeStep={PHYSICS_WORLD.fixedTimestepSeconds}
     >
       {children}
     </Physics>

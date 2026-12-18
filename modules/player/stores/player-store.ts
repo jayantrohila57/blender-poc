@@ -5,7 +5,6 @@ import type {
   PlayerPosition,
   PlayerTilePosition,
 } from "@modules/player/player.types"
-import { playerResolveMovementState } from "@modules/player/utils/player-resolve-movement-state"
 import {
   playerTileToWorldPosition,
   playerWorldToTilePosition,
@@ -39,13 +38,23 @@ type PlayerStoreActions = {
   snapWorldPositionToTiles: () => void
   setRolling: (isRolling: boolean) => void
   commitRollEnd: (
-    position: PlayerPosition,
+    targetTile: PlayerTilePosition,
     orientationQuaternion: PlayerOrientationQuaternion
   ) => void
+  finishPostRollSettling: () => void
   applySimulationPose: (
     position: PlayerPosition,
     orientationQuaternion: PlayerOrientationQuaternion,
-    options: { syncTileWhenAtRest: boolean }
+    options: {
+      movementState: PlayerMovementState
+      speedMetersPerSecond: number
+      syncTileWhenAtRest: boolean
+    }
+  ) => void
+  applyRollFramePose: (
+    position: PlayerPosition,
+    orientationQuaternion: PlayerOrientationQuaternion,
+    speedMetersPerSecond: number
   ) => void
   setKinematics: (kinematics: PlayerKinematics) => void
 }
@@ -64,15 +73,21 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
     set({ isRolling })
   },
 
-  commitRollEnd: (position, orientationQuaternion) => {
-    const tilePosition = playerWorldToTilePosition(position)
+  commitRollEnd: (targetTile, orientationQuaternion) => {
     set({
-      position: playerTileToWorldPosition(tilePosition),
-      tilePosition,
+      position: playerTileToWorldPosition(targetTile),
+      tilePosition: { ...targetTile },
       orientationQuaternion: { ...orientationQuaternion },
       isRolling: false,
       speedMetersPerSecond: 0,
+      movementState: "settling",
+    })
+  },
+
+  finishPostRollSettling: () => {
+    set({
       movementState: "idle",
+      speedMetersPerSecond: 0,
     })
   },
 
@@ -81,19 +96,30 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
       const next: Partial<PlayerStoreState> = {
         position: { ...position },
         orientationQuaternion: { ...orientationQuaternion },
+        movementState: options.movementState,
+        speedMetersPerSecond: options.speedMetersPerSecond,
       }
 
       if (options.syncTileWhenAtRest) {
         const tilePosition = playerWorldToTilePosition(position)
-        if (
-          tilePosition.tileX !== current.tilePosition.tileX ||
-          tilePosition.tileZ !== current.tilePosition.tileZ
-        ) {
-          next.tilePosition = tilePosition
-        }
+        next.tilePosition = tilePosition
       }
 
       return { ...current, ...next }
+    })
+  },
+
+  applyRollFramePose: (
+    position,
+    orientationQuaternion,
+    speedMetersPerSecond
+  ) => {
+    set({
+      position: { ...position },
+      orientationQuaternion: { ...orientationQuaternion },
+      speedMetersPerSecond,
+      movementState: "rolling",
+      isRolling: true,
     })
   },
 
@@ -153,26 +179,17 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
   },
 }))
 
-export function playerSampleKinematics(
+export function playerSampleSpeedMetersPerSecond(
   position: PlayerPosition,
   previousPosition: PlayerPosition,
   deltaSeconds: number
-): PlayerKinematics {
+): number {
   if (deltaSeconds <= 0) {
-    return {
-      speedMetersPerSecond: 0,
-      movementState: playerResolveMovementState(0),
-    }
+    return 0
   }
 
   const dx = position.x - previousPosition.x
   const dy = position.y - previousPosition.y
   const dz = position.z - previousPosition.z
-  const distanceMeters = Math.hypot(dx, dy, dz)
-  const speedMetersPerSecond = distanceMeters / deltaSeconds
-
-  return {
-    speedMetersPerSecond,
-    movementState: playerResolveMovementState(speedMetersPerSecond),
-  }
+  return Math.hypot(dx, dy, dz) / deltaSeconds
 }

@@ -14,14 +14,13 @@ export function playerFormatTileCoordinate(tile: number): string {
   return String(tile)
 }
 
+const MOVEMENT_STATE_LABELS: Record<PlayerMovementState, string> = {
+  falling: "Falling",
+  idle: "Idle",
+  rolling: "Rolling",
+  settling: "Settling",
+}
+
 export function playerFormatMovementState(state: PlayerMovementState): string {
-  if (state === "idle") {
-    return "Idle"
-  }
-
-  if (state === "moving") {
-    return "Moving"
-  }
-
-  return state
+  return MOVEMENT_STATE_LABELS[state]
 }

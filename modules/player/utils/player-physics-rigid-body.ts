@@ -1,5 +1,10 @@
 import type { PlayerPosition } from "@modules/player/player.types"
 import { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
+import {
+  playerPhysicsCanStartControlledRoll,
+  playerPhysicsHasGroundContact,
+} from "@modules/player/utils/player-physics-motion"
+import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import type { Quaternion, RapierRigidBody } from "@workspace/three"
 
 /** Matches `@dimforge/rapier3d` `RigidBodyType` (dynamic = 0, kinematic position = 2). */
@@ -41,11 +46,27 @@ export function playerPhysicsReadSpeeds(body: RapierRigidBody): {
 export function playerPhysicsCanBeginControlledRoll(
   body: RapierRigidBody
 ): boolean {
+  const translation = body.translation()
+  const rotation = body.rotation()
   const speeds = playerPhysicsReadSpeeds(body)
-  return playerPhysicsIsAtRest(
-    speeds.linearSpeedMetersPerSecond,
-    speeds.angularSpeedRadiansPerSecond
-  )
+  const pose = {
+    x: translation.x,
+    y: translation.y,
+    z: translation.z,
+    quaternionX: rotation.x,
+    quaternionY: rotation.y,
+    quaternionZ: rotation.z,
+    quaternionW: rotation.w,
+  }
+
+  return playerPhysicsCanStartControlledRoll({
+    hasGroundContact: playerPhysicsHasGroundContact(
+      pose,
+      VOXEL_CUBE_BODY.cubeHalfExtentMeters
+    ),
+    linearSpeedMetersPerSecond: speeds.linearSpeedMetersPerSecond,
+    angularSpeedRadiansPerSecond: speeds.angularSpeedRadiansPerSecond,
+  })
 }
 
 /** Scripted roll owns the rigid body; simulation must not run on it in parallel. */
@@ -92,6 +113,28 @@ export function playerPhysicsEnterSimulatedMode(
   body.setLinvel({ x: 0, y: 0, z: 0 }, true)
   body.setBodyType(RAPIER_DYNAMIC, true)
   body.wakeUp()
+}
+
+/** Zero-velocity dynamic placement for grounded idle (avoids handoff impulses). */
+export function playerPhysicsEnterGroundedIdleMode(
+  body: RapierRigidBody,
+  position: PlayerPosition,
+  quaternion: Quaternion
+): void {
+  body.setTranslation({ x: position.x, y: position.y, z: position.z }, true)
+  body.setRotation(
+    {
+      x: quaternion.x,
+      y: quaternion.y,
+      z: quaternion.z,
+      w: quaternion.w,
+    },
+    true
+  )
+  body.setAngvel({ x: 0, y: 0, z: 0 }, true)
+  body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+  body.setBodyType(RAPIER_DYNAMIC, true)
+  body.sleep()
 }
 
 export function playerPhysicsReadPosition(

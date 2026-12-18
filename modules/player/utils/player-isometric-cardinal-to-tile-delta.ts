@@ -1,5 +1,5 @@
 import type { PlayerTilePosition } from "@modules/player/player.types"
-import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
+import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import { SCENE_ISOMETRIC_CAMERA_RIG } from "@modules/scene/scene-isometric-camera.constants"
 import { sceneComputeIsometricCameraPosition } from "@modules/scene/utils/scene-isometric-camera"
 import { VOXEL_HORIZONTAL_FACE_DELTAS } from "@modules/voxel"
@@ -42,14 +42,10 @@ type PlayerIsometricScreenAxes = {
   screenRightZ: number
 }
 
-/** Matches isometric camera: W = toward top of screen, D = toward right of screen. */
-function playerComputeIsometricScreenAxes(): PlayerIsometricScreenAxes {
-  const [eyeX, , eyeZ] = sceneComputeIsometricCameraPosition(
-    SCENE_ISOMETRIC_CAMERA_RIG.distanceMeters,
-    SCENE_ISOMETRIC_CAMERA_RIG.horizontalAngleRadians,
-    SCENE_ISOMETRIC_CAMERA_RIG.elevationRadians
-  )
-
+export function playerComputeIsometricScreenAxesFromEyePosition(
+  eyeX: number,
+  eyeZ: number
+): PlayerIsometricScreenAxes {
   const towardFocusX = -eyeX
   const towardFocusZ = -eyeZ
   const len = Math.hypot(towardFocusX, towardFocusZ) || 1
@@ -60,6 +56,16 @@ function playerComputeIsometricScreenAxes(): PlayerIsometricScreenAxes {
   const screenRightZ = -screenUpX
 
   return { screenUpX, screenUpZ, screenRightX, screenRightZ }
+}
+
+/** Matches isometric camera: W = toward top of screen, D = toward right of screen. */
+function playerComputeIsometricScreenAxes(): PlayerIsometricScreenAxes {
+  const [eyeX, , eyeZ] = sceneComputeIsometricCameraPosition(
+    SCENE_ISOMETRIC_CAMERA_RIG.distanceMeters,
+    SCENE_ISOMETRIC_CAMERA_RIG.horizontalAngleRadians,
+    SCENE_ISOMETRIC_CAMERA_RIG.elevationRadians
+  )
+  return playerComputeIsometricScreenAxesFromEyePosition(eyeX, eyeZ)
 }
 
 const isometricScreenAxes = playerComputeIsometricScreenAxes()

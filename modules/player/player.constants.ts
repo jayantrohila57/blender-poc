@@ -19,5 +19,6 @@ export const PLAYER_WORLD = {
     tileZ: 0,
   }) satisfies PlayerPosition,
   idleSpeedThresholdMetersPerSecond: 0.01,
-  moveSpeedMetersPerSecond: 6,
+  /** Reduced temporarily while stabilizing roll/physics handoff (was 6). */
+  moveSpeedMetersPerSecond: 3,
 } as const

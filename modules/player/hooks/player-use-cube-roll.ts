@@ -1,32 +1,39 @@
 "use client"
 
-import {
-  playerTryConsumeRollWhenPhysicsReady,
-  usePlayerPhysicsSimulation,
-} from "@modules/player/hooks/player-use-physics-simulation"
+import { PHYSICS_WORLD } from "@modules/physics"
+import { usePlayerPhysicsSimulation } from "@modules/player/hooks/player-use-physics-simulation"
 import { PLAYER_WORLD } from "@modules/player/player.constants"
-import type { PlayerPosition } from "@modules/player/player.types"
+import type { PlayerTilePosition } from "@modules/player/player.types"
+import { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
 import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerComputeCubeRollTransform } from "@modules/player/utils/player-compute-cube-roll-transform"
+import {
+  type PlayerInputDirection,
+  playerDirectionalInputTryConsumeWhenReady,
+} from "@modules/player/utils/player-directional-input"
 import {
   playerIsometricCardinalToTileDelta,
   playerTileDeltaToWorldDirection,
 } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
-import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
-import { playerKeyboardInputTakeQueuedRollIf } from "@modules/player/utils/player-keyboard-input"
+import { playerKinematicsResetSample } from "@modules/player/utils/player-kinematics-sampler"
+import { playerMovementAcceptsBufferedRoll } from "@modules/player/utils/player-movement-gate"
 import {
   playerPhysicsApplyKinematicPose,
+  playerPhysicsCanBeginControlledRoll,
+  playerPhysicsEnterGroundedIdleMode,
   playerPhysicsEnterRollingMode,
-  playerPhysicsEnterSimulatedMode,
 } from "@modules/player/utils/player-physics-rigid-body"
-import { VOXEL_CUBE_BODY, VOXEL_UNIT } from "@modules/voxel"
+import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
+import { playerValidateControlledRollPath } from "@modules/player/utils/player-validate-roll-path"
+import { VOXEL_CUBE_BODY, VOXEL_UNIT, voxelAddTileDelta } from "@modules/voxel"
 import { worldCanApplyTileDelta } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import type { RapierRigidBody } from "@workspace/three"
-import { Quaternion, useFrame, Vector3 } from "@workspace/three"
+import { Quaternion, useBeforePhysicsStep, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"
 import { useRef } from "react"
 
 const HALF_PI = Math.PI / 2
+const fixedDeltaSeconds = PHYSICS_WORLD.fixedTimestepSeconds
 const moveWorld = new Vector3()
 const orientationScratch = new Quaternion()
 
@@ -47,16 +54,21 @@ export function usePlayerCubeRoll(
 ): void {
   usePlayerPhysicsSimulation(bodyRef)
 
-  const setPosition = usePlayerStore((state) => state.setPosition)
-  const setRolling = usePlayerStore((state) => state.setRolling)
+  const applyRollFramePose = usePlayerStore((state) => state.applyRollFramePose)
   const commitRollEnd = usePlayerStore((state) => state.commitRollEnd)
-  const rollAnchorRef = useRef({ ...usePlayerStore.getState().position })
-  const rollAngleRef = useRef(0)
+  const finishPostRollSettling = usePlayerStore(
+    (state) => state.finishPostRollSettling
+  )
   const isRollingRef = useRef(false)
+  const rollAngleRef = useRef(0)
   const accumulatedQuaternionRef = useRef(playerOrientationFromStore().clone())
-  const rollEndWorldRef = useRef<PlayerPosition>({
-    ...usePlayerStore.getState().position,
+  const rollAnchorRef = useRef(
+    playerTileToWorldPosition(usePlayerStore.getState().tilePosition)
+  )
+  const targetTileRef = useRef<PlayerTilePosition>({
+    ...usePlayerStore.getState().tilePosition,
   })
+  const settlingStepsRef = useRef(0)
 
   const halfSize = VOXEL_CUBE_BODY.cubeHalfExtentMeters
   const tileStep = VOXEL_UNIT.tileSizeMeters
@@ -67,17 +79,45 @@ export function usePlayerCubeRoll(
     body: RapierRigidBody,
     cardinal: PlayerInputDirection
   ): void {
+    const startTile = usePlayerStore.getState().tilePosition
     const tileDelta = playerIsometricCardinalToTileDelta(cardinal)
+    const targetTile = voxelAddTileDelta(startTile, tileDelta)
     const worldDir = playerTileDeltaToWorldDirection(tileDelta)
     moveWorld.set(worldDir.x, 0, worldDir.z)
 
     accumulatedQuaternionRef.current.copy(playerOrientationFromStore())
+    rollAnchorRef.current = playerTileToWorldPosition(startTile)
+    targetTileRef.current = targetTile
 
-    rollAnchorRef.current = { ...usePlayerStore.getState().position }
+    if (
+      !playerValidateControlledRollPath({
+        anchor: rollAnchorRef.current,
+        accumulatedQuaternion: accumulatedQuaternionRef.current,
+        halfSizeMeters: halfSize,
+        moveWorld,
+        targetTile,
+      })
+    ) {
+      return
+    }
+
     rollAngleRef.current = 0
     isRollingRef.current = true
+    settlingStepsRef.current = 0
     playerPhysicsEnterRollingMode(body)
-    setRolling(true)
+    playerKinematicsResetSample(rollAnchorRef.current)
+
+    const orientation = accumulatedQuaternionRef.current
+    applyRollFramePose(
+      rollAnchorRef.current,
+      {
+        x: orientation.x,
+        y: orientation.y,
+        z: orientation.z,
+        w: orientation.w,
+      },
+      PLAYER_WORLD.moveSpeedMetersPerSecond
+    )
   }
 
   function completeRoll(body: RapierRigidBody): void {
@@ -90,40 +130,83 @@ export function usePlayerCubeRoll(
     })
 
     accumulatedQuaternionRef.current.copy(finalTransform.quaternion)
-
-    rollEndWorldRef.current = {
-      x: finalTransform.position.x,
-      y: finalTransform.position.y,
-      z: finalTransform.position.z,
-    }
-
-    commitRollEnd(
-      { ...rollEndWorldRef.current },
-      {
-        x: finalTransform.quaternion.x,
-        y: finalTransform.quaternion.y,
-        z: finalTransform.quaternion.z,
-        w: finalTransform.quaternion.w,
-      }
-    )
+    commitRollEnd(targetTileRef.current, {
+      x: finalTransform.quaternion.x,
+      y: finalTransform.quaternion.y,
+      z: finalTransform.quaternion.z,
+      w: finalTransform.quaternion.w,
+    })
 
     const snapped = usePlayerStore.getState().position
-    playerPhysicsEnterSimulatedMode(body, snapped, finalTransform.quaternion)
+    const snappedOrientation = usePlayerStore.getState().orientationQuaternion
+    playerPhysicsEnterRollingMode(body)
+    playerPhysicsApplyKinematicPose(
+      body,
+      snapped,
+      new Quaternion(
+        snappedOrientation.x,
+        snappedOrientation.y,
+        snappedOrientation.z,
+        snappedOrientation.w
+      )
+    )
+    playerKinematicsResetSample(snapped)
 
     isRollingRef.current = false
     rollAngleRef.current = 0
+    settlingStepsRef.current = PLAYER_PHYSICS.postRollSettlingPhysicsSteps
   }
 
-  useFrame((_state, deltaSeconds) => {
+  function holdSettlingPose(body: RapierRigidBody): void {
+    const { position, orientationQuaternion } = usePlayerStore.getState()
+    playerPhysicsEnterRollingMode(body)
+    playerPhysicsApplyKinematicPose(
+      body,
+      position,
+      new Quaternion(
+        orientationQuaternion.x,
+        orientationQuaternion.y,
+        orientationQuaternion.z,
+        orientationQuaternion.w
+      )
+    )
+  }
+
+  useBeforePhysicsStep(() => {
     const body = bodyRef.current
     if (!body) {
+      return
+    }
+
+    const movementState = usePlayerStore.getState().movementState
+
+    if (movementState === "settling" && settlingStepsRef.current > 0) {
+      holdSettlingPose(body)
+      settlingStepsRef.current -= 1
+
+      if (settlingStepsRef.current === 0) {
+        const { position, orientationQuaternion } = usePlayerStore.getState()
+        playerPhysicsEnterGroundedIdleMode(
+          body,
+          position,
+          new Quaternion(
+            orientationQuaternion.x,
+            orientationQuaternion.y,
+            orientationQuaternion.z,
+            orientationQuaternion.w
+          )
+        )
+        playerKinematicsResetSample(position)
+        finishPostRollSettling()
+      }
+
       return
     }
 
     if (isRollingRef.current) {
       rollAngleRef.current = Math.min(
         HALF_PI,
-        rollAngleRef.current + rollAngularSpeed * deltaSeconds
+        rollAngleRef.current + rollAngularSpeed * fixedDeltaSeconds
       )
 
       const transform = playerComputeCubeRollTransform({
@@ -140,11 +223,20 @@ export function usePlayerCubeRoll(
         transform.quaternion
       )
 
-      setPosition({
-        x: transform.position.x,
-        y: transform.position.y,
-        z: transform.position.z,
-      })
+      applyRollFramePose(
+        {
+          x: transform.position.x,
+          y: transform.position.y,
+          z: transform.position.z,
+        },
+        {
+          x: transform.quaternion.x,
+          y: transform.quaternion.y,
+          z: transform.quaternion.z,
+          w: transform.quaternion.w,
+        },
+        PLAYER_WORLD.moveSpeedMetersPerSecond
+      )
 
       if (rollAngleRef.current >= HALF_PI - 1e-5) {
         completeRoll(body)
@@ -153,13 +245,16 @@ export function usePlayerCubeRoll(
       return
     }
 
-    const queuedRoll = playerKeyboardInputTakeQueuedRollIf(
-      (direction) =>
-        playerCanRollCardinal(direction) &&
-        playerTryConsumeRollWhenPhysicsReady(body)
+    const bufferedRoll = playerDirectionalInputTryConsumeWhenReady(
+      () =>
+        playerMovementAcceptsBufferedRoll(
+          usePlayerStore.getState().movementState
+        ) && playerPhysicsCanBeginControlledRoll(body),
+      (direction) => playerCanRollCardinal(direction)
     )
-    if (queuedRoll) {
-      beginRoll(body, queuedRoll)
+
+    if (bufferedRoll) {
+      beginRoll(body, bufferedRoll)
     }
   })
 }

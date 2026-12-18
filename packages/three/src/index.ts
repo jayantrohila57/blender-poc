@@ -22,6 +22,7 @@ export {
   Physics,
   RigidBody,
   useAfterPhysicsStep,
+  useBeforePhysicsStep,
   useRapier,
 } from "@workspace/three/rapier"
 export type {

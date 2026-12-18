@@ -13,6 +13,6 @@ export type {
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
 export {
   type PlayerStore,
-  playerSampleKinematics,
+  playerSampleSpeedMetersPerSecond,
   usePlayerStore,
 } from "@modules/player/stores/player-store"

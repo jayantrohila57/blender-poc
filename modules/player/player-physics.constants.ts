@@ -18,4 +18,10 @@ export const PLAYER_PHYSICS = {
   /** Below this speed the cube is treated as resting for roll input. */
   restingLinearSpeedMetersPerSecond: 0.08,
   restingAngularSpeedRadiansPerSecond: 0.15,
+  groundContactToleranceMeters: 0.002,
+  /** Allowed lift of lowest corner above the ground while still considered supported. */
+  groundContactMaxLiftMeters: 0.04,
+  fallingVerticalSpeedMetersPerSecond: 0.12,
+  /** Kinematic hold after each roll before dynamic handoff. */
+  postRollSettlingPhysicsSteps: 4,
 } as const
