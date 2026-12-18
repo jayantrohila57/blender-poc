@@ -84,6 +84,12 @@ importers:
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      nanoid:
+        specifier: ^3.3.20
+        version: 3.3.20
+      postcss:
+        specifier: ^8.5.23
+        version: 8.5.35
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -236,6 +242,12 @@ importers:
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      nanoid:
+        specifier: ^3.3.20
+        version: 3.3.20
+      postcss:
+        specifier: ^8.5.23
+        version: 8.5.35
       tailwindcss:
         specifier: ^4
         version: 4.3.5

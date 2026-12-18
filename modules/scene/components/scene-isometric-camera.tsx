@@ -1,5 +1,7 @@
 "use client"
 
+import { usePlayerStore } from "@modules/player/stores/player-store"
+import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
 import { SCENE_ISOMETRIC_CAMERA } from "@modules/scene/scene.constants"
 import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 import {
@@ -8,7 +10,12 @@ import {
   sceneIsometricFrustumHeightMeters,
 } from "@modules/scene/utils/scene-isometric-camera"
 import { sceneResolveViewFrustumHeightMeters } from "@modules/scene/utils/scene-resolve-view-frustum-height"
+import {
+  sceneResolveViewportFocusGoal,
+  sceneSmoothViewportFocus,
+} from "@modules/scene/utils/scene-smooth-viewport-focus"
 import { sceneViewportFocusVector } from "@modules/scene/utils/scene-viewport-focus"
+import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import {
   type OrthographicCamera as OrthographicCameraImpl,
   useFrame,
@@ -30,6 +37,7 @@ export function SceneIsometricCamera({
   const defaultCamera = useThree((state) => state.camera)
   const cameraRef = useRef<OrthographicCameraImpl>(null)
   const focusRef = useRef(sceneViewportFocusVector())
+  const focusGoalRef = useRef(new Vector3())
 
   const cameraOffset = useMemo(() => {
     const eye = new Vector3(
@@ -56,13 +64,28 @@ export function SceneIsometricCamera({
     }
   }, [defaultCamera, set])
 
-  useFrame(() => {
+  useFrame((_, deltaSeconds) => {
     const camera = cameraRef.current
     if (!camera) {
       return
     }
 
-    sceneViewportFocusVector(focusRef.current)
+    const { tracking } = SCENE_CAMERA_CONFIGURATION
+    sceneResolveViewportFocusGoal({
+      holdRestingCenterHeightDuringScriptedMovement:
+        tracking.holdRestingCenterHeightDuringScriptedMovement,
+      movementState: usePlayerStore.getState().movementState,
+      restingCenterHeightMeters: VOXEL_CUBE_BODY.cubeCenterHeightMeters,
+      source: sceneViewportFocusVector(new Vector3()),
+      target: focusGoalRef.current,
+    })
+    sceneSmoothViewportFocus({
+      current: focusRef.current,
+      deltaSeconds,
+      focusSmoothingPerSecond: tracking.focusSmoothingPerSecond,
+      goal: focusGoalRef.current,
+    })
+
     camera.position.copy(focusRef.current).add(cameraOffset)
     camera.lookAt(focusRef.current)
     camera.updateMatrixWorld()

@@ -94,8 +94,8 @@ describe("movement stability regressions", () => {
     ).toBe(false)
   })
 
-  it("uses reduced roll speed while stabilizing", () => {
-    expect(PLAYER_WORLD.moveSpeedMetersPerSecond).toBeLessThanOrEqual(3)
+  it("uses nominal roll speed while stabilizing", () => {
+    expect(PLAYER_WORLD.moveSpeedMetersPerSecond).toBe(6)
     expect(PLAYER_PHYSICS.postRollSettlingPhysicsSteps).toBeGreaterThan(0)
   })
 })

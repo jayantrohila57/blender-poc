@@ -15,6 +15,10 @@ export const SCENE_CAMERA_CONFIGURATION = {
   zoom: SCENE_VIEW_ZOOM,
   tracking: {
     strategy: "viewport-focus" as const,
+    /** Exponential follow toward player centre (reduces ground shimmer while rolling). */
+    focusSmoothingPerSecond: 14,
+    /** Keep look-at height at resting cube centre during roll/settle arcs. */
+    holdRestingCenterHeightDuringScriptedMovement: true,
   },
 } as const
 

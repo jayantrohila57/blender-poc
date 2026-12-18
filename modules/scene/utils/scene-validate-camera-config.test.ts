@@ -28,5 +28,14 @@ describe("sceneValidateCameraConfiguration", () => {
         zoom: { ...SCENE_CAMERA_CONFIGURATION.zoom, min: 0 },
       })
     ).toThrow(/zoom bounds/)
+    expect(() =>
+      sceneValidateCameraConfiguration({
+        ...SCENE_CAMERA_CONFIGURATION,
+        tracking: {
+          ...SCENE_CAMERA_CONFIGURATION.tracking,
+          focusSmoothingPerSecond: 0,
+        },
+      })
+    ).toThrow(/focusSmoothingPerSecond/)
   })
 })
