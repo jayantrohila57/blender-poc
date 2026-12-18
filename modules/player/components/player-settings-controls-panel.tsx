@@ -81,9 +81,9 @@ function PlayerSettingsKeyBindingRow({
   primary: string | null
   secondary: string | null
 }>) {
-  const [capturingSlot, setCapturingSlot] = useState<"primary" | "secondary" | null>(
-    null
-  )
+  const [capturingSlot, setCapturingSlot] = useState<
+    "primary" | "secondary" | null
+  >(null)
 
   useEffect(() => {
     if (!capturingSlot) {
@@ -133,7 +133,9 @@ function PlayerSettingsKeyBindingRow({
         type="button"
         variant={capturingSlot === "secondary" ? "default" : "outline"}
       >
-        {capturingSlot === "secondary" ? "Press a key…" : formatKeyCode(secondary)}
+        {capturingSlot === "secondary"
+          ? "Press a key…"
+          : formatKeyCode(secondary)}
       </Button>
     </div>
   )
@@ -164,7 +166,9 @@ export function PlayerSettingsControlsPanel() {
 
   useEffect(() => {
     return playerInputPreferencesSubscribe(() => {
-      const message = resetScopeMessage(playerInputPreferencesPeekLastResetScope())
+      const message = resetScopeMessage(
+        playerInputPreferencesPeekLastResetScope()
+      )
       if (message) {
         setResetNotice(message)
       }
@@ -205,9 +209,7 @@ export function PlayerSettingsControlsPanel() {
         <InspectorPropertyRow
           label="Device"
           value={
-            device.active
-              ? ACTIVE_DEVICE_LABEL[device.active]
-              : "None yet"
+            device.active ? ACTIVE_DEVICE_LABEL[device.active] : "None yet"
           }
         />
         <InspectorPropertyRow
@@ -256,7 +258,7 @@ export function PlayerSettingsControlsPanel() {
 
       <Field className="w-full gap-3">
         <div className="flex items-center justify-between gap-2">
-          <FieldLabel>Touch pad</FieldLabel>
+          <FieldLabel>On-screen controller</FieldLabel>
           <Button
             onClick={() => {
               playerInputPreferencesResetSection("touchPad")
@@ -268,59 +270,86 @@ export function PlayerSettingsControlsPanel() {
             Reset section
           </Button>
         </div>
-        <Select
-          onValueChange={(value) => {
-            playerInputPreferencesReplaceTouchPad({
-              ...preferences.touchPad,
-              visibility: value as PlayerTouchPadVisibilityMode,
-            })
-          }}
-          value={preferences.touchPad.visibility}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Visibility" />
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value="auto">Auto (device capabilities)</SelectItem>
-            <SelectItem value="always">Always show</SelectItem>
-            <SelectItem value="hidden">Hidden</SelectItem>
-          </SelectPopup>
-        </Select>
-        <Select
-          onValueChange={(value) => {
-            playerInputPreferencesReplaceTouchPad({
-              ...preferences.touchPad,
-              size: value as PlayerTouchPadSize,
-            })
-          }}
-          value={preferences.touchPad.size}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Size" />
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value="small">Small</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="large">Large</SelectItem>
-          </SelectPopup>
-        </Select>
-        <Select
-          onValueChange={(value) => {
-            playerInputPreferencesReplaceTouchPad({
-              ...preferences.touchPad,
-              position: value as PlayerTouchPadPosition,
-            })
-          }}
-          value={preferences.touchPad.position}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Position" />
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value="right">Bottom right</SelectItem>
-            <SelectItem value="left">Bottom left</SelectItem>
-          </SelectPopup>
-        </Select>
+        <FieldDescription>
+          Four-way directional pad over the game view (touch or mouse).
+        </FieldDescription>
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span>Show on-screen controller</span>
+          <Switch
+            checked={preferences.touchPad.visibility !== "hidden"}
+            onCheckedChange={(checked) => {
+              const { visibility } = preferences.touchPad
+              playerInputPreferencesReplaceTouchPad({
+                ...preferences.touchPad,
+                visibility: checked
+                  ? visibility === "hidden"
+                    ? "always"
+                    : visibility
+                  : "hidden",
+              })
+            }}
+          />
+        </div>
+        {preferences.touchPad.visibility !== "hidden" ? (
+          <Select
+            onValueChange={(value) => {
+              playerInputPreferencesReplaceTouchPad({
+                ...preferences.touchPad,
+                visibility: value as PlayerTouchPadVisibilityMode,
+              })
+            }}
+            value={preferences.touchPad.visibility}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="When to show" />
+            </SelectTrigger>
+            <SelectPopup>
+              <SelectItem value="auto">
+                Automatic (device and viewport)
+              </SelectItem>
+              <SelectItem value="always">Always visible</SelectItem>
+            </SelectPopup>
+          </Select>
+        ) : null}
+        {preferences.touchPad.visibility !== "hidden" ? (
+          <>
+            <Select
+              onValueChange={(value) => {
+                playerInputPreferencesReplaceTouchPad({
+                  ...preferences.touchPad,
+                  size: value as PlayerTouchPadSize,
+                })
+              }}
+              value={preferences.touchPad.size}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Size" />
+              </SelectTrigger>
+              <SelectPopup>
+                <SelectItem value="small">Small</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="large">Large</SelectItem>
+              </SelectPopup>
+            </Select>
+            <Select
+              onValueChange={(value) => {
+                playerInputPreferencesReplaceTouchPad({
+                  ...preferences.touchPad,
+                  position: value as PlayerTouchPadPosition,
+                })
+              }}
+              value={preferences.touchPad.position}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Position" />
+              </SelectTrigger>
+              <SelectPopup>
+                <SelectItem value="right">Bottom right</SelectItem>
+                <SelectItem value="left">Bottom left</SelectItem>
+              </SelectPopup>
+            </Select>
+          </>
+        ) : null}
       </Field>
 
       <InspectorPropertySeparator />
@@ -382,10 +411,15 @@ export function PlayerSettingsControlsPanel() {
         {connectedPad ? (
           <>
             <InspectorPropertyRow label="Active pad" value={connectedPad.id} />
-            <InspectorPropertyRow label="Mapping" value={connectedPad.mapping} />
+            <InspectorPropertyRow
+              label="Mapping"
+              value={connectedPad.mapping}
+            />
           </>
         ) : (
-          <p className="text-muted-foreground text-sm">No controller connected.</p>
+          <p className="text-muted-foreground text-sm">
+            No controller connected.
+          </p>
         )}
       </Field>
 

@@ -1,3 +1,5 @@
+export const SHELL_SETTINGS_PATH = "/settings" as const
+
 export const SHELL_SETTINGS_DEFAULT_TAB = "appearance" as const
 
 export const SHELL_SETTINGS_TABS = [

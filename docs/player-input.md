@@ -15,7 +15,7 @@ Device-neutral cardinal stepping for cube rolls. Keyboard, touch, and gamepad ad
 | `playerCreateDirectionalInputPending` | Factory for isolated unit tests (production uses a single module singleton) |
 | `playerIsGameplayInputBlocked` | DOM target gate (keyboard events) |
 | `playerIsGameplayInputBlockedFromDocument` | Document gate (touch/gamepad without an event target) |
-| `playerIsGameplayOverlayActive` | Settings / modal mounted (`[data-slot="dialog-popup"]`) |
+| `playerIsGameplayOverlayActive` | Modal overlay mounted (`[data-slot="dialog-popup"]`) |
 
 ### Keyboard adapter
 
@@ -110,7 +110,7 @@ Movement, physics tuning, and camera **do not** import keyboard types. Roll exec
 Blocked when any of:
 
 1. Event target is a form field (`playerIsFormInputTarget`)
-2. Settings/modal overlay is mounted (`data-slot="dialog-popup"`)
+2. A modal overlay is mounted (`data-slot="dialog-popup"]`) — settings live on `/settings`, not in a dialog
 3. Focus/target is inside `[role="dialog"]`
 
 Touch and gamepad adapters call `playerIsGameplayInputBlockedFromDocument()` during poll/submit paths. Keyboard uses event target checks in addition.
@@ -148,10 +148,10 @@ Versioned JSON in `localStorage` (`PLAYER_INPUT_PREFERENCES_STORAGE_KEY`). Loade
 | Area | Settings |
 | ---- | -------- |
 | Keyboard | Primary + secondary `KeyboardEvent.code` per direction; reserved-key and conflict validation |
-| Touch pad | Visibility `auto` \| `always` \| `hidden`; size; bottom-left / bottom-right |
+| On-screen controller | **Show** toggle; when on, `auto` \| `always`; size; bottom-left / bottom-right |
 | Gamepad | D-pad / left stick toggles; stick dead zone; active pad id + mapping (read-only) |
 
-**Settings UI:** Shell → Settings → **Controls** (`PlayerSettingsControlsPanel`). Key binding capture uses `playerInputKeyCapture*` so gameplay handlers do not run while listening.
+**Settings UI:** Sidebar → **Settings** (`/settings`), tab **Controls** (`PlayerSettingsControlsPanel`). Key binding capture uses `playerInputKeyCapture*` so gameplay handlers do not run while listening.
 
 **Reset:** Per-section reset + “Reset all controls”; `playerInputPreferencesPeekLastResetScope()` drives in-dialog notices.
 

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 import {
+  openGamePage,
+  openSettingsPage,
   readPlayerTile,
   waitForGameplayCanvas,
   waitForRollSettled,
@@ -100,16 +102,16 @@ test.describe("gamepad directional input", () => {
     await setInjectedGamepad(page, gamepadSnapshot(DPAD_UP, false))
   })
 
-  test("does not roll while settings dialog is open", async ({ page }) => {
-    await page.getByRole("button", { name: "Open settings" }).click()
-    await expect(page.locator('[data-slot="dialog-popup"]')).toBeVisible()
+  test("does not roll while on the settings page", async ({ page }) => {
     const before = await readPlayerTile(page)
+    await openSettingsPage(page)
     await setInjectedGamepad(page, gamepadSnapshot(DPAD_UP, true))
     await page.waitForTimeout(600)
+    await setInjectedGamepad(page, null)
+    await openGamePage(page)
     const after = await readPlayerTile(page)
     expect(after.tileX).toBe(before.tileX)
     expect(after.tileZ).toBe(before.tileZ)
-    await setInjectedGamepad(page, null)
   })
 
   test("gamepad and keyboard both move after separate activations", async ({

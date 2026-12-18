@@ -1,14 +1,12 @@
 "use client"
 
 import {
-  SHELL_CHROME_FOOTER_CLASS,
   SHELL_CHROME_HEADER_CLASS,
   SHELL_SIDEBAR_CHROME_OVERRIDE_CLASS,
 } from "@modules/shell/shell.constants"
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarRail,
   SidebarTrigger,
@@ -35,15 +33,9 @@ export function ShellAppSidebar() {
       >
         <SidebarTrigger />
       </SidebarHeader>
-      <SidebarContent />
-      <SidebarFooter
-        className={cn(
-          SHELL_CHROME_FOOTER_CLASS,
-          SHELL_SIDEBAR_CHROME_OVERRIDE_CLASS
-        )}
-      >
+      <SidebarContent className="gap-0 p-2">
         <ShellSettingsMenu />
-      </SidebarFooter>
+      </SidebarContent>
       <SidebarRail />
     </Sidebar>
   )

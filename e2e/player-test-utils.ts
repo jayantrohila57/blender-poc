@@ -1,5 +1,18 @@
 import { expect, type Page } from "@playwright/test"
 
+export async function openSettingsPage(page: Page) {
+  await page.getByRole("link", { name: "Settings" }).click()
+  await expect(page).toHaveURL(/\/settings\/?$/)
+  await expect(page.locator('[data-slot="shell-settings-page"]')).toBeVisible({
+    timeout: 30_000,
+  })
+}
+
+export async function openGamePage(page: Page) {
+  await page.goto("/")
+  await waitForGameplayCanvas(page)
+}
+
 export async function waitForGameplayCanvas(page: Page) {
   const root = page.locator("#scene-game-canvas-root")
   await expect(root).toBeAttached({ timeout: 30_000 })

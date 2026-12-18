@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 import {
+  openGamePage,
+  openSettingsPage,
   readPlayerTile,
   waitForGameplayCanvas,
   waitForRollSettled,
@@ -48,12 +50,12 @@ test.describe("keyboard rolling", () => {
     expect(steps).toBe(1)
   })
 
-  test("does not roll while settings dialog is open", async ({ page }) => {
-    await page.getByRole("button", { name: "Open settings" }).click()
-    await expect(page.locator('[data-slot="dialog-popup"]')).toBeVisible()
+  test("does not roll while on the settings page", async ({ page }) => {
     const before = await readPlayerTile(page)
+    await openSettingsPage(page)
     await page.keyboard.press("ArrowUp")
     await page.waitForTimeout(500)
+    await openGamePage(page)
     const after = await readPlayerTile(page)
     expect(after.tileX).toBe(before.tileX)
     expect(after.tileZ).toBe(before.tileZ)
@@ -68,9 +70,12 @@ test.describe("theme independence", () => {
     await expect(page.locator("canvas").first()).toBeAttached({
       timeout: 30_000,
     })
-    await page.getByRole("button", { name: "Open settings" }).click()
+    await page.goto("/settings")
+    await expect(page.locator('[data-slot="shell-settings-page"]')).toBeVisible({
+      timeout: 30_000,
+    })
     await page.getByRole("button", { name: "Dark" }).click()
-    await page.keyboard.press("Escape")
+    await page.goto("/")
     await expect(page.locator("canvas").first()).toBeAttached()
     await waitForGameplayReady(page)
   })

@@ -4,15 +4,9 @@ import {
   SHELL_SETTINGS_DEFAULT_TAB,
   SHELL_SETTINGS_TAB_LABEL,
   SHELL_SETTINGS_TABS,
+  type ShellSettingsTab,
 } from "@modules/shell/shell-settings.constants"
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Tabs,
   TabsList,
@@ -20,6 +14,7 @@ import {
   TabsTab,
 } from "@workspace/ui/components/tabs"
 import dynamic from "next/dynamic"
+import { useSearchParams } from "next/navigation"
 import { type ReactNode, Suspense } from "react"
 
 const ThemeSettingsAppearancePanel = dynamic(
@@ -95,53 +90,67 @@ function ShellSettingsTabPanels(): ReactNode {
   )
 }
 
-export function ShellSettingsDialog({
-  children,
-}: Readonly<{
-  children: ReactNode
-}>) {
+function resolveSettingsTab(value: string | null): ShellSettingsTab {
+  if (value && (SHELL_SETTINGS_TABS as readonly string[]).includes(value)) {
+    return value as ShellSettingsTab
+  }
+
+  return SHELL_SETTINGS_DEFAULT_TAB
+}
+
+function ShellSettingsPageContent() {
+  const searchParams = useSearchParams()
+  const activeTab = resolveSettingsTab(searchParams.get("tab"))
+
   return (
-    <Dialog>
-      {children}
-      <DialogPopup
-        bottomStickOnMobile={false}
-        className="flex max-h-[min(32rem,85vh)] min-h-0 max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
-        showCloseButton
-      >
-        <DialogHeader className="border-border shrink-0 border-b px-6 py-4 pb-4">
-          <DialogTitle>Settings</DialogTitle>
-          <DialogDescription>
-            UI appearance and game options for this session.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel className="min-h-0 flex-1 p-0" scrollFade={false}>
-          <Tabs
-            className="flex min-h-[18rem] flex-row gap-0"
-            defaultValue={SHELL_SETTINGS_DEFAULT_TAB}
-            orientation="vertical"
-          >
-            <div className="border-border flex w-40 shrink-0 flex-col border-r px-2 py-3">
-              <TabsList
-                className="h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0"
-                variant="underline"
-              >
-                {SHELL_SETTINGS_TABS.map((tab) => (
-                  <TabsTab
-                    className="w-full justify-start px-2"
-                    key={tab}
-                    value={tab}
-                  >
-                    {SHELL_SETTINGS_TAB_LABEL[tab]}
-                  </TabsTab>
-                ))}
-              </TabsList>
-            </div>
-            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-6">
+    <div
+      className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
+      data-slot="shell-settings-page"
+    >
+      <header className="border-border shrink-0 border-b px-6 py-4">
+        <h1 className="text-lg font-semibold tracking-tight">Settings</h1>
+        <p className="text-muted-foreground mt-1 text-sm">
+          UI appearance and game options for this session.
+        </p>
+      </header>
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <Tabs
+          className="flex h-full min-h-0 flex-row gap-0"
+          defaultValue={activeTab}
+          key={activeTab}
+          orientation="vertical"
+        >
+          <div className="border-border flex w-40 shrink-0 flex-col border-r px-2 py-3">
+            <TabsList
+              className="h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0"
+              variant="underline"
+            >
+              {SHELL_SETTINGS_TABS.map((tab) => (
+                <TabsTab
+                  className="w-full justify-start px-2"
+                  key={tab}
+                  value={tab}
+                >
+                  {SHELL_SETTINGS_TAB_LABEL[tab]}
+                </TabsTab>
+              ))}
+            </TabsList>
+          </div>
+          <ScrollArea className="min-h-0 min-w-0 flex-1" overscrollContain>
+            <div className="p-6">
               <ShellSettingsTabPanels />
             </div>
-          </Tabs>
-        </DialogPanel>
-      </DialogPopup>
-    </Dialog>
+          </ScrollArea>
+        </Tabs>
+      </div>
+    </div>
+  )
+}
+
+export function ShellSettingsPage() {
+  return (
+    <Suspense fallback={<ShellSettingsPanelFallback />}>
+      <ShellSettingsPageContent />
+    </Suspense>
   )
 }
