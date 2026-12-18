@@ -34,7 +34,7 @@ Each exclusion is intentional; we do not use blanket `modules/**` ignores or thr
 
 ## Browser / GPU limitations
 
-- **Orthographic fitting and isometric rig** — math in `modules/scene/utils/scene-isometric-camera.ts` is unit-tested; pixel-perfect frustum on resize is not asserted in CI.
+- **Orthographic fitting and isometric rig** — math in `modules/scene/utils/scene-isometric-camera.ts` is unit-tested; pixel-perfect frustum on resize is not asserted in automated e2e.
 - **Rapier in Node** — `player-physics-rapier.integration.test.ts` uses `@dimforge/rapier3d-compat` directly; full `@react-three/rapier` bridge runs in the browser.
 - **Playwright** — confirms route, shell `main`, canvas mount, inspector-driven tile/movement state, settings input block, and theme toggle (`e2e/player-movement.spec.ts`); does not read WebGL pixels or assert Rapier poses.
 

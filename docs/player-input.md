@@ -121,7 +121,7 @@ Mounted from `ShellSceneInset` over the game canvas (pointer-events only on the 
 - Vitest: `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`, `player-movement-stability.test.ts`
 - Playwright: `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts` (including 390px portrait), `e2e/player-gamepad.spec.ts` (injected snapshots)
 
-See `docs/testing-coverage.md` for coverage scope and CI commands.
+See `docs/testing-coverage.md` for coverage scope and local test commands.
 
 ## Out of scope (future)
 
