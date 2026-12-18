@@ -80,5 +80,10 @@ export function playerDirectionalInputTryConsumeWhenReady(
   isReady: () => boolean,
   canApplyDirection: (direction: PlayerInputDirection) => boolean
 ): PlayerInputDirection | null {
+  if (playerIsGameplayInputBlockedFromDocument()) {
+    directionalInputPending.clear()
+    return null
+  }
+
   return directionalInputPending.tryConsumeWhenReady(isReady, canApplyDirection)
 }

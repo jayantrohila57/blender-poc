@@ -1,6 +1,7 @@
 import {
   playerCreateDirectionalInputPending,
   playerDirectionalInputClear,
+  playerDirectionalInputHasPending,
   playerDirectionalInputPeekPending,
   playerDirectionalInputSubmit,
   playerDirectionalInputTryConsumeWhenReady,
@@ -88,5 +89,29 @@ describe("playerDirectionalInput latest-wins pending", () => {
     playerDirectionalInputSubmit("left")
     expect(playerDirectionalInputPeekPending()).toBeNull()
     popup.remove()
+  })
+
+  it("cancels pending rolls while gameplay is blocked at consume time", () => {
+    playerDirectionalInputClear()
+    playerDirectionalInputSubmit("up")
+    const popup = document.createElement("div")
+    popup.setAttribute("data-slot", "dialog-popup")
+    document.body.append(popup)
+
+    expect(
+      playerDirectionalInputTryConsumeWhenReady(
+        () => true,
+        () => true
+      )
+    ).toBeNull()
+    expect(playerDirectionalInputHasPending()).toBe(false)
+    popup.remove()
+  })
+
+  it("reports pending state via hasPending", () => {
+    playerDirectionalInputClear()
+    expect(playerDirectionalInputHasPending()).toBe(false)
+    playerDirectionalInputSubmit("left")
+    expect(playerDirectionalInputHasPending()).toBe(true)
   })
 })

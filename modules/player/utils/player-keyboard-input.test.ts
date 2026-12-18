@@ -54,6 +54,23 @@ describe("playerKeyboardInput", () => {
     expect(playerDirectionalInputHasPending()).toBe(false)
   })
 
+  it("drops buffered rolls when a mapped key is pressed while blocked", () => {
+    playerDirectionalInputSubmit("left")
+    const input = document.createElement("input")
+    const event = keyEvent("keydown", "KeyW")
+    Object.defineProperty(event, "target", { value: input })
+    playerKeyboardInputHandleKeyDown(event)
+    expect(playerDirectionalInputHasPending()).toBe(false)
+  })
+
+  it("ignores defaultPrevented keydown without clearing an existing buffer", () => {
+    playerDirectionalInputSubmit("left")
+    const event = keyEvent("keydown", "KeyW")
+    event.preventDefault()
+    playerKeyboardInputHandleKeyDown(event)
+    expect(playerDirectionalInputHasPending()).toBe(true)
+  })
+
   it("clears shared directional slot", () => {
     playerDirectionalInputSubmit("left")
     playerKeyboardInputClear()

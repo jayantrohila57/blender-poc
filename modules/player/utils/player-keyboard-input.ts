@@ -23,15 +23,19 @@ function directionFromKey(event: KeyboardEvent): PlayerInputDirection | null {
 }
 
 export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
-  if (
-    event.defaultPrevented ||
-    event.repeat ||
-    playerIsGameplayInputBlocked(event.target)
-  ) {
+  const direction = directionFromKey(event)
+
+  if (playerIsGameplayInputBlocked(event.target)) {
+    if (direction) {
+      playerDirectionalInputClear()
+    }
     return
   }
 
-  const direction = directionFromKey(event)
+  if (event.defaultPrevented || event.repeat) {
+    return
+  }
+
   if (!direction) {
     return
   }

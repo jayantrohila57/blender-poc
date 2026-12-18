@@ -11,7 +11,10 @@ export type {
   PlayerTilePosition,
 } from "@modules/player/player.types"
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
-export type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+export type {
+  PlayerDirectionalInputPending,
+  PlayerInputDirection,
+} from "@modules/player/utils/player-directional-input"
 export {
   playerCreateDirectionalInputPending,
   playerDirectionalInputClear,

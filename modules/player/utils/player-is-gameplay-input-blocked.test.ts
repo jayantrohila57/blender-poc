@@ -26,6 +26,14 @@ describe("playerIsGameplayInputBlocked", () => {
     expect(playerIsGameplayInputBlocked(div)).toBe(false)
   })
 
+  it("blocks device-neutral checks when overlay is active", () => {
+    const popup = document.createElement("div")
+    popup.setAttribute("data-slot", "dialog-popup")
+    document.body.append(popup)
+    expect(playerIsGameplayInputBlocked(null)).toBe(true)
+    popup.remove()
+  })
+
   it("blocks when settings overlay is mounted", () => {
     const popup = document.createElement("div")
     popup.setAttribute("data-slot", "dialog-popup")

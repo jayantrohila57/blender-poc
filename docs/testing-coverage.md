@@ -6,7 +6,7 @@
 | ------ | ------- |
 | `pnpm test` | Vitest unit/integration tests under `modules/**/*.test.ts` |
 | `pnpm run test:coverage` | Same run with V8 coverage and **100%** thresholds on the included scope |
-| `pnpm run test:e2e` | Playwright smoke tests for shell + canvas mount (`e2e/`) |
+| `pnpm run test:e2e` | Playwright shell, canvas mount, and keyboard movement regressions (`e2e/`) |
 | `pnpm run validate` | `typecheck` → `lint` → `test` → `test:coverage` → `build` |
 
 Coverage HTML report: `coverage/index.html` after `test:coverage`.
@@ -36,7 +36,13 @@ Each exclusion is intentional; we do not use blanket `modules/**` ignores or thr
 
 - **Orthographic fitting and isometric rig** — math in `modules/scene/utils/scene-isometric-camera.ts` is unit-tested; pixel-perfect frustum on resize is not asserted in CI.
 - **Rapier in Node** — `player-physics-rapier.integration.test.ts` uses `@dimforge/rapier3d-compat` directly; full `@react-three/rapier` bridge runs in the browser.
-- **Playwright** — confirms route, shell `main`, and a `canvas` node; does not read WebGL pixels.
+- **Playwright** — confirms route, shell `main`, canvas mount, inspector-driven tile/movement state, settings input block, and theme toggle (`e2e/player-movement.spec.ts`); does not read WebGL pixels or assert Rapier poses.
+
+Playwright output directories `test-results/` and `playwright-report/` are gitignored.
+
+## Player input
+
+Directional input architecture, adapter boundaries, and regression test map: `docs/player-input.md`.
 
 ## Defensive branches (instrumentation)
 
