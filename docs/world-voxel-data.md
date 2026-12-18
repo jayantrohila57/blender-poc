@@ -19,8 +19,25 @@
 - `placeBlock` / `replaceBlock` with `air` clears the cell.
 - Neighbours use **`voxelCellNeighbor`** and **`VOXEL_FACE_IDS`** from voxel (all six faces).
 
+### Floor layer convention
+
+- **`WORLD_FLOOR_CELL_Y`** is **`-1`**: floor cells occupy world **y ∈ [−1, 0]** with the **upper surface at y = 0**.
+- The player cube centre stays at **y = 0.5** (`VOXEL_CUBE_BODY.cubeCenterHeightMeters`) on a flat floor.
+- Horizontal **`tileX` / `tileZ`** align with **`cellX` / `cellZ`** for floor placement (`worldTileToFloorCellCoord`).
+
+### Game session (Phase 07.1+)
+
+| Symbol | Role |
+| ------ | ---- |
+| `worldInitGameSession` | Idempotent runtime init — seeded 20×20 floor (400 cells), spawn clearance |
+| `worldPeekGameSession` / `worldGetGameSession` | Read the active session |
+| `worldCreateIsolatedGameSession` | Tests / tooling — does not replace the global session |
+| `WorldVoxelVolume.getRevision` / `subscribe` / `createSnapshot` | Change tracking; no-op writes do not bump revision |
+
+Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `voxelWorldToCellCoord`).
+
 ### Out of scope here
 
-Chunking, meshing, Rapier colliders, terrain generators, and scene rendering. The live POC still uses layout bounds + player roll only; wiring a volume into the canvas is a later step.
+Chunk meshing, per-block Rapier colliders in the scene, terrain generators, and voxel rendering (Phase 07.2+). Boundary colliders and decorative ground plane remain until collider/mesh integration.
 
 Tests: `modules/world/**/*.test.ts` via `pnpm test`.

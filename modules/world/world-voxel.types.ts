@@ -12,6 +12,18 @@ export type WorldVoxelCellNeighbors = Record<
   WorldVoxelCellSnapshot
 >
 
+/** Immutable occupied-cell view at a revision. */
+export type WorldVoxelSnapshot = {
+  revision: number
+  occupiedCells: readonly WorldVoxelCellSnapshot[]
+}
+
+export type WorldVoxelChangeEvent = {
+  revision: number
+}
+
+export type WorldVoxelChangeListener = (event: WorldVoxelChangeEvent) => void
+
 /**
  * Pluggable backing store for world voxels. A future chunk implementation can
  * satisfy this contract without changing `WorldVoxelVolume` consumers.
@@ -20,9 +32,12 @@ export type WorldVoxelStorage = {
   readBlock(cell: VoxelCellCoord): VoxelBlockId | undefined
   writeBlock(cell: VoxelCellCoord, blockId: VoxelBlockId): void
   clearBlock(cell: VoxelCellCoord): boolean
+  forEachOccupiedCell(
+    visitor: (cell: VoxelCellCoord, blockId: VoxelBlockId) => void
+  ): void
 }
 
-/** Renderer-independent sparse voxel lattice API. */
+/** Renderer-independent sparse voxel lattice API with revisioned change tracking. */
 export type WorldVoxelVolume = {
   getBlockId(cell: VoxelCellCoord): VoxelBlockId
   placeBlock(cell: VoxelCellCoord, blockId: VoxelBlockId): void
@@ -30,4 +45,16 @@ export type WorldVoxelVolume = {
   removeBlock(cell: VoxelCellCoord): boolean
   isOccupied(cell: VoxelCellCoord): boolean
   getNeighbors(cell: VoxelCellCoord): WorldVoxelCellNeighbors
+  forEachOccupiedCell(
+    visitor: (cell: VoxelCellCoord, blockId: VoxelBlockId) => void
+  ): void
+  getRevision(): number
+  createSnapshot(): WorldVoxelSnapshot
+  subscribe(listener: WorldVoxelChangeListener): () => void
+}
+
+export type WorldGameSession = {
+  readonly volume: WorldVoxelVolume
+  getRevision(): number
+  createSnapshot(): WorldVoxelSnapshot
 }

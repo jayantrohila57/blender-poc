@@ -1,8 +1,16 @@
 # Phase 07 — World and Voxel Integration Plan
 
-Architecture report for wiring `WorldVoxelVolume` into rendering, physics, and player movement. Findings are from a **static review** of the repository on `main` (through `96ae494` settings-page work, reconciled with the shorter plan already on `origin/main`). **No implementation** is included in this document.
+Plan for wiring `WorldVoxelVolume` into rendering, physics, and player movement.
 
 Related references: [`docs/voxel-foundation.md`](./voxel-foundation.md), [`docs/world-voxel-data.md`](./world-voxel-data.md), [`docs/environment.md`](./environment.md), [`docs/testing-coverage.md`](./testing-coverage.md).
+
+---
+
+## Phase 07.0 — Architecture audit (complete)
+
+**Status:** Complete (this document and [`docs/world-voxel-data.md`](./world-voxel-data.md) baseline).
+
+Sections **1–5** and **3** (gaps) describe the audited pre-integration architecture. Sections **6–11** retain the **Phase 07.1–07.8** implementation sequence.
 
 ---
 
@@ -70,16 +78,15 @@ Three related spaces exist; only two are fully bridged in code today.
 - `tileSizeMeters` and `cubeFootprintMeters` come from `VOXEL_UNIT` (1 m).
 - `voxelWorldToTilePosition` uses `floor(x / tileSize)` (and z).
 
-**Cell ↔ world** — **not implemented**. Convention to adopt (aligned with existing tile math):
+**Cell ↔ world** — implemented in Phase 07.1 (`voxelCellToWorldPosition`, `voxelWorldToCellCoord` in `@modules/voxel`):
 
 - One unit cell occupies world `[cellX, cellX + 1] × [cellY, cellY + 1] × [cellZ, cellZ + 1]` in metres.
 - Block **mesh centre**: `(cellX + 0.5, cellY + 0.5, cellZ + 0.5)`.
-- Surface **tile** for a player resting on a floor cell: `tileX === cellX`, `tileZ === cellZ`; player `y` stays tied to `VOXEL_CUBE_BODY.cubeCenterHeightMeters` on the **top** of the support cell.
-- **`cellY` for the floor layer is not fixed in code today** — pick one convention in Phase 07.1 (e.g. floor block with bottom at `y = 0` ⇒ `cellY = 0` and top at `y = 1`) and lock it with unit tests at negative indices.
+- **Floor layer:** **`cellY = -1`** (`WORLD_FLOOR_CELL_Y`) — cell spans **y ∈ [−1, 0]** with **upper surface at y = 0**.
+- **Player resting centre** remains **y = 0.5** on that surface (`VOXEL_CUBE_BODY.cubeCenterHeightMeters`).
+- Horizontal **tile** indices match **cellX / cellZ** for floor cells (`worldTileToFloorCellCoord`). Spawn body clearance uses **`cellY = 0`** (`worldTileToSpawnBodyCellCoord`) and must stay **air**.
 
 **Playable tiles** for the default 20×20 m field: `worldDerivePlayableTileBounds()` yields centre indices **−10…9** on both axes (initial tile `(0, 0)` → world centre `(0.5, 0.5, 0.5)` m).
-
-Add **`voxelCellToWorldPosition`** / **`voxelWorldToCellCoord`** in **`modules/voxel`** during Phase 07—do not duplicate in `scene`.
 
 ### 2.3 What each module owns today
 
@@ -96,7 +103,7 @@ Add **`voxelCellToWorldPosition`** / **`voxelWorldToCellCoord`** in **`modules/v
 | `WORLD_LAYOUT` | 20×20 m playfield, 1 m tiles, grid visibility |
 | `worldDerivePlayableTileBounds` / `worldCanApplyTileDelta` | Tile index limits for cube **centre** inside footprint |
 | `worldDeriveBoundaryColliderLayout` | Floor + four walls (Rapier cuboids) |
-| `createWorldVoxelVolume` / `createWorldSparseVoxelStorage` | Sparse API; **only used in unit tests** |
+| `createWorldVoxelVolume` / `worldInitGameSession` | Runtime session + seeded floor (07.1); still **no scene meshes or block colliders** |
 | `WorldInspector` | Reads **layout** snapshot only—not voxel counts |
 | `WorldPhysicsPlayfield` | Boundary colliders only |
 
@@ -203,7 +210,7 @@ Keep **`WorldPhysicsPlayfield`** boundary colliders until playfield edges are ex
 
 Phased replacement:
 
-1. Seed **`cellY = 0`** floor (e.g. grass/stone) across playable tile rectangle derived from `worldDerivePlayableTileBounds` + layout.
+1. Seed is already at **`cellY = -1`** (07.1); rendering should use `voxelCellToWorldPosition` and existing session snapshot API.
 2. Render floor voxels; **hide or shrink** `SceneGroundPlane` fill role (`VOXEL_MATERIAL_ROLE.groundFill`) when voxels cover the surface.
 3. Keep **grid overlay** optional via `WORLD_LAYOUT.gridVisible`.
 
@@ -249,7 +256,9 @@ sequenceDiagram
 
 ## 6. Implementation sequence (subphases)
 
-### Phase 07.1 — World session + coordinates
+### Phase 07.1 — World session + coordinates (complete)
+
+**Status:** Implemented — session init in `SceneWorldRig`, no voxel rendering or block colliders yet.
 
 **Scope:** Volume lifecycle, seed, cell/world math, iteration API.
 
@@ -282,11 +291,11 @@ sequenceDiagram
 
 **Acceptance criteria**
 
-- [ ] One global volume instance per game mount; second init is idempotent or guarded.
-- [ ] `getBlockId` at seeded floor cells returns non-air; above air.
-- [ ] Facade exports iteration/subscribe; no deep imports required from `player`/`scene`.
-- [ ] Custom `WorldVoxelStorage` implementations covered by contract tests.
-- [ ] Deterministic **session fixture** with safe spawn clearance.
+- [x] One global volume instance per game mount; second init is idempotent (`worldInitGameSession`).
+- [x] Floor at **`cellY = -1`**: 400 grass cells; spawn body cell `(0, 0, 0)` air; player centre unchanged at **y = 0.5**.
+- [x] Facade exports iteration/subscribe/revision; `player-use-cube-roll` uses `@modules/world`.
+- [x] Custom `WorldVoxelStorage` contract tests; no-op mutations do not bump revision or notify.
+- [x] `pnpm run validate` and `pnpm run test:e2e` pass; scoped coverage remains 100%.
 
 ---
 

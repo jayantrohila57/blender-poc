@@ -1,4 +1,16 @@
+import type { VoxelTileCoord } from "@modules/voxel"
 import { VOXEL_UNIT } from "@modules/voxel"
+
+/** Floor voxel layer: cell occupies y ∈ [-1, 0]; upper surface at y = 0. */
+export const WORLD_FLOOR_CELL_Y = -1 as const
+
+export const WORLD_DEFAULT_FLOOR_BLOCK_ID = "grass" as const
+
+/** Must match `PLAYER_WORLD.initialTile` in `modules/player`. */
+export const WORLD_DEFAULT_SPAWN_TILE = {
+  tileX: 0,
+  tileZ: 0,
+} as const satisfies VoxelTileCoord
 
 export const WORLD_LAYOUT = {
   widthMeters: 20,

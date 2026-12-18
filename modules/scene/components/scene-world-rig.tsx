@@ -1,6 +1,7 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { worldInitGameSession } from "@modules/world"
+import { type ReactNode, useEffect } from "react"
 
 type SceneWorldRigProps = Readonly<{
   children: ReactNode
@@ -8,5 +9,9 @@ type SceneWorldRigProps = Readonly<{
 
 /** Playfield and physics stay in world space; the camera follows the player. */
 export function SceneWorldRig({ children }: SceneWorldRigProps) {
+  useEffect(() => {
+    worldInitGameSession()
+  }, [])
+
   return <>{children}</>
 }

@@ -21,4 +21,17 @@ describe("createWorldSparseVoxelStorage", () => {
     expect(storage.clearBlock(cell)).toBe(true)
     expect(storage.clearBlock(cell)).toBe(false)
   })
+
+  it("enumerates only stored cells including negatives", () => {
+    const storage = createWorldSparseVoxelStorage()
+    storage.writeBlock({ cellX: -2, cellY: -1, cellZ: 1 }, "grass")
+    storage.writeBlock({ cellX: 3, cellY: 0, cellZ: -4 }, "stone")
+
+    const entries: string[] = []
+    storage.forEachOccupiedCell((cell, blockId) => {
+      entries.push(`${cell.cellX},${cell.cellY},${cell.cellZ}:${blockId}`)
+    })
+    entries.sort()
+    expect(entries).toEqual(["-2,-1,1:grass", "3,0,-4:stone"])
+  })
 })

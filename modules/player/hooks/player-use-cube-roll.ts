@@ -26,7 +26,7 @@ import {
 import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
 import { playerValidateControlledRollPath } from "@modules/player/utils/player-validate-roll-path"
 import { VOXEL_CUBE_BODY, VOXEL_UNIT, voxelAddTileDelta } from "@modules/voxel"
-import { worldCanApplyTileDelta } from "@modules/world/utils/world-derive-playable-tile-bounds"
+import { worldCanApplyTileDelta } from "@modules/world"
 import type { RapierRigidBody } from "@workspace/three"
 import { Quaternion, useBeforePhysicsStep, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"

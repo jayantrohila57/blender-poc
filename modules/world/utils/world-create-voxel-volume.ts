@@ -9,6 +9,9 @@ import { worldAssertVoxelBlockId } from "@modules/world/utils/world-assert-voxel
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import type {
   WorldVoxelCellNeighbors,
+  WorldVoxelCellSnapshot,
+  WorldVoxelChangeListener,
+  WorldVoxelSnapshot,
   WorldVoxelStorage,
   WorldVoxelVolume,
 } from "@modules/world/world-voxel.types"
@@ -20,9 +23,63 @@ function worldResolveBlockId(
   return storage.readBlock(cell) ?? "air"
 }
 
+function worldSnapshotFromStorage(
+  storage: WorldVoxelStorage,
+  revision: number
+): WorldVoxelSnapshot {
+  const occupiedCells: WorldVoxelCellSnapshot[] = []
+  storage.forEachOccupiedCell((cell, blockId) => {
+    occupiedCells.push({
+      cell: {
+        cellX: cell.cellX,
+        cellY: cell.cellY,
+        cellZ: cell.cellZ,
+      },
+      blockId,
+    })
+  })
+  return {
+    revision,
+    occupiedCells,
+  }
+}
+
 export function createWorldVoxelVolume(
   storage: WorldVoxelStorage = createWorldSparseVoxelStorage()
 ): WorldVoxelVolume {
+  let revision = 0
+  const listeners = new Set<WorldVoxelChangeListener>()
+
+  function notifyIfChanged(changed: boolean): void {
+    if (!changed) {
+      return
+    }
+    revision += 1
+    const event = { revision }
+    for (const listener of listeners) {
+      listener(event)
+    }
+  }
+
+  function writeIfChanged(
+    cell: VoxelCellCoord,
+    blockId: VoxelBlockId
+  ): boolean {
+    const previous = storage.readBlock(cell)
+    if (blockId === "air") {
+      if (previous === undefined) {
+        return false
+      }
+      storage.clearBlock(cell)
+      return true
+    }
+    if (previous === blockId) {
+      return false
+    }
+    storage.writeBlock(cell, blockId)
+    return true
+  }
+
   return {
     getBlockId(cell) {
       worldAssertIntegerCellCoord(cell)
@@ -32,20 +89,22 @@ export function createWorldVoxelVolume(
     placeBlock(cell, blockId) {
       worldAssertIntegerCellCoord(cell)
       worldAssertVoxelBlockId(blockId)
-      storage.writeBlock(cell, blockId)
+      notifyIfChanged(writeIfChanged(cell, blockId))
     },
 
     replaceBlock(cell, blockId) {
       worldAssertIntegerCellCoord(cell)
       worldAssertVoxelBlockId(blockId)
       const previous = worldResolveBlockId(storage, cell)
-      storage.writeBlock(cell, blockId)
+      notifyIfChanged(writeIfChanged(cell, blockId))
       return previous
     },
 
     removeBlock(cell) {
       worldAssertIntegerCellCoord(cell)
-      return storage.clearBlock(cell)
+      const changed = writeIfChanged(cell, "air")
+      notifyIfChanged(changed)
+      return changed
     },
 
     isOccupied(cell) {
@@ -64,6 +123,25 @@ export function createWorldVoxelVolume(
         }
       }
       return neighbors
+    },
+
+    forEachOccupiedCell(visitor) {
+      storage.forEachOccupiedCell(visitor)
+    },
+
+    getRevision() {
+      return revision
+    },
+
+    createSnapshot() {
+      return worldSnapshotFromStorage(storage, revision)
+    },
+
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
     },
   }
 }

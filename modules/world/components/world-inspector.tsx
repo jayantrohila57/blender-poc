@@ -53,6 +53,18 @@ export function WorldInspector() {
                 label: "Visibility",
                 value: worldFormatGridVisibility(snapshot.gridVisible),
               },
+              ...(snapshot.voxelRevision === null
+                ? []
+                : [
+                    {
+                      label: "Voxel revision",
+                      value: String(snapshot.voxelRevision),
+                    },
+                    {
+                      label: "Occupied cells",
+                      value: String(snapshot.occupiedCellCount ?? 0),
+                    },
+                  ]),
             ]}
           />
         </InspectorAccordionSection>

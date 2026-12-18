@@ -5,6 +5,12 @@ export {
 export { voxelCellNeighbor } from "@modules/voxel/utils/voxel-cell-neighbor"
 export { voxelFormatTileDelta } from "@modules/voxel/utils/voxel-format-tile-delta"
 export {
+  voxelCellBottomSurfaceYMeters,
+  voxelCellToWorldPosition,
+  voxelCellTopSurfaceYMeters,
+  voxelWorldToCellCoord,
+} from "@modules/voxel/utils/voxel-cell-world-coordinates"
+export {
   voxelAddTileDelta,
   voxelLerpWorldBetweenTiles,
   voxelLerpWorldPosition,

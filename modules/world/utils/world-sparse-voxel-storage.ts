@@ -21,5 +21,14 @@ export function createWorldSparseVoxelStorage(): WorldVoxelStorage {
     clearBlock(cell) {
       return blocks.delete(worldVoxelEncodeCellKey(cell))
     },
+    forEachOccupiedCell(visitor) {
+      for (const [key, blockId] of blocks) {
+        const parts = key.split(",")
+        const cellX = Number(parts[0])
+        const cellY = Number(parts[1])
+        const cellZ = Number(parts[2])
+        visitor({ cellX, cellY, cellZ }, blockId)
+      }
+    },
   }
 }
