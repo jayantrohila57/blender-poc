@@ -199,6 +199,17 @@
   --code: var(--color-white);
   --code-foreground: var(--foreground);
   --code-highlight: --alpha(var(--color-black) / 4%);
+
+  /* Game environment (`modules/environment`) — not overridden in `.dark` */
+  --game-canvas-background: #5c8fb8;
+  --game-ambient-light: #e8f0ff;
+  --game-ambient-light-intensity: 0.85;
+  --game-directional-light: #fff4d6;
+  --game-directional-light-intensity: 1.1;
+  --game-fog: #9eb8d4;
+  --game-fog-density: 0;
+  --game-grid: #c5d4e8;
+  --game-selection: #f5d547;
 }
 
 .dark {

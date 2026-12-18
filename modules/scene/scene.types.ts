@@ -1,5 +1,3 @@
-import type { ThemeSceneColors } from "@modules/theme/theme.types"
-
 export type SceneCanvasError = {
   message: string
   code?: string
@@ -8,7 +6,7 @@ export type SceneCanvasError = {
 export type SceneCanvasViewState =
   | { status: "loading" }
   | { status: "error"; error: SceneCanvasError }
-  | { status: "ready"; theme: ThemeSceneColors }
+  | { status: "ready" }
 
 export type SceneCanvasPlacement = "viewport" | "inset"
 

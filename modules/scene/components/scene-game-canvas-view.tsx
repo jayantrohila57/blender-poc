@@ -1,6 +1,7 @@
 "use client"
 
 import { ScenePhysicsProvider } from "@modules/physics"
+import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import {
   SCENE_CANVAS_LAYOUT,
@@ -9,6 +10,7 @@ import {
 } from "@modules/scene/scene.constants"
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
 import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
+import { VOXEL_MATERIAL_ROLE, voxelResolveSurfaceColorForRole } from "@modules/voxel"
 import { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 import { Canvas } from "@workspace/three"
 import { lazy, Suspense } from "react"
@@ -50,7 +52,7 @@ type SceneGameCanvasViewProps = Readonly<{
 export function SceneGameCanvasView({
   placement = "viewport",
 }: SceneGameCanvasViewProps) {
-  const theme = useSceneCanvasStore((state) => state.theme)
+  const gameEnvironment = useSceneCanvasStore((state) => state.gameEnvironment)
 
   return (
     <div
@@ -63,16 +65,25 @@ export function SceneGameCanvasView({
         style={{ width: "100%", height: "100%", display: "block" }}
       >
         <SceneIsometricCamera />
+        <SceneEnvironmentLighting environment={gameEnvironment} />
         <Suspense fallback={null}>
-          <SceneCanvasBackground color={theme.background} />
+          <SceneCanvasBackground color={gameEnvironment.canvasBackground} />
           <ScenePhysicsProvider>
             <SceneWorldRig>
               <WorldPhysicsPlayfield />
-              <SceneGroundPlane color={theme.muted} />
+              <SceneGroundPlane
+                color={voxelResolveSurfaceColorForRole(
+                  VOXEL_MATERIAL_ROLE.groundFill
+                )}
+              />
               {SCENE_CANVAS_LAYOUT.groundGridVisible ? (
-                <SceneGroundGrid color={theme.border} />
+                <SceneGroundGrid color={gameEnvironment.grid} />
               ) : null}
-              <ScenePlayer color={theme.primary} />
+              <ScenePlayer
+                color={voxelResolveSurfaceColorForRole(
+                  VOXEL_MATERIAL_ROLE.playerCube
+                )}
+              />
             </SceneWorldRig>
           </ScenePhysicsProvider>
         </Suspense>

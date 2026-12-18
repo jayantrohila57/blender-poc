@@ -3,7 +3,9 @@ import type { VoxelMaterialId } from "@modules/voxel/voxel-material-id.types"
 
 export type VoxelMaterialDefinition = {
   id: VoxelMaterialId
-  /** Optional bridge to scene theme roles (`VOXEL_MATERIAL_ROLE`); null uses bespoke styling later. */
+  /** Links surfaces to scene roles; colours live in `surfaceColor`. */
   sceneMaterialRole: VoxelMaterialRole | null
+  /** Hex/CSS colour for rendered voxel surfaces (game-owned, not app theme). */
+  surfaceColor: string | null
   defaultOpacity: number
 }

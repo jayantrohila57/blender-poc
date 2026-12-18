@@ -20,8 +20,8 @@ export { ScenePageClient } from "@modules/scene/components/scene-page-client"
 export { ScenePageSkeleton } from "@modules/scene/components/scene-page-skeleton"
 export { Player, ScenePlayer } from "@modules/scene/components/scene-player"
 export {
+  useSceneCanvasStoreClientReady,
   useSceneCanvasStorePlacement,
-  useSceneCanvasStoreThemeSync,
 } from "@modules/scene/hooks/scene-use-canvas-store-sync"
 export { useSceneCanvasViewState } from "@modules/scene/hooks/scene-use-canvas-view-state"
 export {

@@ -1,3 +1,7 @@
+export {
+  voxelResolveMaterialSurfaceColor,
+  voxelResolveSurfaceColorForRole,
+} from "@modules/voxel/utils/voxel-resolve-material-surface-color"
 export { voxelCellNeighbor } from "@modules/voxel/utils/voxel-cell-neighbor"
 export { voxelFormatTileDelta } from "@modules/voxel/utils/voxel-format-tile-delta"
 export {

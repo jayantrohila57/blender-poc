@@ -1,30 +1,25 @@
+import type { GameEnvironmentTokens } from "@modules/environment"
+import { environmentResolveActiveTokens } from "@modules/environment"
 import type {
   SceneCanvasError,
   SceneCanvasPlacement,
   SceneCanvasViewState,
 } from "@modules/scene/scene.types"
 import { sceneDeriveCanvasViewState } from "@modules/scene/utils/scene-derive-canvas-view-state"
-import type { ThemeSceneColors } from "@modules/theme/theme.types"
-import { themeReadSceneColors } from "@modules/theme/utils/theme-read-scene-theme"
 import { create } from "zustand"
-
-const emptyThemeSceneColors: ThemeSceneColors = {
-  background: "transparent",
-  border: "transparent",
-  muted: "transparent",
-  primary: "transparent",
-}
 
 type SceneCanvasStoreState = {
   placement: SceneCanvasPlacement
-  theme: ThemeSceneColors
+  gameEnvironment: GameEnvironmentTokens
+  clientReady: boolean
   error: SceneCanvasError | null
   viewState: SceneCanvasViewState
 }
 
 type SceneCanvasStoreActions = {
   setPlacement: (placement: SceneCanvasPlacement) => void
-  syncThemeFromDocument: () => void
+  markClientReady: () => void
+  syncGameEnvironmentFromDocument: () => void
   setError: (error: SceneCanvasError | null) => void
   resetError: () => void
 }
@@ -32,19 +27,32 @@ type SceneCanvasStoreActions = {
 export type SceneCanvasStore = SceneCanvasStoreState & SceneCanvasStoreActions
 
 function buildViewState(
-  theme: ThemeSceneColors,
+  clientReady: boolean,
   error: SceneCanvasError | null
 ): SceneCanvasViewState {
   if (error) {
     return { status: "error", error }
   }
 
-  return sceneDeriveCanvasViewState(theme)
+  return sceneDeriveCanvasViewState(clientReady)
+}
+
+const emptyGameEnvironment: GameEnvironmentTokens = {
+  canvasBackground: "transparent",
+  ambientLight: "#ffffff",
+  ambientLightIntensity: 1,
+  directionalLight: "#ffffff",
+  directionalLightIntensity: 1,
+  fog: "#ffffff",
+  fogDensity: 0,
+  grid: "transparent",
+  selection: "transparent",
 }
 
 export const useSceneCanvasStore = create<SceneCanvasStore>((set) => ({
   placement: "viewport",
-  theme: emptyThemeSceneColors,
+  gameEnvironment: emptyGameEnvironment,
+  clientReady: false,
   error: null,
   viewState: { status: "loading" },
 
@@ -52,27 +60,35 @@ export const useSceneCanvasStore = create<SceneCanvasStore>((set) => ({
     set({ placement })
   },
 
-  syncThemeFromDocument: () => {
+  markClientReady: () => {
     set((state) => {
-      const theme = themeReadSceneColors()
+      if (state.clientReady) {
+        return state
+      }
+      const gameEnvironment = environmentResolveActiveTokens()
       return {
-        theme,
-        viewState: buildViewState(theme, state.error),
+        clientReady: true,
+        gameEnvironment,
+        viewState: buildViewState(true, state.error),
       }
     })
+  },
+
+  syncGameEnvironmentFromDocument: () => {
+    set({ gameEnvironment: environmentResolveActiveTokens() })
   },
 
   setError: (error) => {
     set((state) => ({
       error,
-      viewState: buildViewState(state.theme, error),
+      viewState: buildViewState(state.clientReady, error),
     }))
   },
 
   resetError: () => {
     set((state) => ({
       error: null,
-      viewState: buildViewState(state.theme, null),
+      viewState: buildViewState(state.clientReady, null),
     }))
   },
 }))

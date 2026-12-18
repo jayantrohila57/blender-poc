@@ -2,17 +2,14 @@
 
 import type { SceneCanvasPlacement } from "@modules/scene/scene.types"
 import { useSceneCanvasStore } from "@modules/scene/stores/scene-canvas-store"
-import { sceneSubscribeThemeSync } from "@modules/scene/utils/scene-subscribe-theme-sync"
 import { useEffect } from "react"
 
-export function useSceneCanvasStoreThemeSync() {
-  const syncThemeFromDocument = useSceneCanvasStore(
-    (state) => state.syncThemeFromDocument
-  )
+export function useSceneCanvasStoreClientReady() {
+  const markClientReady = useSceneCanvasStore((state) => state.markClientReady)
 
   useEffect(() => {
-    return sceneSubscribeThemeSync(syncThemeFromDocument)
-  }, [syncThemeFromDocument])
+    markClientReady()
+  }, [markClientReady])
 }
 
 export function useSceneCanvasStorePlacement(placement: SceneCanvasPlacement) {

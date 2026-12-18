@@ -42,7 +42,8 @@ alwaysApply: true
 
 - **Folder**: `modules/scene/`, `modules/theme/` (kebab-case module id).
 - **Files**: `<module>-<purpose>.<ext>` — e.g. `scene-game-canvas.tsx`, `theme-read-scene-theme.ts`, `scene.constants.ts`.
-- **Exported symbols**: PascalCase with module prefix when ambiguous — `SceneGameCanvas`, `useThemeSceneColors`.
+- **Exported symbols**: PascalCase with module prefix when ambiguous — `SceneGameCanvas`, `ThemeProvider`.
+- **Theme vs environment**: Application theme (`modules/theme`) is separate from the game environment (`modules/environment`, `--game-*`). Voxel `surfaceColor` values are theme-independent. See `docs/environment.md`.
 
 ## Child components
 

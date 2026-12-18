@@ -6,13 +6,11 @@ import dynamic from "next/dynamic"
 import { ThemeProvider as NextThemesProvider } from "next-themes"
 import type * as React from "react"
 
-const ThemeSceneCanvasSync = dynamic(
+const EnvironmentGameTokensProvider = dynamic(
   () =>
-    import("@modules/theme/components/theme-scene-canvas-sync").then(
-      (module) => ({
-        default: module.ThemeSceneCanvasSync,
-      })
-    ),
+    import("@modules/environment").then((module) => ({
+      default: module.EnvironmentGameTokensProvider,
+    })),
   { ssr: false }
 )
 
@@ -30,7 +28,7 @@ function ThemeProvider({
     >
       <ToastProvider>
         <ThemeProviderMount>
-          <ThemeSceneCanvasSync />
+          <EnvironmentGameTokensProvider />
           {children}
         </ThemeProviderMount>
       </ToastProvider>

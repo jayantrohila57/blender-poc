@@ -17,5 +17,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Scene/R3F game code belongs in **`modules/scene/`**; consume **`@workspace/three`** for Three/R3F/Drei, not direct `three` packages in modules.
 - **Voxel metrics** (1 m cube, tile coords, face deltas, body height, boundary physics, tile math, block/material/face registries) live in **`modules/voxel/`** — import `@modules/voxel`; do not hardcode cube/tile sizes elsewhere.
 - **World voxels:** sparse `WorldVoxelVolume` in `modules/world` — see `docs/world-voxel-data.md`; not yet wired to scene/physics.
+- **Theme vs environment:** `modules/theme` = app shell light/dark/system only; game sky/lighting/fog/grid = `modules/environment` (`--game-*`, `docs/environment.md`); voxel mesh colours = `voxel-material-registry`.
 - **Unit tests:** Vitest at repo root (`npm test`); colocate `*.test.ts` under `modules/**` (see `docs/voxel-foundation.md`).
 - Follow `.cursor/rules/modular-architecture.mdc` and `.cursor/rules/voxel-architecture.mdc` for all new work.

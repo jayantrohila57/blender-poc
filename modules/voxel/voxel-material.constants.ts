@@ -1,10 +1,9 @@
 /**
- * Semantic material roles for voxel surfaces (colors come from theme → scene sync).
- * Scene/components map roles to CSS variables / Three materials.
+ * Semantic material roles for voxel surfaces.
+ * Mesh colours are on registry `surfaceColor`; environment tokens are separate (`modules/environment`).
  */
 export const VOXEL_MATERIAL_ROLE = {
   groundFill: "ground-fill",
-  groundGrid: "ground-grid",
   playerCube: "player-cube",
 } as const
 

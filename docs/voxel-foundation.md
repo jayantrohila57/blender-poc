@@ -8,7 +8,7 @@ The game world is built from **1 m unit cubes** on a horizontal tile grid. `modu
 - **Units:** `VOXEL_UNIT` — `cubeFootprintMeters`, `tileSizeMeters` (both 1)
 - **Body:** `VOXEL_CUBE_BODY` — half extent, centre height on ground, roll distance
 - **Faces:** `VOXEL_FACE_POSITIVE_X` … `VOXEL_HORIZONTAL_FACE_DELTAS` (rook steps)
-- **Materials:** `VOXEL_MATERIAL_ROLE` — semantic roles wired to theme in scene
+- **Materials:** `VOXEL_MATERIAL_ROLE`, `surfaceColor` on registry entries (not app theme)
 - **Physics:** `VOXEL_BOUNDARY_PHYSICS` — floor/wall collider thickness, friction, restitution
 - **Math:** `voxelTileToWorldPosition`, `voxelWorldToTilePosition`, `voxelLerpWorldPosition`, …
 - **Faces (3D):** `VoxelFaceId`, `VOXEL_FACE_BY_ID`, `voxelCellNeighbor`, reciprocal ±X/±Y/±Z mappings
@@ -25,6 +25,7 @@ Registries self-validate on load and are covered by `modules/voxel/**/*.test.ts`
 | `player` | Movement speed, input, roll animation, Zustand store |
 | `scene` | Camera, meshes, grid rendering, canvas shell |
 | `physics` | Rapier `Physics` provider and gravity |
-| `theme` | CSS colors synced into the canvas |
+| `theme` | App light/dark/system for UI shell only |
+| `environment` | Game `--game-*` tokens, daytime profile (`docs/environment.md`) |
 
 Player types (`PlayerPosition`, `PlayerTilePosition`) are aliases of voxel position types for the player domain.

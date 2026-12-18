@@ -1,3 +1,4 @@
+import { VOXEL_MATERIAL_ROLE } from "@modules/voxel/voxel-material.constants"
 import type { VoxelMaterialDefinition } from "@modules/voxel/voxel-material.types"
 import type { VoxelMaterialId } from "@modules/voxel/voxel-material-id.types"
 
@@ -5,42 +6,56 @@ const VOXEL_MATERIAL_LIST = [
   {
     id: "voxel-air",
     sceneMaterialRole: null,
+    surfaceColor: null,
     defaultOpacity: 0,
   },
   {
     id: "voxel-grass",
-    sceneMaterialRole: null,
+    sceneMaterialRole: VOXEL_MATERIAL_ROLE.groundFill,
+    surfaceColor: "#6d7f5a",
     defaultOpacity: 1,
   },
   {
     id: "voxel-dirt",
-    sceneMaterialRole: null,
+    sceneMaterialRole: VOXEL_MATERIAL_ROLE.groundFill,
+    surfaceColor: "#7a6648",
     defaultOpacity: 1,
   },
   {
     id: "voxel-stone",
     sceneMaterialRole: null,
+    surfaceColor: "#8a8f98",
     defaultOpacity: 1,
   },
   {
     id: "voxel-wood",
     sceneMaterialRole: null,
+    surfaceColor: "#9a6b42",
     defaultOpacity: 1,
   },
   {
     id: "voxel-foliage",
     sceneMaterialRole: null,
+    surfaceColor: "#4f7a45",
     defaultOpacity: 1,
   },
   {
     id: "voxel-water",
     sceneMaterialRole: null,
+    surfaceColor: "#3d7ea8",
     defaultOpacity: 0.55,
   },
   {
     id: "voxel-glass",
     sceneMaterialRole: null,
+    surfaceColor: "#b8d4e8",
     defaultOpacity: 0.35,
+  },
+  {
+    id: "voxel-player-cube",
+    sceneMaterialRole: VOXEL_MATERIAL_ROLE.playerCube,
+    surfaceColor: "#d97b3d",
+    defaultOpacity: 1,
   },
 ] as const satisfies readonly VoxelMaterialDefinition[]
 
@@ -59,12 +74,16 @@ export function voxelGetMaterialDefinition(
 export function voxelValidateMaterialRegistry(): void {
   const ids = new Set<VoxelMaterialId>()
   for (const material of VOXEL_MATERIAL_LIST) {
-    if (ids.has(material.id)) {
-      throw new Error(`Duplicate voxel material id: ${material.id}`)
+    const { id, defaultOpacity, sceneMaterialRole, surfaceColor } = material
+    if (ids.has(id)) {
+      throw new Error(`Duplicate voxel material id: ${id}`)
     }
-    ids.add(material.id)
-    if (material.defaultOpacity < 0 || material.defaultOpacity > 1) {
-      throw new Error(`Material ${material.id} opacity must be in [0, 1].`)
+    ids.add(id)
+    if (defaultOpacity < 0 || defaultOpacity > 1) {
+      throw new Error(`Material ${id} opacity must be in [0, 1].`)
+    }
+    if (sceneMaterialRole !== null && surfaceColor === null) {
+      throw new Error(`Material ${id} with a scene role requires surfaceColor.`)
     }
   }
 }
