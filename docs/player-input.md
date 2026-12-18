@@ -135,7 +135,8 @@ Mounted from `ShellSceneInset` when `usePlayerTouchPadVisible()` is true: below 
 ## Testing
 
 - Vitest: `player-input-device`, `player-touch-pad-visibility`, `player-directional-input`, `player-keyboard-input`, `player-touch-input`, `player-gamepad-*`, `player-is-gameplay-input-blocked*.test.ts`
-- Playwright: `e2e/player-input-device.spec.ts`, `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts`, `e2e/player-gamepad.spec.ts`
+- Playwright (local only): `pnpm run test:e2e` starts `next start` on port 3000 after a production build with `NEXT_PUBLIC_PLAYER_INPUT_E2E=1`; it does not reuse `pnpm dev`.
+- Specs: `e2e/player-input-device.spec.ts`, `e2e/player-movement.spec.ts`, `e2e/player-touch.spec.ts`, `e2e/player-gamepad.spec.ts`
 
 See `docs/testing-coverage.md` for coverage scope and local test commands.
 
