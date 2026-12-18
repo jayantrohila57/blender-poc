@@ -1,9 +1,8 @@
-import { SCENE_PLAYER } from "@modules/scene/scene.constants"
+import { usePlayerStore } from "@modules/player/stores/player-store"
 import { Vector3 } from "@workspace/three"
 
-const focusVector = new Vector3(...SCENE_PLAYER.position)
-
-/** Fixed world point the camera frames (cube stays here; ground scrolls). */
+/** World point the isometric camera frames — tracks the player centre. */
 export function sceneViewportFocusVector(target = new Vector3()): Vector3 {
-  return target.copy(focusVector)
+  const { x, y, z } = usePlayerStore.getState().position
+  return target.set(x, y, z)
 }

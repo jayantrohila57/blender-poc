@@ -1,12 +1,19 @@
 "use client"
 
 import {
+  PLAYER_PHYSICS,
+  PLAYER_WORLD,
   usePlayerCubeRoll,
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
 } from "@modules/player"
 import { VOXEL_UNIT } from "@modules/voxel"
-import type { Mesh, MeshLambertMaterial } from "@workspace/three"
+import {
+  CuboidCollider,
+  type MeshLambertMaterial,
+  type RapierRigidBody,
+  RigidBody,
+} from "@workspace/three"
 import { useEffect, useRef } from "react"
 
 type ScenePlayerProps = Readonly<{
@@ -14,12 +21,11 @@ type ScenePlayerProps = Readonly<{
 }>
 
 export function ScenePlayer({ color }: ScenePlayerProps) {
-  const meshRef = useRef<Mesh>(null)
+  const bodyRef = useRef<RapierRigidBody>(null)
   const materialRef = useRef<MeshLambertMaterial>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
-
   usePlayerKeyboardInputListeners()
-  usePlayerCubeRoll(meshRef)
+  usePlayerCubeRoll(bodyRef)
   usePlayerLogicalMotionSync()
 
   useEffect(() => {
@@ -31,10 +37,31 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   }, [color])
 
   return (
-    <mesh ref={meshRef} renderOrder={2}>
-      <boxGeometry args={[footprintMeters, footprintMeters, footprintMeters]} />
-      <meshLambertMaterial ref={materialRef} color={color} />
-    </mesh>
+    <RigidBody
+      angularDamping={PLAYER_PHYSICS.angularDamping}
+      colliders={false}
+      linearDamping={PLAYER_PHYSICS.linearDamping}
+      mass={PLAYER_PHYSICS.massKilograms}
+      position={[
+        PLAYER_WORLD.initialPosition.x,
+        PLAYER_WORLD.initialPosition.y,
+        PLAYER_WORLD.initialPosition.z,
+      ]}
+      ref={bodyRef}
+      type="dynamic"
+    >
+      <CuboidCollider
+        args={[...PLAYER_PHYSICS.cuboidHalfExtentsMeters]}
+        friction={PLAYER_PHYSICS.friction}
+        restitution={PLAYER_PHYSICS.restitution}
+      />
+      <mesh renderOrder={2}>
+        <boxGeometry
+          args={[footprintMeters, footprintMeters, footprintMeters]}
+        />
+        <meshLambertMaterial ref={materialRef} color={color} />
+      </mesh>
+    </RigidBody>
   )
 }
 

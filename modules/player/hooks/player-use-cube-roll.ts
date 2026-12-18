@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  playerTryConsumeRollWhenPhysicsReady,
+  usePlayerPhysicsSimulation,
+} from "@modules/player/hooks/player-use-physics-simulation"
 import { PLAYER_WORLD } from "@modules/player/player.constants"
 import type { PlayerPosition } from "@modules/player/player.types"
 import { usePlayerStore } from "@modules/player/stores/player-store"
@@ -10,9 +14,14 @@ import {
 } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import type { PlayerInputDirection } from "@modules/player/utils/player-keyboard-input"
 import { playerKeyboardInputTakeQueuedRollIf } from "@modules/player/utils/player-keyboard-input"
+import {
+  playerPhysicsApplyKinematicPose,
+  playerPhysicsEnterRollingMode,
+  playerPhysicsEnterSimulatedMode,
+} from "@modules/player/utils/player-physics-rigid-body"
 import { VOXEL_CUBE_BODY, VOXEL_UNIT } from "@modules/voxel"
 import { worldCanApplyTileDelta } from "@modules/world/utils/world-derive-playable-tile-bounds"
-import type { Mesh } from "@workspace/three"
+import type { RapierRigidBody } from "@workspace/three"
 import { Quaternion, useFrame, Vector3 } from "@workspace/three"
 import type { RefObject } from "react"
 import { useRef } from "react"
@@ -33,7 +42,11 @@ function playerOrientationFromStore() {
   return orientationScratch
 }
 
-export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
+export function usePlayerCubeRoll(
+  bodyRef: RefObject<RapierRigidBody | null>
+): void {
+  usePlayerPhysicsSimulation(bodyRef)
+
   const setPosition = usePlayerStore((state) => state.setPosition)
   const setRolling = usePlayerStore((state) => state.setRolling)
   const commitRollEnd = usePlayerStore((state) => state.commitRollEnd)
@@ -50,13 +63,10 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
   const rollDurationSeconds = tileStep / PLAYER_WORLD.moveSpeedMetersPerSecond
   const rollAngularSpeed = HALF_PI / rollDurationSeconds
 
-  function applyStorePoseToMesh(mesh: Mesh): void {
-    const { x, y, z } = usePlayerStore.getState().position
-    mesh.position.set(x, y, z)
-    mesh.quaternion.copy(accumulatedQuaternionRef.current)
-  }
-
-  function beginRoll(cardinal: PlayerInputDirection): void {
+  function beginRoll(
+    body: RapierRigidBody,
+    cardinal: PlayerInputDirection
+  ): void {
     const tileDelta = playerIsometricCardinalToTileDelta(cardinal)
     const worldDir = playerTileDeltaToWorldDirection(tileDelta)
     moveWorld.set(worldDir.x, 0, worldDir.z)
@@ -66,10 +76,11 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
     rollAnchorRef.current = { ...usePlayerStore.getState().position }
     rollAngleRef.current = 0
     isRollingRef.current = true
+    playerPhysicsEnterRollingMode(body)
     setRolling(true)
   }
 
-  function completeRoll(mesh: Mesh): void {
+  function completeRoll(body: RapierRigidBody): void {
     const finalTransform = playerComputeCubeRollTransform({
       anchor: rollAnchorRef.current,
       accumulatedQuaternion: accumulatedQuaternionRef.current,
@@ -96,14 +107,16 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
       }
     )
 
+    const snapped = usePlayerStore.getState().position
+    playerPhysicsEnterSimulatedMode(body, snapped, finalTransform.quaternion)
+
     isRollingRef.current = false
     rollAngleRef.current = 0
-    applyStorePoseToMesh(mesh)
   }
 
   useFrame((_state, deltaSeconds) => {
-    const mesh = meshRef.current
-    if (!mesh) {
+    const body = bodyRef.current
+    if (!body) {
       return
     }
 
@@ -121,8 +134,11 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
         rollAngleRadians: rollAngleRef.current,
       })
 
-      mesh.position.copy(transform.position)
-      mesh.quaternion.copy(transform.quaternion)
+      playerPhysicsApplyKinematicPose(
+        body,
+        transform.position,
+        transform.quaternion
+      )
 
       setPosition({
         x: transform.position.x,
@@ -131,19 +147,19 @@ export function usePlayerCubeRoll(meshRef: RefObject<Mesh | null>): void {
       })
 
       if (rollAngleRef.current >= HALF_PI - 1e-5) {
-        completeRoll(mesh)
+        completeRoll(body)
       }
 
       return
     }
 
-    applyStorePoseToMesh(mesh)
-
     const queuedRoll = playerKeyboardInputTakeQueuedRollIf(
-      playerCanRollCardinal
+      (direction) =>
+        playerCanRollCardinal(direction) &&
+        playerTryConsumeRollWhenPhysicsReady(body)
     )
     if (queuedRoll) {
-      beginRoll(queuedRoll)
+      beginRoll(body, queuedRoll)
     }
   })
 }
