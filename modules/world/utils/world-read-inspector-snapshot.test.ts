@@ -1,5 +1,6 @@
 import * as worldGameSession from "@modules/world/utils/world-game-session"
 import {
+  worldDetachGameSession,
   worldDisposeGameSessionForTests,
   worldInitGameSession,
 } from "@modules/world/utils/world-game-session"
@@ -34,6 +35,8 @@ describe("worldReadInspectorSnapshot", () => {
     worldInitGameSession()
     const snapshot = worldReadInspectorSnapshot()
     expect(snapshot.voxelRevision).toBeGreaterThan(0)
+    expect(snapshot.sessionGeneration).toBeGreaterThan(0)
+    expect(snapshot.resolvedSpawnTile).toEqual({ tileX: 0, tileZ: 0 })
     expect(snapshot.sessionStatus).toBe("active")
     expect(snapshot.occupiedCellCount).toBe(400)
     expect(snapshot.blockDistribution).toEqual([
@@ -62,6 +65,18 @@ describe("worldReadInspectorSnapshot", () => {
     worldInvalidateInspectorSnapshotCache()
     const rebuilt = worldReadInspectorSnapshot()
     expect(rebuilt.occupiedCellCount).toBe(400)
+  })
+
+  it("invalidates memoized snapshot when session generation changes", () => {
+    const firstSession = worldInitGameSession()
+    const first = worldReadInspectorSnapshot()
+    worldDetachGameSession()
+
+    worldInitGameSession()
+    const second = worldReadInspectorSnapshot()
+    expect(second.sessionGeneration).not.toBe(first.sessionGeneration)
+    expect(second).not.toBe(first)
+    expect(firstSession.getSessionGeneration()).toBe(first.sessionGeneration)
   })
 
   it("reports detached when canvas refs exist without a session", () => {

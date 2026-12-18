@@ -4,6 +4,7 @@ import {
   worldFormatGridVisibility,
   worldFormatMeters,
   worldFormatSessionStatus,
+  worldFormatSpawnRejectReasons,
   worldFormatSpawnTile,
   worldFormatTileBounds,
   worldFormatTileCount,
@@ -32,6 +33,10 @@ describe("world format helpers", () => {
       })
     ).toBe("X -9…9, Z -9…9")
     expect(worldFormatSpawnTile({ tileX: 0, tileZ: 0 })).toBe("(0, 0)")
+    expect(worldFormatSpawnRejectReasons([])).toBe("—")
+    expect(worldFormatSpawnRejectReasons(["missing-support"])).toBe(
+      "missing-support"
+    )
     expect(
       worldFormatFloorCoverage({
         playableTileCount: 400,

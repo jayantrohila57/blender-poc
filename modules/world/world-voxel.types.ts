@@ -1,4 +1,5 @@
 import type { VoxelBlockId, VoxelCellCoord, VoxelFaceId } from "@modules/voxel"
+import type { WorldSessionSpawnState } from "@modules/world/world-spawn.types"
 
 /** Effective block at a lattice cell (`air` when nothing is stored). */
 export type WorldVoxelCellSnapshot = {
@@ -56,5 +57,7 @@ export type WorldVoxelVolume = {
 export type WorldGameSession = {
   readonly volume: WorldVoxelVolume
   getRevision(): number
+  getSessionGeneration(): number
+  getSpawnState(): WorldSessionSpawnState
   createSnapshot(): WorldVoxelSnapshot
 }

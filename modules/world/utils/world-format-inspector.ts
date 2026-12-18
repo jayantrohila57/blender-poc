@@ -37,6 +37,15 @@ export function worldFormatSpawnTile(tile: {
   return `(${tile.tileX}, ${tile.tileZ})`
 }
 
+export function worldFormatSpawnRejectReasons(
+  reasons: readonly string[]
+): string {
+  if (reasons.length === 0) {
+    return "—"
+  }
+  return reasons.join(", ")
+}
+
 export function worldFormatFloorCoverage(coverage: {
   playableTileCount: number
   floorOccupiedTileCount: number

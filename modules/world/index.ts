@@ -15,6 +15,9 @@ export {
   worldTileIsInsidePlayableBounds,
 } from "@modules/world/utils/world-derive-playable-tile-bounds"
 export { worldDeriveTileCount } from "@modules/world/utils/world-derive-tile-count"
+export { worldDeriveRestingWorldPositionForTile } from "@modules/world/utils/world-derive-resting-world-position-for-tile"
+export { worldEnumeratePlayableTiles } from "@modules/world/utils/world-enumerate-playable-tiles"
+export { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
 export {
   worldAttachGameSession,
   worldCreateGameSession,
@@ -52,6 +55,7 @@ export {
   worldTileToSpawnBodyCellCoord,
 } from "@modules/world/utils/world-tile-floor-cell"
 export { worldValidatePlayerSpawnClearance } from "@modules/world/utils/world-validate-spawn-clearance"
+export { worldValidateSpawnTile } from "@modules/world/utils/world-validate-spawn-tile"
 export { worldWriteInstanceMatrix } from "@modules/world/utils/world-write-instance-matrix"
 export {
   WORLD_DEFAULT_FLOOR_BLOCK_ID,

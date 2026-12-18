@@ -1,5 +1,8 @@
 import { PLAYER_WORLD } from "@modules/player/player.constants"
-import { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
+import {
+  playerResolveRestingWorldPositionForTile,
+  playerRestingWorldPositionForTile,
+} from "@modules/player/utils/player-resting-world-position"
 import {
   worldDisposeGameSessionForTests,
   worldInitGameSession,
@@ -29,6 +32,15 @@ describe("playerRestingWorldPositionForTile", () => {
     expect(
       playerRestingWorldPositionForTile({ tileX: 99, tileZ: 99 }).y
     ).toBe(PLAYER_WORLD.initialPosition.y)
+  })
+
+  it("exposes unsupported resting resolution explicitly", () => {
+    worldInitGameSession()
+    const resolved = playerResolveRestingWorldPositionForTile({
+      tileX: 99,
+      tileZ: 99,
+    })
+    expect(resolved.kind).toBe("unsupported")
   })
 
   it("uses an active global session when attached", () => {

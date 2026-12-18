@@ -9,6 +9,7 @@ export { usePlayerKeyboardInputListeners } from "@modules/player/hooks/player-us
 export { usePlayerLogicalMotionSync } from "@modules/player/hooks/player-use-logical-motion-sync"
 export { usePlayerPhysicsSimulation } from "@modules/player/hooks/player-use-physics-simulation"
 export { usePlayerSpawnGroundSnap } from "@modules/player/hooks/player-use-spawn-ground-snap"
+export { usePlayerWorldSessionInit } from "@modules/player/hooks/player-use-world-session-init"
 export { usePlayerTouchInputListeners } from "@modules/player/hooks/player-use-touch-input-listeners"
 export { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
 export { PLAYER_WORLD } from "@modules/player/player.constants"
@@ -44,6 +45,7 @@ export type {
   PlayerTouchPadVisibilityMode,
 } from "@modules/player/player-input-preferences.types"
 export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
+export { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
 export {
   PLAYER_TOUCH_DIRECTION_LABELS,
   PLAYER_TOUCH_DIRECTION_TEST_IDS,

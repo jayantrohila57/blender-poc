@@ -29,7 +29,11 @@
 
 | Symbol | Role |
 | ------ | ---- |
-| `worldInitGameSession` | Idempotent runtime init — seeded 20×20 floor (400 cells), spawn clearance |
+| `worldAttachGameSession` / `worldDetachGameSession` | Ref-counted canvas session (Strict Mode safe) |
+| `worldResolveSessionSpawn` | Configured tile → validation → deterministic fallback → `resolvedTile` |
+| `worldValidateSpawnTile` | Support, bounds, body/headroom, resting-height checks |
+| `WorldGameSession.getSpawnState` | Refreshed when volume revision changes |
+| `WorldGameSession.getSessionGeneration` | Bumps on each new session instance (remount identity) |
 | `worldPeekGameSession` / `worldGetGameSession` | Read the active session |
 | `worldCreateIsolatedGameSession` | Tests / tooling — does not replace the global session |
 | `WorldVoxelVolume.getRevision` / `subscribe` / `createSnapshot` | Change tracking; no-op writes do not bump revision |

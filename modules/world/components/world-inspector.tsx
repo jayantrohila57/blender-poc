@@ -72,8 +72,18 @@ export function WorldInspector() {
                 value: worldFormatTileBounds(snapshot.playableTileBounds),
               },
               {
-                label: "Spawn tile",
-                value: worldFormatSpawnTile(snapshot.spawnTile),
+                label: "Configured spawn",
+                value: worldFormatSpawnTile(snapshot.configuredSpawnTile),
+              },
+              {
+                label: "Resolved spawn",
+                value: snapshot.resolvedSpawnTile
+                  ? worldFormatSpawnTile(snapshot.resolvedSpawnTile)
+                  : "—",
+              },
+              {
+                label: "Spawn fallback",
+                value: snapshot.spawnUsedFallback ? "Yes" : "No",
               },
               ...(snapshot.floorCoverage
                 ? [
@@ -97,6 +107,13 @@ export function WorldInspector() {
               {
                 label: "Canvas refs",
                 value: String(snapshot.sessionAttachCount),
+              },
+              {
+                label: "Generation",
+                value:
+                  snapshot.sessionGeneration === null
+                    ? "—"
+                    : String(snapshot.sessionGeneration),
               },
               {
                 label: "Revision",

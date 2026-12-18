@@ -60,3 +60,26 @@ export function playerFormatTraversalEligible(eligible: boolean | null): string 
 export function playerFormatDurationMs(ms: number): string {
   return `${ms.toFixed(2)} ms`
 }
+
+export function playerFormatTileRestingSupported(
+  supported: boolean | null
+): string {
+  if (supported === null) {
+    return "—"
+  }
+  return supported ? "Yes" : "No"
+}
+
+export function playerFormatSpawnRecoveryStatus(
+  status: string | null
+): string {
+  if (!status || status === "none") {
+    return "—"
+  }
+  const labels: Record<string, string> = {
+    applied: "Recovered to spawn",
+    "no-valid-tile": "No valid spawn",
+    "skipped-active-roll": "Skipped (rolling)",
+  }
+  return labels[status] ?? status
+}

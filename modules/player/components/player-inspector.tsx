@@ -17,9 +17,11 @@ import {
   playerFormatMovementState,
   playerFormatRollValidationAccepted,
   playerFormatRollValidationReason,
+  playerFormatSpawnRecoveryStatus,
   playerFormatSpeedMetersPerSecond,
   playerFormatSupportTopYMeters,
   playerFormatTileCoordinate,
+  playerFormatTileRestingSupported,
   playerFormatTraversalEligible,
 } from "@modules/player/utils/player-format-inspector"
 import { playerReadIsometricWasdMapping } from "@modules/player/utils/player-read-isometric-wasd-mapping"
@@ -28,6 +30,10 @@ import {
   playerPeekRollValidationDiagnostic,
   playerSubscribeRollValidationDiagnostics,
 } from "@modules/player/utils/player-roll-validation-diagnostics"
+import {
+  playerPeekSpawnRecoveryDiagnostic,
+  playerSubscribeSpawnRecoveryDiagnostics,
+} from "@modules/player/utils/player-spawn-recovery-diagnostics"
 import {
   worldPeekInspectorSnapshotRevision,
   worldSubscribeInspectorSnapshot,
@@ -40,6 +46,7 @@ const PLAYER_INSPECTOR_SECTIONS = [
   "movement",
   "traversal",
   "roll-validation",
+  "spawn-recovery",
   "controls",
 ] as const
 
@@ -65,6 +72,12 @@ export function PlayerInspector() {
     playerSubscribeRollValidationDiagnostics,
     playerPeekRollValidationDiagnostic,
     playerPeekRollValidationDiagnostic
+  )
+
+  const recoveryDiagnostic = useSyncExternalStore(
+    playerSubscribeSpawnRecoveryDiagnostics,
+    playerPeekSpawnRecoveryDiagnostic,
+    playerPeekSpawnRecoveryDiagnostic
   )
 
   const traversal = playerReadTraversalInspectorSnapshot({
@@ -150,9 +163,15 @@ export function PlayerInspector() {
           <InspectorPropertyGrid
             items={[
               {
-                label: "Support top Y",
+                label: "Support top Y (cube)",
                 value: playerFormatSupportTopYMeters(
                   traversal.supportTopYMeters
+                ),
+              },
+              {
+                label: "Tile rest valid",
+                value: playerFormatTileRestingSupported(
+                  traversal.currentTileRestingSupported
                 ),
               },
               {
@@ -212,6 +231,28 @@ export function PlayerInspector() {
                 label: "Subdivisions",
                 value: rollDiagnostic
                   ? String(rollDiagnostic.stats.subdivisionCount)
+                  : "—",
+              },
+            ]}
+          />
+        </InspectorAccordionSection>
+
+        <InspectorAccordionSection
+          title="Spawn recovery"
+          value="spawn-recovery"
+        >
+          <InspectorPropertyGrid
+            items={[
+              {
+                label: "Last status",
+                value: playerFormatSpawnRecoveryStatus(
+                  recoveryDiagnostic?.status ?? null
+                ),
+              },
+              {
+                label: "World revision",
+                value: recoveryDiagnostic
+                  ? String(recoveryDiagnostic.worldRevision)
                   : "—",
               },
             ]}

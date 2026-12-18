@@ -13,7 +13,7 @@ describe("worldValidatePlayerSpawnClearance", () => {
   it("rejects missing floor under spawn", () => {
     const volume = createWorldVoxelVolume()
     expect(() => worldValidatePlayerSpawnClearance(volume)).toThrow(
-      /no floor voxel/
+      /missing-support/
     )
   })
 
@@ -22,7 +22,7 @@ describe("worldValidatePlayerSpawnClearance", () => {
     worldSeedFlatPlayfieldFloor(volume)
     volume.placeBlock({ cellX: 0, cellY: 0, cellZ: 0 }, "stone")
     expect(() => worldValidatePlayerSpawnClearance(volume)).toThrow(
-      /body cell must be air/
+      /body-blocked/
     )
   })
 })

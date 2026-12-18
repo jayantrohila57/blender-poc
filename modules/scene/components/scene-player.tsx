@@ -2,17 +2,18 @@
 
 import {
   PLAYER_PHYSICS,
-  PLAYER_WORLD,
-  playerInputPreferencesLoadFromStorage,
   usePlayerCubeRoll,
   usePlayerGamepadInputListeners,
   usePlayerKeyboardInputListeners,
   usePlayerLogicalMotionSync,
-  usePlayerSpawnGroundSnap,
-  usePlayerStore,
+  usePlayerWorldSessionInit,
   usePlayerTouchInputListeners,
+  usePlayerStore,
+  playerInputPreferencesLoadFromStorage,
+  playerRestingWorldPositionForTile,
 } from "@modules/player"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
+import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { SCENE_CANVAS_ROOT_ID } from "@modules/scene/scene.constants"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
@@ -31,6 +32,15 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   const bodyRef = useRef<RapierRigidBody>(null)
   const materialRef = useRef<MeshLambertMaterial>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
+  const session = useSceneWorldSession()
+  const { colliderCount, hasVoxelFloor } = useSceneWorldVoxelSync()
+  const floorCollidersReady = hasVoxelFloor && colliderCount > 0
+  const resolvedSpawnTile = session.getSpawnState().resolvedTile
+  const spawnResolved = resolvedSpawnTile !== null
+  const spawnPosition = resolvedSpawnTile
+    ? playerRestingWorldPositionForTile(resolvedSpawnTile)
+    : { x: 0, y: 0.5, z: 0 }
+
   useEffect(() => {
     playerInputPreferencesLoadFromStorage()
   }, [])
@@ -40,8 +50,8 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
   usePlayerGamepadInputListeners()
   usePlayerCubeRoll(bodyRef)
   usePlayerLogicalMotionSync()
-  const { colliderCount, hasVoxelFloor } = useSceneWorldVoxelSync()
-  usePlayerSpawnGroundSnap(bodyRef, hasVoxelFloor && colliderCount > 0)
+  usePlayerWorldSessionInit(bodyRef, session, floorCollidersReady)
+
   const movementState = usePlayerStore((state) => state.movementState)
   const tilePosition = usePlayerStore((state) => state.tilePosition)
 
@@ -72,17 +82,17 @@ export function ScenePlayer({ color }: ScenePlayerProps) {
     materialRef.current.color.setStyle(color)
   }, [color])
 
+  if (!spawnResolved || !floorCollidersReady) {
+    return null
+  }
+
   return (
     <RigidBody
       angularDamping={PLAYER_PHYSICS.angularDamping}
       colliders={false}
       linearDamping={PLAYER_PHYSICS.linearDamping}
       mass={PLAYER_PHYSICS.massKilograms}
-      position={[
-        PLAYER_WORLD.initialPosition.x,
-        PLAYER_WORLD.initialPosition.y,
-        PLAYER_WORLD.initialPosition.z,
-      ]}
+      position={[spawnPosition.x, spawnPosition.y, spawnPosition.z]}
       ref={bodyRef}
       type="kinematicPosition"
     >

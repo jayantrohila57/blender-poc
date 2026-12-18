@@ -3,34 +3,48 @@ import type {
   PlayerTilePosition,
 } from "@modules/player/player.types"
 import { playerTileToWorldPosition } from "@modules/player/utils/player-tile-world-coordinates"
-import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import {
   worldAcquireRollValidationContext,
+  worldDeriveRestingWorldPositionForTile,
   worldPeekGameSession,
-  worldQueryTileSupportTopYMeters,
 } from "@modules/world"
 
-/** Cube centre on a tile, with Y from voxel support when a session is active. */
-export function playerRestingWorldPositionForTile(
+export type PlayerRestingWorldPosition =
+  | { kind: "supported"; position: PlayerPosition }
+  | { kind: "unsupported"; nominalPosition: PlayerPosition }
+
+export function playerResolveRestingWorldPositionForTile(
   tile: PlayerTilePosition
-): PlayerPosition {
-  const nominal = playerTileToWorldPosition(tile)
+): PlayerRestingWorldPosition {
   const session = worldPeekGameSession()
   if (!session) {
-    return nominal
+    return {
+      kind: "unsupported",
+      nominalPosition: playerTileToWorldPosition(tile),
+    }
   }
 
-  const supportTopYMeters = worldQueryTileSupportTopYMeters(
+  const derived = worldDeriveRestingWorldPositionForTile(
     worldAcquireRollValidationContext(session),
     tile
   )
-  if (supportTopYMeters === null) {
-    return nominal
+
+  if (derived.kind === "unsupported") {
+    return {
+      kind: "unsupported",
+      nominalPosition: derived.nominalPosition,
+    }
   }
 
-  return {
-    x: nominal.x,
-    y: supportTopYMeters + VOXEL_CUBE_BODY.cubeHalfExtentMeters,
-    z: nominal.z,
-  }
+  return { kind: "supported", position: derived.position }
+}
+
+/** Resting centre when supported; nominal tile height when unsupported (not a valid rest). */
+export function playerRestingWorldPositionForTile(
+  tile: PlayerTilePosition
+): PlayerPosition {
+  const resolved = playerResolveRestingWorldPositionForTile(tile)
+  return resolved.kind === "supported"
+    ? resolved.position
+    : resolved.nominalPosition
 }

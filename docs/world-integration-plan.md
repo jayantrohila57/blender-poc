@@ -479,17 +479,22 @@ sequenceDiagram
 
 ### Phase 07.6 — Spawn and level bounds
 
-**Scope:** Valid spawn on seeded topology; edge cases at playfield limits.
+**Scope:** Authoritative session spawn resolution, playable bounds, idle recovery when rest becomes invalid, and inspector visibility — without changing roll speed, camera, or voxel coordinates.
 
 **Tasks**
 
-- Validate spawn tile has support and headroom in volume query API.
-- Regression tests for all four horizontal edges and invalid spawn rejection.
+- `worldResolveSessionSpawn` + `worldValidateSpawnTile`: support, body clearance, headroom, playable bounds, uneven-rest rejection; deterministic fallback scan (`worldEnumeratePlayableTiles`).
+- `WorldGameSession.getSpawnState()` refreshed on volume revision; `getSessionGeneration()` for canvas remounts.
+- Player init from resolved spawn after voxel colliders sync (`usePlayerWorldSessionInit`); recovery teleports to refreshed spawn when idle tile invalid (`playerApplySpawnRecovery`); kinematic idle hold skips unsupported tiles (`playerPhysicsMaybeHoldIdleGroundPose`).
+- Inspector: configured vs resolved spawn, fallback flag, session generation + revision cache keys; player tile-rest validity and recovery diagnostics.
+- Vitest (100% scoped), Rapier spawn/collider integration, E2E spawn + support-loss recovery.
 
 **Acceptance criteria**
 
-- [ ] Initial spawn matches flat-world milestone (camera roll behavior unchanged).
-- [ ] Illegal spawns fail fast in dev/fixture paths.
+- [x] Initial spawn matches flat-world milestone (`(0, 0)` on seeded floor); camera and roll behavior unchanged.
+- [x] Illegal configured spawns fall back deterministically; empty worlds yield `resolvedTile: null` (seeded create throws).
+- [x] Idle player does not kinematic-hold over missing support; revision triggers recovery when not rolling.
+- [x] Inspector reflects spawn resolution, rest validity, and last recovery status.
 
 ---
 

@@ -3,6 +3,7 @@ import type {
   PlayerPosition,
   PlayerTilePosition,
 } from "@modules/player/player.types"
+import { playerEvaluateTileRestingValidity } from "@modules/player/utils/player-evaluate-tile-resting-validity"
 import {
   playerPeekActiveRollTargetTile,
   playerPeekRollValidationDiagnostic,
@@ -21,9 +22,11 @@ const quaternionScratch = new Quaternion()
 
 export type PlayerTraversalInspectorSnapshot = {
   targetTile: PlayerTilePosition | null
+  currentTileRestingSupported: boolean | null
   supportTopYMeters: number | null
   targetTraversalEligible: boolean | null
   worldRevision: number | null
+  sessionGeneration: number | null
 }
 
 export function playerReadTraversalInspectorSnapshot({
@@ -44,9 +47,11 @@ export function playerReadTraversalInspectorSnapshot({
   if (!session) {
     return {
       targetTile,
+      currentTileRestingSupported: null,
       supportTopYMeters: null,
       targetTraversalEligible: null,
       worldRevision: null,
+      sessionGeneration: null,
     }
   }
 
@@ -69,6 +74,11 @@ export function playerReadTraversalInspectorSnapshot({
     cubeMinY
   )
 
+  const restingValidity = playerEvaluateTileRestingValidity(
+    tilePosition,
+    session
+  )
+
   const probeTile = targetTile ?? tilePosition
   const targetTraversalEligible = worldQueryTileTraversalEligible(
     context,
@@ -77,8 +87,10 @@ export function playerReadTraversalInspectorSnapshot({
 
   return {
     targetTile,
+    currentTileRestingSupported: restingValidity.supported,
     supportTopYMeters,
     targetTraversalEligible,
     worldRevision: session.getRevision(),
+    sessionGeneration: session.getSessionGeneration(),
   }
 }

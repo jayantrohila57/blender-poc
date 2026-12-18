@@ -8,14 +8,15 @@ import {
   playerKinematicsSampleSpeed,
 } from "@modules/player/utils/player-kinematics-sampler"
 import { playerMovementIsScriptedPhase } from "@modules/player/utils/player-movement-gate"
+import { playerPhysicsApplyIdleSupportRecovery } from "@modules/player/utils/player-physics-idle-recovery-step"
+import { playerPhysicsMaybeHoldIdleGroundPose } from "@modules/player/utils/player-physics-idle-hold"
 import {
   playerPhysicsCanBeginControlledRoll,
-  playerPhysicsHoldGroundedIdlePose,
   playerPhysicsReadPosition,
 } from "@modules/player/utils/player-physics-rigid-body"
 import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import type { RapierRigidBody } from "@workspace/three"
-import { Quaternion, useAfterPhysicsStep } from "@workspace/three"
+import { useAfterPhysicsStep } from "@workspace/three"
 import type { RefObject } from "react"
 
 const fixedDeltaSeconds = PHYSICS_WORLD.fixedTimestepSeconds
@@ -41,16 +42,14 @@ export function usePlayerPhysicsSimulation(
 
     if (movementState === "idle") {
       const { position, orientationQuaternion } = usePlayerStore.getState()
-      playerPhysicsHoldGroundedIdlePose(
+      const held = playerPhysicsMaybeHoldIdleGroundPose(
         body,
         position,
-        new Quaternion(
-          orientationQuaternion.x,
-          orientationQuaternion.y,
-          orientationQuaternion.z,
-          orientationQuaternion.w
-        )
+        orientationQuaternion
       )
+      if (!held) {
+        playerPhysicsApplyIdleSupportRecovery(body)
+      }
       return
     }
 

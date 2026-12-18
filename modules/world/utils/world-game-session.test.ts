@@ -16,7 +16,8 @@ import {
   WORLD_DEFAULT_SPAWN_TILE,
   WORLD_FLOOR_CELL_Y,
 } from "@modules/world/world.constants"
-import { afterEach, describe, expect, it } from "vitest"
+import * as resolveSpawn from "@modules/world/utils/world-resolve-session-spawn"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 describe("world game session lifecycle", () => {
   afterEach(() => {
@@ -47,6 +48,10 @@ describe("world game session lifecycle", () => {
   it("initializes a seeded session on first attach", () => {
     const session = worldAttachGameSession()
     expect(session.getRevision()).toBeGreaterThan(0)
+    expect(session.getSessionGeneration()).toBeGreaterThan(0)
+    expect(session.getSpawnState().resolvedTile).toEqual(
+      WORLD_DEFAULT_SPAWN_TILE
+    )
     expect(
       session.volume.getBlockId({
         cellX: WORLD_DEFAULT_SPAWN_TILE.tileX,
@@ -125,5 +130,23 @@ describe("world game session lifecycle", () => {
     const session = worldCreateGameSession({ seedFloor: false })
     expect(session.getRevision()).toBe(0)
     expect(session.createSnapshot().occupiedCells).toEqual([])
+  })
+
+  it("throws when a seeded playfield resolves no spawn tile", () => {
+    vi.spyOn(resolveSpawn, "worldResolveSessionSpawn").mockReturnValue({
+      configuredTile: WORLD_DEFAULT_SPAWN_TILE,
+      resolvedTile: null,
+      usedFallback: true,
+      validation: { valid: false, reasons: ["missing-support"] },
+      playableTileBounds: {
+        minTileX: -10,
+        maxTileX: 10,
+        minTileZ: -10,
+        maxTileZ: 10,
+      },
+    })
+
+    expect(() => worldCreateGameSession()).toThrow(/No valid spawn tile/)
+    vi.restoreAllMocks()
   })
 })

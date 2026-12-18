@@ -7,17 +7,17 @@ import {
   VOXEL_UNIT,
   voxelTileToWorldPosition,
 } from "@modules/voxel"
+import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world"
 
 export const PLAYER_WORLD = {
   sizeMeters: VOXEL_UNIT.cubeFootprintMeters,
   rollDistanceMeters: VOXEL_CUBE_BODY.rollDistanceMeters,
   cubeHalfExtentMeters: VOXEL_CUBE_BODY.cubeHalfExtentMeters,
-  initialTile: { tileX: 0, tileZ: 0 } satisfies PlayerTilePosition,
-  /** Derived from initial tile — do not diverge from grid math. */
-  initialPosition: voxelTileToWorldPosition({
-    tileX: 0,
-    tileZ: 0,
-  }) satisfies PlayerPosition,
+  initialTile: WORLD_DEFAULT_SPAWN_TILE satisfies PlayerTilePosition,
+  /** Nominal centre before world session spawn resolution. */
+  initialPosition: voxelTileToWorldPosition(
+    WORLD_DEFAULT_SPAWN_TILE
+  ) satisfies PlayerPosition,
   idleSpeedThresholdMetersPerSecond: 0.01,
   moveSpeedMetersPerSecond: 6,
 } as const

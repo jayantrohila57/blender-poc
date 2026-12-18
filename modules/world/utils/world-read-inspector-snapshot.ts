@@ -13,13 +13,16 @@ import {
   worldPeekGameSession,
   worldPeekGameSessionAttachCount,
 } from "@modules/world/utils/world-game-session"
-import {
-  WORLD_DEFAULT_SPAWN_TILE,
-  WORLD_LAYOUT,
-} from "@modules/world/world.constants"
+import { WORLD_LAYOUT } from "@modules/world/world.constants"
+import type {
+  WorldSessionSpawnState,
+  WorldSpawnRejectReason,
+} from "@modules/world/world-spawn.types"
 
 export type WorldInspectorSessionStatus =
-  "uninitialized" | "detached" | "active"
+  | "uninitialized"
+  | "detached"
+  | "active"
 
 export type WorldInspectorSnapshot = {
   widthMeters: number
@@ -29,16 +32,21 @@ export type WorldInspectorSnapshot = {
   gridVisible: boolean
   sessionStatus: WorldInspectorSessionStatus
   sessionAttachCount: number
+  sessionGeneration: number | null
   voxelRevision: number | null
   occupiedCellCount: number | null
   blockDistribution: WorldInspectorBlockDistributionEntry[] | null
   playableTileBounds: WorldPlayableTileBounds
   floorCoverage: WorldInspectorFloorCoverage | null
-  spawnTile: VoxelTileCoord
+  configuredSpawnTile: VoxelTileCoord
+  resolvedSpawnTile: VoxelTileCoord | null
+  spawnUsedFallback: boolean
+  spawnRejectReasons: readonly WorldSpawnRejectReason[]
   boundaryColliderCount: number
 }
 
 type CachedVolumeMetrics = {
+  sessionGeneration: number
   revision: number
   occupiedCellCount: number
   blockDistribution: WorldInspectorBlockDistributionEntry[]
@@ -55,7 +63,11 @@ function worldReadCachedVolumeMetrics(): CachedVolumeMetrics | null {
   }
 
   const revision = session.getRevision()
-  if (cachedVolumeMetrics?.revision === revision) {
+  const sessionGeneration = session.getSessionGeneration()
+  if (
+    cachedVolumeMetrics?.revision === revision &&
+    cachedVolumeMetrics.sessionGeneration === sessionGeneration
+  ) {
     return cachedVolumeMetrics
   }
 
@@ -72,6 +84,7 @@ function worldReadCachedVolumeMetrics(): CachedVolumeMetrics | null {
   }
 
   cachedVolumeMetrics = {
+    sessionGeneration,
     revision,
     occupiedCellCount,
     blockDistribution,
@@ -93,7 +106,32 @@ function worldDeriveInspectorSessionStatus(): WorldInspectorSessionStatus {
   return "active"
 }
 
+function worldPeekSpawnStateForInspector(): WorldSessionSpawnState | null {
+  return worldPeekGameSession()?.getSpawnState() ?? null
+}
+
+function worldInspectorSnapshotCacheKey(): string {
+  const attachCount = worldPeekGameSessionAttachCount()
+  const session = worldPeekGameSession()
+  const spawn = worldPeekSpawnStateForInspector()
+  const volumeMetrics = worldReadCachedVolumeMetrics()
+
+  return [
+    worldDeriveInspectorSessionStatus(),
+    attachCount,
+    session?.getSessionGeneration() ?? "none",
+    volumeMetrics?.revision ?? "none",
+    spawn?.configuredTile.tileX ?? "x",
+    spawn?.configuredTile.tileZ ?? "z",
+    spawn?.resolvedTile?.tileX ?? "rx",
+    spawn?.resolvedTile?.tileZ ?? "rz",
+    spawn?.usedFallback ?? false,
+    spawn?.validation.reasons.join(",") ?? "",
+  ].join("|")
+}
+
 let cachedInspectorSnapshot: WorldInspectorSnapshot | null = null
+let cachedInspectorSnapshotKey: string | null = null
 
 /** @internal Test isolation */
 export function worldResetInspectorVolumeMetricsCacheForTests(): void {
@@ -104,12 +142,15 @@ export function worldResetInspectorVolumeMetricsCacheForTests(): void {
 /** Drops the memoized object returned from `worldReadInspectorSnapshot`. */
 export function worldInvalidateInspectorSnapshotCache(): void {
   cachedInspectorSnapshot = null
+  cachedInspectorSnapshotKey = null
 }
 
 function worldBuildInspectorSnapshot(): WorldInspectorSnapshot {
   const { widthMeters, depthMeters, tileSizeMeters, gridVisible } = WORLD_LAYOUT
   const volumeMetrics = worldReadCachedVolumeMetrics()
   const playableTileBounds = worldDerivePlayableTileBounds()
+  const spawnState = worldPeekSpawnStateForInspector()
+  const session = worldPeekGameSession()
 
   return {
     widthMeters,
@@ -119,21 +160,27 @@ function worldBuildInspectorSnapshot(): WorldInspectorSnapshot {
     gridVisible,
     sessionStatus: worldDeriveInspectorSessionStatus(),
     sessionAttachCount: worldPeekGameSessionAttachCount(),
+    sessionGeneration: session?.getSessionGeneration() ?? null,
     voxelRevision: volumeMetrics?.revision ?? null,
     occupiedCellCount: volumeMetrics?.occupiedCellCount ?? null,
     blockDistribution: volumeMetrics?.blockDistribution ?? null,
     playableTileBounds,
     floorCoverage: volumeMetrics?.floorCoverage ?? null,
-    spawnTile: WORLD_DEFAULT_SPAWN_TILE,
+    configuredSpawnTile: spawnState?.configuredTile ?? { tileX: 0, tileZ: 0 },
+    resolvedSpawnTile: spawnState?.resolvedTile ?? null,
+    spawnUsedFallback: spawnState?.usedFallback ?? false,
+    spawnRejectReasons: spawnState?.validation.reasons ?? [],
     boundaryColliderCount: worldDeriveBoundaryColliderCount(),
   }
 }
 
 export function worldReadInspectorSnapshot(): WorldInspectorSnapshot {
-  if (cachedInspectorSnapshot) {
+  const cacheKey = worldInspectorSnapshotCacheKey()
+  if (cachedInspectorSnapshot && cachedInspectorSnapshotKey === cacheKey) {
     return cachedInspectorSnapshot
   }
 
+  cachedInspectorSnapshotKey = cacheKey
   cachedInspectorSnapshot = worldBuildInspectorSnapshot()
   return cachedInspectorSnapshot
 }

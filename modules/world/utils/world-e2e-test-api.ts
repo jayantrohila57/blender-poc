@@ -7,7 +7,9 @@ function worldE2eEnabled(): boolean {
 
 export type WorldE2eTestApi = {
   placeBlock(cell: VoxelCellCoord, blockId: VoxelBlockId): void
+  removeBlock(cell: VoxelCellCoord): boolean
   getRevision(): number
+  getSpawnState(): ReturnType<WorldGameSession["getSpawnState"]>
 }
 
 declare global {
@@ -25,8 +27,14 @@ export function worldBindE2eTestApi(session: WorldGameSession): () => void {
     placeBlock(cell, blockId) {
       session.volume.placeBlock(cell, blockId)
     },
+    removeBlock(cell) {
+      return session.volume.removeBlock(cell)
+    },
     getRevision() {
       return session.getRevision()
+    },
+    getSpawnState() {
+      return session.getSpawnState()
     },
   }
 

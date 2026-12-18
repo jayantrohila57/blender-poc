@@ -34,7 +34,9 @@ describe("playerReadTraversalInspectorSnapshot", () => {
     })
 
     expect(snapshot.worldRevision).toBeGreaterThan(0)
+    expect(snapshot.sessionGeneration).toBeGreaterThan(0)
     expect(snapshot.supportTopYMeters).toBe(0)
+    expect(snapshot.currentTileRestingSupported).toBe(true)
     expect(snapshot.targetTraversalEligible).toBe(true)
   })
 

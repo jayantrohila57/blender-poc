@@ -1,9 +1,9 @@
 import { worldNotifyInspectorSnapshotChanged } from "@modules/world/utils/world-inspector-snapshot-subscribe"
 import { worldResetInspectorVolumeMetricsCacheForTests } from "@modules/world/utils/world-read-inspector-snapshot"
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
+import { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
 import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
-import { worldValidatePlayerSpawnClearance } from "@modules/world/utils/world-validate-spawn-clearance"
 import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world/world.constants"
 import type {
   WorldGameSession,
@@ -15,28 +15,64 @@ import type {
 export type WorldCreateGameSessionOptions = {
   storage?: WorldVoxelStorage
   seedFloor?: boolean
+  configuredSpawnTile?: typeof WORLD_DEFAULT_SPAWN_TILE
 }
+
+let nextSessionGeneration = 0
 
 export function worldCreateGameSession(
   options: WorldCreateGameSessionOptions = {}
 ): WorldGameSession {
-  const { storage = createWorldSparseVoxelStorage(), seedFloor = true } =
-    options
+  const {
+    storage = createWorldSparseVoxelStorage(),
+    seedFloor = true,
+    configuredSpawnTile = WORLD_DEFAULT_SPAWN_TILE,
+  } = options
   const volume = createWorldVoxelVolume(storage)
 
   if (seedFloor) {
     worldSeedFlatPlayfieldFloor(volume)
-    worldValidatePlayerSpawnClearance(volume, WORLD_DEFAULT_SPAWN_TILE)
   }
 
-  return wrapGameSession(volume)
+  const spawnState = worldResolveSessionSpawn(volume, configuredSpawnTile)
+  if (seedFloor && spawnState.resolvedTile === null) {
+    throw new Error("No valid spawn tile on seeded playfield.")
+  }
+
+  return wrapGameSession(volume, spawnState)
 }
 
-function wrapGameSession(volume: WorldVoxelVolume): WorldGameSession {
+function wrapGameSession(
+  volume: WorldVoxelVolume,
+  initialSpawnState: ReturnType<typeof worldResolveSessionSpawn>
+): WorldGameSession {
+  nextSessionGeneration += 1
+  const sessionGeneration = nextSessionGeneration
+  let spawnState = initialSpawnState
+  let spawnStateRevision = volume.getRevision()
+
+  function worldEnsureSpawnStateFresh(): typeof spawnState {
+    const revision = volume.getRevision()
+    if (revision !== spawnStateRevision) {
+      spawnState = worldResolveSessionSpawn(
+        volume,
+        spawnState.configuredTile
+      )
+      spawnStateRevision = revision
+    }
+    return spawnState
+  }
+
   return {
     volume,
     getRevision() {
       return volume.getRevision()
+    },
+    getSessionGeneration() {
+      return sessionGeneration
+    },
+    getSpawnState() {
+      return worldEnsureSpawnStateFresh()
     },
     createSnapshot() {
       return volume.createSnapshot()
@@ -99,6 +135,7 @@ export function worldPeekGameSessionAttachCount(): number {
 export function worldDisposeGameSessionForTests(): void {
   activeGameSession = null
   gameSessionAttachCount = 0
+  nextSessionGeneration = 0
   worldResetInspectorVolumeMetricsCacheForTests()
   worldNotifyInspectorSnapshotChanged()
 }

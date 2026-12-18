@@ -36,11 +36,22 @@ describe("worldBindE2eTestApi", () => {
     const session = worldCreateIsolatedGameSession({ seedFloor: false })
     const unbind = worldBindE2eTestApi(session)
     expect(window.__WORLD_E2E__).toBeDefined()
+    expect(window.__WORLD_E2E__?.getSpawnState().resolvedTile).toBeNull()
+    expect(
+      window.__WORLD_E2E__?.removeBlock({ cellX: 0, cellY: -1, cellZ: 0 })
+    ).toBe(false)
     window.__WORLD_E2E__?.placeBlock({ cellX: 0, cellY: -1, cellZ: 0 }, "grass")
     expect(session.volume.isOccupied({ cellX: 0, cellY: -1, cellZ: 0 })).toBe(
       true
     )
     expect(window.__WORLD_E2E__?.getRevision()).toBe(session.getRevision())
+    expect(window.__WORLD_E2E__?.getSpawnState().resolvedTile).toEqual({
+      tileX: 0,
+      tileZ: 0,
+    })
+    expect(
+      window.__WORLD_E2E__?.removeBlock({ cellX: 0, cellY: -1, cellZ: 0 })
+    ).toBe(true)
     unbind()
     expect(window.__WORLD_E2E__).toBeUndefined()
   })
