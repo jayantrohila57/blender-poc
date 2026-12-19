@@ -1,7 +1,7 @@
 "use client"
 
-import { ShellPageClient } from "@features/app-shell"
 import dynamic from "next/dynamic"
+import { LibraryShellClientLazy } from "@/components/library-shell-client"
 
 const ShellSettingsPage = dynamic(
   () =>
@@ -13,8 +13,8 @@ const ShellSettingsPage = dynamic(
 
 export function SettingsPageClient() {
   return (
-    <ShellPageClient>
+    <LibraryShellClientLazy insetTitle="Settings">
       <ShellSettingsPage />
-    </ShellPageClient>
+    </LibraryShellClientLazy>
   )
 }

@@ -4,13 +4,27 @@ export type {
   AssetCataloguePreviewProps,
   AssetCatalogueProperty,
   AssetCatalogueVariant,
+  AssetPreviewRenderer,
+  AssetProductionRef,
+  AssetVoxelPreviewSpec,
+  LibraryCategorySlug,
+  LibraryNavGroupId,
 } from "./asset-catalogue.types"
 export {
   ASSET_CATALOGUE_CATEGORIES,
   ASSET_CATALOGUE_ENTRIES,
   ASSET_LIBRARY_FEATURE_ENTRIES,
   ASSET_PRODUCTION_ENTRIES,
+  ASSET_VOXEL_BLOCK_ENTRIES,
+  ASSET_VOXEL_ENTRIES,
+  ASSET_VOXEL_MATERIAL_ENTRIES,
+  assetCatalogueCategoryLabel,
   assetCatalogueEntriesByCategory,
   assetCatalogueEntryById,
+  assetCatalogueSearch,
+  LIBRARY_NAV_CATEGORIES,
+  LIBRARY_NAV_GROUPS,
+  libraryCategoriesInGroup,
+  libraryCategoriesWithAssets,
+  libraryCategoryBySlug,
 } from "./asset-catalogue-registry"
-export { ASSET_LIBRARY_CATALOGUE_CATEGORIES } from "./asset-library-catalogue"

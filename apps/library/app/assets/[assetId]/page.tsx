@@ -1,12 +1,12 @@
-import { LibraryAssetPageClient } from "@/app/library-asset-page-client"
+import { redirect } from "next/navigation"
 
-type LibraryAssetPageProps = Readonly<{
+type LegacyAssetPageProps = Readonly<{
   params: Promise<{ assetId: string }>
 }>
 
-export default async function LibraryAssetPage({
+export default async function LegacyLibraryAssetPage({
   params,
-}: LibraryAssetPageProps) {
+}: LegacyAssetPageProps) {
   const { assetId } = await params
-  return <LibraryAssetPageClient assetId={decodeURIComponent(assetId)} />
+  redirect(`/asset/${assetId}`)
 }

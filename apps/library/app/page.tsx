@@ -1,5 +1,5 @@
-import { LibraryHomeClient } from "@/app/library-home-client"
+import { redirect } from "next/navigation"
 
 export default function LibraryHomePage() {
-  return <LibraryHomeClient />
+  redirect("/c/blocks")
 }

@@ -15,6 +15,7 @@
     "@assets/catalogue": "workspace:*",
     "@cube/modules": "workspace:*",
     "@features/app-shell": "workspace:*",
+    "@features/library": "workspace:*",
     "@features/inspector": "workspace:*",
     "@features/property-editor": "workspace:*",
     "@features/workspace-layout": "workspace:*",

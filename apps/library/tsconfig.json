@@ -6,6 +6,7 @@
       "@assets/catalogue": ["../../assets/catalogue/src/index.ts"],
       "@features/app-shell": ["../../features/app-shell/src/index.ts"],
       "@features/header": ["../../features/header/src/index.ts"],
+      "@features/library": ["../../features/library/src/index.ts"],
       "@features/inspector": ["../../features/inspector/src/index.ts"],
       "@features/property-editor": [
         "../../features/property-editor/src/index.ts"
