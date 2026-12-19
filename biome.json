@@ -11,6 +11,8 @@
       "apps/**",
       "packages/**",
       "modules/**",
+      "features/**",
+      "assets/**",
       "biome.json",
       "package.json",
       "turbo.json"
