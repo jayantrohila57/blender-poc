@@ -6,14 +6,14 @@ import type { WorldInspectorFloorCoverage } from "@modules/world/utils/world-der
 import { worldDeriveInspectorFloorCoverage } from "@modules/world/utils/world-derive-inspector-floor-coverage"
 import {
   type WorldPlayableTileBounds,
-  worldDerivePlayableTileBounds,
+  worldGetPlayableTileBounds,
+  worldLayoutForBounds,
 } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldDeriveTileCount } from "@modules/world/utils/world-derive-tile-count"
 import {
   worldPeekGameSession,
   worldPeekGameSessionAttachCount,
 } from "@modules/world/utils/world-game-session"
-import { WORLD_LAYOUT } from "@modules/world/world.constants"
 import type {
   WorldSessionSpawnState,
   WorldSpawnRejectReason,
@@ -48,7 +48,7 @@ type CachedVolumeMetrics = {
   revision: number
   occupiedCellCount: number
   blockDistribution: WorldInspectorBlockDistributionEntry[]
-  floorCoverage: WorldInspectorFloorCoverage
+  floorCoverage: WorldInspectorFloorCoverage | null
 }
 
 let cachedVolumeMetrics: CachedVolumeMetrics | null = null
@@ -69,11 +69,10 @@ function worldReadCachedVolumeMetrics(): CachedVolumeMetrics | null {
     return cachedVolumeMetrics
   }
 
-  const bounds = worldDerivePlayableTileBounds()
   const blockDistribution = worldBuildInspectorBlockDistribution(session.volume)
   const floorCoverage = worldDeriveInspectorFloorCoverage(
     session.volume,
-    bounds
+    session.bounds
   )
 
   let occupiedCellCount = 0
@@ -144,9 +143,10 @@ export function worldInvalidateInspectorSnapshotCache(): void {
 }
 
 function worldBuildInspectorSnapshot(): WorldInspectorSnapshot {
-  const { widthMeters, depthMeters, tileSizeMeters, gridVisible } = WORLD_LAYOUT
+  const playableTileBounds = worldGetPlayableTileBounds()
+  const { widthMeters, depthMeters, tileSizeMeters, gridVisible } =
+    worldLayoutForBounds(playableTileBounds)
   const volumeMetrics = worldReadCachedVolumeMetrics()
-  const playableTileBounds = worldDerivePlayableTileBounds()
   const spawnState = worldPeekSpawnStateForInspector()
   const session = worldPeekGameSession()
 

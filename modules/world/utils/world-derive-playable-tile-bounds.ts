@@ -1,6 +1,11 @@
 import type { VoxelTileCoord } from "@modules/voxel"
 import { VOXEL_UNIT } from "@modules/voxel"
-import { WORLD_LAYOUT } from "@modules/world/world.constants"
+import { worldPeekGameSession } from "@modules/world/utils/world-replace-active-game-session"
+import {
+  WORLD_LAYOUT,
+  WORLD_SESSION_LIMITS,
+} from "@modules/world/world.constants"
+import type { WorldVoxelVolume } from "@modules/world/world-voxel.types"
 
 export type WorldPlayableTileBounds = {
   minTileX: number
@@ -9,10 +14,49 @@ export type WorldPlayableTileBounds = {
   maxTileZ: number
 }
 
+export function worldIsValidCoordinate(value: number): boolean {
+  return (
+    Number.isSafeInteger(value) &&
+    Math.abs(value) <= WORLD_SESSION_LIMITS.maxCoordinate
+  )
+}
+
+export function worldAreValidPlayableBounds(
+  bounds: WorldPlayableTileBounds
+): boolean {
+  return (
+    worldIsValidCoordinate(bounds.minTileX) &&
+    worldIsValidCoordinate(bounds.maxTileX) &&
+    worldIsValidCoordinate(bounds.minTileZ) &&
+    worldIsValidCoordinate(bounds.maxTileZ) &&
+    bounds.minTileX <= bounds.maxTileX &&
+    bounds.minTileZ <= bounds.maxTileZ
+  )
+}
+
+export function worldLayoutForBounds(bounds: WorldPlayableTileBounds) {
+  return {
+    ...WORLD_LAYOUT,
+    widthMeters:
+      (bounds.maxTileX - bounds.minTileX + 1) * WORLD_LAYOUT.tileSizeMeters,
+    depthMeters:
+      (bounds.maxTileZ - bounds.minTileZ + 1) * WORLD_LAYOUT.tileSizeMeters,
+  }
+}
+
+export function worldGetPlayableTileBounds(
+  volume?: WorldVoxelVolume
+): WorldPlayableTileBounds {
+  const session = worldPeekGameSession()
+  return session && (!volume || session.volume === volume)
+    ? session.bounds
+    : worldDerivePlayableTileBounds()
+}
+
 /** Tile indices where the cube center may rest (cube fully inside world width/depth). */
 export function worldDerivePlayableTileBounds(
-  widthMeters = WORLD_LAYOUT.widthMeters,
-  depthMeters = WORLD_LAYOUT.depthMeters,
+  widthMeters: number = WORLD_LAYOUT.widthMeters,
+  depthMeters: number = WORLD_LAYOUT.depthMeters,
   cubeFootprintMeters = VOXEL_UNIT.cubeFootprintMeters,
   tileSizeMeters = WORLD_LAYOUT.tileSizeMeters
 ): WorldPlayableTileBounds {
@@ -34,7 +78,7 @@ export function worldDerivePlayableTileBounds(
 
 export function worldTileIsInsidePlayableBounds(
   tile: VoxelTileCoord,
-  bounds: WorldPlayableTileBounds = worldDerivePlayableTileBounds()
+  bounds: WorldPlayableTileBounds = worldGetPlayableTileBounds()
 ): boolean {
   return (
     tile.tileX >= bounds.minTileX &&
@@ -47,7 +91,7 @@ export function worldTileIsInsidePlayableBounds(
 export function worldCanApplyTileDelta(
   tile: VoxelTileCoord,
   delta: VoxelTileCoord,
-  bounds: WorldPlayableTileBounds = worldDerivePlayableTileBounds()
+  bounds: WorldPlayableTileBounds = worldGetPlayableTileBounds()
 ): boolean {
   const nextTile: VoxelTileCoord = {
     tileX: tile.tileX + delta.tileX,

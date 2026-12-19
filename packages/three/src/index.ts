@@ -35,6 +35,8 @@ export type {
 export {
   ACESFilmicToneMapping,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
   Matrix4,
   MeshLambertMaterial,

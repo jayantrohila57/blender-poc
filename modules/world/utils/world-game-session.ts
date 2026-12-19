@@ -1,8 +1,18 @@
 import type { VoxelTileCoord } from "@modules/voxel"
 import { worldCleanupSessionArtifacts } from "@modules/world/utils/world-cleanup-session-artifacts"
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
+import {
+  type WorldPlayableTileBounds,
+  worldAreValidPlayableBounds,
+  worldDerivePlayableTileBounds,
+  worldIsValidCoordinate,
+} from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldNotifyInspectorSnapshotChanged } from "@modules/world/utils/world-inspector-snapshot-subscribe"
-import { worldNotifyActiveGameSessionChanged } from "@modules/world/utils/world-replace-active-game-session"
+import {
+  worldNotifyActiveGameSessionChanged,
+  worldPeekGameSession,
+  worldSetActiveGameSession,
+} from "@modules/world/utils/world-replace-active-game-session"
 import { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
 import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 import {
@@ -14,7 +24,6 @@ import {
   worldInvokeSessionAfterReplaceHooks,
   worldInvokeSessionBeforeReplaceHooks,
 } from "@modules/world/utils/world-session-replacement-hooks"
-import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world/world.constants"
 import type {
   WorldGameSession,
@@ -26,7 +35,7 @@ import type {
 export type WorldCreateGameSessionOptions = {
   storage?: WorldVoxelStorage
   seedFloor?: boolean
-  configuredSpawnTile?: typeof WORLD_DEFAULT_SPAWN_TILE
+  configuredSpawnTile?: VoxelTileCoord
 }
 
 let nextSessionGeneration = 0
@@ -35,7 +44,7 @@ export function worldCreateGameSession(
   options: WorldCreateGameSessionOptions = {}
 ): WorldGameSession {
   const {
-    storage = createWorldSparseVoxelStorage(),
+    storage,
     seedFloor = true,
     configuredSpawnTile = WORLD_DEFAULT_SPAWN_TILE,
   } = options
@@ -55,9 +64,21 @@ export function worldCreateGameSession(
 
 export function worldCreateGameSessionFromVolume(
   volume: WorldVoxelVolume,
-  configuredSpawnTile: VoxelTileCoord = WORLD_DEFAULT_SPAWN_TILE
+  configuredSpawnTile: VoxelTileCoord = WORLD_DEFAULT_SPAWN_TILE,
+  bounds: WorldPlayableTileBounds = worldDerivePlayableTileBounds()
 ): WorldGameSession {
-  const spawnState = worldResolveSessionSpawn(volume, configuredSpawnTile)
+  if (
+    !worldAreValidPlayableBounds(bounds) ||
+    !worldIsValidCoordinate(configuredSpawnTile.tileX) ||
+    !worldIsValidCoordinate(configuredSpawnTile.tileZ)
+  ) {
+    throw new RangeError("Invalid session bounds or spawn coordinates.")
+  }
+  const spawnState = worldResolveSessionSpawn(
+    volume,
+    { ...configuredSpawnTile },
+    { ...bounds }
+  )
   if (spawnState.resolvedTile === null) {
     throw new Error("No valid spawn tile in loaded volume.")
   }
@@ -70,13 +91,18 @@ function worldWrapGameSession(
 ): WorldGameSession {
   nextSessionGeneration += 1
   const sessionGeneration = nextSessionGeneration
+  const bounds = Object.freeze(initialSpawnState.playableTileBounds)
   let spawnState = initialSpawnState
   let spawnStateRevision = volume.getRevision()
 
   function worldEnsureSpawnStateFresh(): typeof spawnState {
     const revision = volume.getRevision()
     if (revision !== spawnStateRevision) {
-      spawnState = worldResolveSessionSpawn(volume, spawnState.configuredTile)
+      spawnState = worldResolveSessionSpawn(
+        volume,
+        spawnState.configuredTile,
+        bounds
+      )
       spawnStateRevision = revision
     }
     return spawnState
@@ -84,6 +110,7 @@ function worldWrapGameSession(
 
   return {
     volume,
+    bounds,
     getRevision() {
       return volume.getRevision()
     },
@@ -99,7 +126,6 @@ function worldWrapGameSession(
   }
 }
 
-let activeGameSession: WorldGameSession | null = null
 let gameSessionAttachCount = 0
 
 /**
@@ -108,8 +134,10 @@ let gameSessionAttachCount = 0
  */
 export function worldAttachGameSession(): WorldGameSession {
   gameSessionAttachCount += 1
+  let activeGameSession = worldPeekGameSession()
   if (!activeGameSession) {
     activeGameSession = worldCreateGameSession()
+    worldSetActiveGameSession(activeGameSession)
     worldSessionLifecycleOnCanvasAttach(
       activeGameSession.getSessionGeneration()
     )
@@ -125,7 +153,7 @@ export function worldDetachGameSession(): void {
 
   gameSessionAttachCount -= 1
   if (gameSessionAttachCount === 0) {
-    activeGameSession = null
+    worldSetActiveGameSession(null)
     worldCleanupSessionArtifacts()
     worldNotifyActiveGameSessionChanged(null)
     worldSessionLifecycleOnCanvasDetach()
@@ -139,6 +167,7 @@ export type WorldAtomicSessionReplacementRequest =
       kind: "volume"
       volume: WorldVoxelVolume
       configuredSpawnTile: VoxelTileCoord
+      bounds?: WorldPlayableTileBounds
     }
 
 export type WorldAtomicSessionReplacementResult =
@@ -148,6 +177,7 @@ export type WorldAtomicSessionReplacementResult =
 export function worldAttemptAtomicSessionReplacement(
   request: WorldAtomicSessionReplacementRequest
 ): WorldAtomicSessionReplacementResult {
+  const activeGameSession = worldPeekGameSession()
   if (!activeGameSession || gameSessionAttachCount <= 0) {
     return { ok: false, reason: "no-active-session" }
   }
@@ -160,7 +190,8 @@ export function worldAttemptAtomicSessionReplacement(
         ? worldCreateGameSession()
         : worldCreateGameSessionFromVolume(
             request.volume,
-            request.configuredSpawnTile
+            request.configuredSpawnTile,
+            request.bounds
           )
   } catch {
     return { ok: false, reason: "invalid-spawn" }
@@ -180,7 +211,7 @@ export function worldAttemptAtomicSessionReplacement(
   worldInvokeSessionBeforeReplaceHooks()
   worldCleanupSessionArtifacts()
 
-  activeGameSession = nextSession
+  worldSetActiveGameSession(nextSession)
   worldSessionLifecycleEnterPhase("initializing", {
     sessionGeneration: nextSession.getSessionGeneration(),
     blockedReason: "Session initializing",
@@ -197,11 +228,10 @@ export function worldInitGameSession(): WorldGameSession {
   return worldAttachGameSession()
 }
 
-export function worldPeekGameSession(): WorldGameSession | null {
-  return activeGameSession
-}
+export { worldPeekGameSession } from "@modules/world/utils/world-replace-active-game-session"
 
 export function worldGetGameSession(): WorldGameSession {
+  const activeGameSession = worldPeekGameSession()
   if (!activeGameSession) {
     throw new Error(
       "World game session is not initialized. Call worldAttachGameSession() first."

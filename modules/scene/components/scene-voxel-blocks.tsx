@@ -1,67 +1,75 @@
 "use client"
 
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
-import { VOXEL_UNIT } from "@modules/voxel"
-import type { WorldVoxelInstanceBatch } from "@modules/world"
-import type { InstancedMesh } from "@workspace/three"
-import { BoxGeometry, Matrix4, MeshLambertMaterial } from "@workspace/three"
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import type {
+  SceneChunkMaterialGroup,
+  SceneChunkMesh,
+} from "@modules/scene/utils/scene-chunk.types"
+import {
+  BufferAttribute,
+  BufferGeometry,
+  MeshLambertMaterial,
+} from "@workspace/three"
+import { memo, useEffect, useMemo } from "react"
 
-const matrixScratch = new Matrix4()
-
-function createUnitCubeGeometry(): BoxGeometry {
-  const footprint = VOXEL_UNIT.cubeFootprintMeters
-  return new BoxGeometry(footprint, footprint, footprint)
-}
-
-const SHARED_UNIT_BOX = /*#__PURE__*/ createUnitCubeGeometry()
-
-function SceneVoxelInstanceBatch({
-  batch,
-}: Readonly<{ batch: WorldVoxelInstanceBatch }>) {
-  const meshRef = useRef<InstancedMesh>(null)
-
-  const material = useMemo(() => {
-    const isTransparent = batch.opacity < 1
-    return new MeshLambertMaterial({
-      color: batch.color,
-      transparent: isTransparent,
-      opacity: batch.opacity,
-    })
-  }, [batch.color, batch.opacity])
-
-  useEffect(() => {
-    return () => {
-      material.dispose()
-    }
-  }, [material])
-
-  useLayoutEffect(() => {
-    const mesh = meshRef.current
-    if (!mesh || batch.instanceCount === 0) {
-      return
-    }
-
-    for (let index = 0; index < batch.instanceCount; index += 1) {
-      matrixScratch.fromArray(batch.instanceMatrices, index * 16)
-      mesh.setMatrixAt(index, matrixScratch)
-    }
-
-    mesh.instanceMatrix.needsUpdate = true
-    mesh.count = batch.instanceCount
-  }, [batch])
-
-  if (batch.instanceCount === 0) {
-    return null
-  }
+const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
+  mesh,
+  material,
+}: Readonly<{ mesh: SceneChunkMesh; material: MeshLambertMaterial }>) {
+  const geometry = useMemo(() => {
+    const result = new BufferGeometry()
+    result.name = mesh.name
+    result.setAttribute("position", new BufferAttribute(mesh.positions, 3))
+    result.setAttribute("normal", new BufferAttribute(mesh.normals, 3))
+    result.setIndex(new BufferAttribute(mesh.indices, 1))
+    return result
+  }, [mesh])
+  useEffect(() => () => geometry.dispose(), [geometry])
 
   return (
-    <instancedMesh
-      args={[SHARED_UNIT_BOX, material, batch.instanceCount]}
-      frustumCulled={false}
-      ref={meshRef}
+    <mesh
+      name={mesh.name}
+      geometry={geometry}
+      material={material}
+      castShadow={!material.transparent}
+      receiveShadow
       renderOrder={1}
+      userData={{
+        voxelChunk: true,
+        chunkKey: mesh.chunkKey,
+        revision: mesh.revision,
+        materialId: mesh.appearance.materialId,
+      }}
     />
+  )
+})
+
+function SceneVoxelMaterialGroup({
+  batch,
+}: Readonly<{ batch: SceneChunkMaterialGroup }>) {
+  const { color, opacity } = batch.appearance
+  const material = useMemo(
+    () =>
+      new MeshLambertMaterial({
+        color,
+        opacity,
+        transparent: opacity < 1,
+        depthWrite: opacity >= 1,
+      }),
+    [color, opacity]
+  )
+  useEffect(() => () => material.dispose(), [material])
+
+  return (
+    <>
+      {batch.meshes.map((mesh) => (
+        <SceneVoxelChunkMesh
+          key={mesh.chunkKey}
+          mesh={mesh}
+          material={material}
+        />
+      ))}
+    </>
   )
 }
 
@@ -71,7 +79,10 @@ export function SceneVoxelBlocks() {
   return (
     <>
       {batches.map((batch) => (
-        <SceneVoxelInstanceBatch batch={batch} key={batch.batchKey} />
+        <SceneVoxelMaterialGroup
+          batch={batch}
+          key={batch.appearance.batchKey}
+        />
       ))}
     </>
   )

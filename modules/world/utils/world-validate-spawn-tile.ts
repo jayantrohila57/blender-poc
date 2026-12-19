@@ -1,7 +1,7 @@
 import type { VoxelTileCoord } from "@modules/voxel"
 import {
   type WorldPlayableTileBounds,
-  worldDerivePlayableTileBounds,
+  worldGetPlayableTileBounds,
   worldTileIsInsidePlayableBounds,
 } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldQuerySpawnSupport } from "@modules/world/utils/world-query-tile-support"
@@ -14,7 +14,7 @@ import type {
 export function worldValidateSpawnTile(
   context: WorldVoxelRollValidationContext,
   tile: VoxelTileCoord,
-  bounds: WorldPlayableTileBounds = worldDerivePlayableTileBounds()
+  bounds: WorldPlayableTileBounds = worldGetPlayableTileBounds()
 ): WorldSpawnTileValidation {
   const reasons: WorldSpawnRejectReason[] = []
 

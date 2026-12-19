@@ -1,65 +1,68 @@
+import type { VoxelTileCoord } from "@modules/voxel"
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
-import { worldDerivePlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
-import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
-import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import {
-  WORLD_DEFAULT_SPAWN_TILE,
-  WORLD_LAYOUT,
-} from "@modules/world/world.constants"
+  type WorldPlayableTileBounds,
+  worldDerivePlayableTileBounds,
+  worldLayoutForBounds,
+} from "@modules/world/utils/world-derive-playable-tile-bounds"
+import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
+import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world/world.constants"
 import {
   WORLD_SESSION_DOCUMENT_VERSION,
   type WorldSessionDocument,
+  type WorldSessionDocumentCell,
 } from "@modules/world/world-session-document.types"
-import type { WorldGameSession } from "@modules/world/world-voxel.types"
+import type {
+  WorldGameSession,
+  WorldVoxelVolume,
+} from "@modules/world/world-voxel.types"
 
-function worldBuildDocumentFromSnapshot(
-  session: WorldGameSession
+function worldBuildDocument(
+  volume: WorldVoxelVolume,
+  bounds: WorldPlayableTileBounds,
+  configuredSpawnTile: VoxelTileCoord
 ): WorldSessionDocument {
-  const snapshot = session.createSnapshot()
-  const occupiedCells = [...snapshot.occupiedCells]
-    .map(({ cell, blockId }) => ({
-      cellX: cell.cellX,
-      cellY: cell.cellY,
-      cellZ: cell.cellZ,
-      blockId,
-    }))
-    .sort((a, b) => a.cellY - b.cellY || a.cellZ - b.cellZ || a.cellX - b.cellX)
+  const occupiedCells: WorldSessionDocumentCell[] = []
+  volume.forEachOccupiedCell(({ cellX, cellY, cellZ }, blockId) => {
+    occupiedCells.push({ cellX, cellY, cellZ, blockId })
+  })
+  occupiedCells.sort(
+    (a, b) => a.cellY - b.cellY || a.cellZ - b.cellZ || a.cellX - b.cellX
+  )
+  const unloadedChunkKeys = volume
+    .getChunks()
+    .filter((chunk) => !chunk.loaded)
+    .map((chunk) => chunk.key)
+    .sort()
 
   return {
     version: WORLD_SESSION_DOCUMENT_VERSION,
-    layout: { ...WORLD_LAYOUT },
-    playableTileBounds: worldDerivePlayableTileBounds(),
-    configuredSpawnTile: { ...session.getSpawnState().configuredTile },
+    layout: worldLayoutForBounds(bounds),
+    playableTileBounds: { ...bounds },
+    configuredSpawnTile: { ...configuredSpawnTile },
     occupiedCells,
+    ...(unloadedChunkKeys.length ? { unloadedChunkKeys } : {}),
   }
 }
 
 export function worldSerializeSessionDocument(
   session: WorldGameSession
 ): WorldSessionDocument {
-  return worldBuildDocumentFromSnapshot(session)
+  return worldBuildDocument(
+    session.volume,
+    session.bounds,
+    session.getSpawnState().configuredTile
+  )
 }
 
 export function worldSerializeDefaultSeededSessionDocument(): WorldSessionDocument {
-  const volume = createWorldVoxelVolume(createWorldSparseVoxelStorage())
+  const volume = createWorldVoxelVolume()
   worldSeedFlatPlayfieldFloor(volume)
-  return {
-    version: WORLD_SESSION_DOCUMENT_VERSION,
-    layout: { ...WORLD_LAYOUT },
-    playableTileBounds: worldDerivePlayableTileBounds(),
-    configuredSpawnTile: { ...WORLD_DEFAULT_SPAWN_TILE },
-    occupiedCells: volume
-      .createSnapshot()
-      .occupiedCells.map(({ cell, blockId }) => ({
-        cellX: cell.cellX,
-        cellY: cell.cellY,
-        cellZ: cell.cellZ,
-        blockId,
-      }))
-      .sort(
-        (a, b) => a.cellY - b.cellY || a.cellZ - b.cellZ || a.cellX - b.cellX
-      ),
-  }
+  return worldBuildDocument(
+    volume,
+    worldDerivePlayableTileBounds(),
+    WORLD_DEFAULT_SPAWN_TILE
+  )
 }
 
 export function worldStringifySessionDocument(

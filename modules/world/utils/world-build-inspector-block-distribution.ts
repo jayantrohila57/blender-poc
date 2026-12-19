@@ -9,13 +9,7 @@ export type WorldInspectorBlockDistributionEntry = {
 export function worldBuildInspectorBlockDistribution(
   volume: WorldVoxelVolume
 ): WorldInspectorBlockDistributionEntry[] {
-  const counts = new Map<VoxelBlockId, number>()
-
-  volume.forEachOccupiedCell((_cell, blockId) => {
-    counts.set(blockId, (counts.get(blockId) ?? 0) + 1)
-  })
-
-  return [...counts.entries()]
+  return [...volume.getStoredBlockCounts().entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([blockId, count]) => ({ blockId, count }))
 }

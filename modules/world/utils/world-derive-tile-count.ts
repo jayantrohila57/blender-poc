@@ -1,8 +1,8 @@
 import { WORLD_LAYOUT } from "@modules/world/world.constants"
 
 export function worldDeriveTileCount(
-  widthMeters = WORLD_LAYOUT.widthMeters,
-  depthMeters = WORLD_LAYOUT.depthMeters,
+  widthMeters: number = WORLD_LAYOUT.widthMeters,
+  depthMeters: number = WORLD_LAYOUT.depthMeters,
   tileSizeMeters = WORLD_LAYOUT.tileSizeMeters
 ): number {
   if (tileSizeMeters <= 0) {

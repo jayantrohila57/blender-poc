@@ -7,13 +7,16 @@ export type WorldInspectorFloorCoverage = {
   floorOccupiedTileCount: number
 }
 
+const MAX_FLOOR_PROBES = 4096
+
 export function worldDeriveInspectorFloorCoverage(
   volume: WorldVoxelVolume,
   bounds: WorldPlayableTileBounds
-): WorldInspectorFloorCoverage {
+): WorldInspectorFloorCoverage | null {
   const playableTileCount =
     (bounds.maxTileX - bounds.minTileX + 1) *
     (bounds.maxTileZ - bounds.minTileZ + 1)
+  if (playableTileCount > MAX_FLOOR_PROBES) return null
 
   let floorOccupiedTileCount = 0
   for (let tileX = bounds.minTileX; tileX <= bounds.maxTileX; tileX += 1) {

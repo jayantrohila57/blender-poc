@@ -2,6 +2,14 @@ import { VOXEL_MATERIAL_ROLE } from "@modules/voxel/voxel-material.constants"
 import type { VoxelMaterialDefinition } from "@modules/voxel/voxel-material.types"
 import type { VoxelMaterialId } from "@modules/voxel/voxel-material-id.types"
 
+function voxelBlockMaterial(
+  id: VoxelMaterialId,
+  surfaceColor: string,
+  defaultOpacity = 1
+): VoxelMaterialDefinition {
+  return { id, sceneMaterialRole: null, surfaceColor, defaultOpacity }
+}
+
 const VOXEL_MATERIAL_LIST = [
   {
     id: "voxel-air",
@@ -9,54 +17,36 @@ const VOXEL_MATERIAL_LIST = [
     surfaceColor: null,
     defaultOpacity: 0,
   },
-  {
-    id: "voxel-grass",
-    sceneMaterialRole: null,
-    surfaceColor: "#6d7f5a",
-    defaultOpacity: 1,
-  },
-  {
-    id: "voxel-dirt",
-    sceneMaterialRole: null,
-    surfaceColor: "#7a6648",
-    defaultOpacity: 1,
-  },
+  voxelBlockMaterial("voxel-grass", "#6d7f5a"),
+  voxelBlockMaterial("voxel-dirt", "#7a6648"),
   {
     id: "voxel-ground-fill",
     sceneMaterialRole: VOXEL_MATERIAL_ROLE.groundFill,
     surfaceColor: "#27272a",
     defaultOpacity: 1,
   },
-  {
-    id: "voxel-stone",
-    sceneMaterialRole: null,
-    surfaceColor: "#8a8f98",
-    defaultOpacity: 1,
-  },
-  {
-    id: "voxel-wood",
-    sceneMaterialRole: null,
-    surfaceColor: "#9a6b42",
-    defaultOpacity: 1,
-  },
-  {
-    id: "voxel-foliage",
-    sceneMaterialRole: null,
-    surfaceColor: "#4f7a45",
-    defaultOpacity: 1,
-  },
-  {
-    id: "voxel-water",
-    sceneMaterialRole: null,
-    surfaceColor: "#3d7ea8",
-    defaultOpacity: 0.55,
-  },
-  {
-    id: "voxel-glass",
-    sceneMaterialRole: null,
-    surfaceColor: "#b8d4e8",
-    defaultOpacity: 0.35,
-  },
+  voxelBlockMaterial("voxel-stone", "#8a8f98"),
+  voxelBlockMaterial("voxel-wood", "#9a6b42"),
+  voxelBlockMaterial("voxel-foliage", "#4f7a45"),
+  voxelBlockMaterial("voxel-water", "#3d7ea8", 0.55),
+  voxelBlockMaterial("voxel-glass", "#b8d4e8", 0.35),
+  voxelBlockMaterial("voxel-sand", "#dcc28c"),
+  voxelBlockMaterial("voxel-ice", "#a1e2ed", 0.85),
+  voxelBlockMaterial("voxel-mud", "#574238"),
+  voxelBlockMaterial("voxel-hazard", "#d64e43"),
+  voxelBlockMaterial("voxel-bedrock", "#383c49"),
+  voxelBlockMaterial("voxel-crate", "#c58c4f"),
+  voxelBlockMaterial("voxel-switch", "#c58bdb"),
+  voxelBlockMaterial("voxel-door", "#665588"),
+  voxelBlockMaterial("voxel-plate", "#9283b6"),
+  voxelBlockMaterial("voxel-collectible", "#f4cf55"),
+  voxelBlockMaterial("voxel-checkpoint", "#45baaa"),
+  voxelBlockMaterial("voxel-destination", "#a0dc68"),
+  voxelBlockMaterial("voxel-current", "#248c92", 0.7),
+  voxelBlockMaterial("voxel-waterfall", "#75bce4", 0.65),
+  voxelBlockMaterial("voxel-platform", "#536e84"),
+  voxelBlockMaterial("voxel-torch", "#ff903d"),
+  voxelBlockMaterial("voxel-flower", "#e583a0"),
   {
     id: "voxel-player-cube",
     sceneMaterialRole: VOXEL_MATERIAL_ROLE.playerCube,

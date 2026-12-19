@@ -1,6 +1,6 @@
 import type { VoxelBlockId, VoxelCellCoord } from "@modules/voxel"
 
-/** Immutable world view for roll validation; pinned to a snapshot revision. */
+/** Snapshot views are detached. Reacquire a live volume view after its revision changes. */
 export type WorldVoxelRollValidationContext = {
   readonly revision: number
   getBlockId(cell: VoxelCellCoord): VoxelBlockId

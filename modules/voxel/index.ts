@@ -5,6 +5,11 @@ export {
   voxelCellToWorldPosition,
   voxelWorldToCellCoord,
 } from "@modules/voxel/utils/voxel-cell-world-coordinates"
+export {
+  VOXEL_CHUNK_SIZE,
+  voxelChunkCoord,
+  voxelChunkKey,
+} from "@modules/voxel/utils/voxel-chunk"
 export { voxelFormatTileDelta } from "@modules/voxel/utils/voxel-format-tile-delta"
 export {
   voxelResolveMaterialSurfaceColor,
@@ -23,9 +28,11 @@ export type {
   VoxelWorldPosition,
 } from "@modules/voxel/voxel.types"
 export type { VoxelAxis, VoxelAxisSign } from "@modules/voxel/voxel-axis.types"
+export { VOXEL_BLOCK } from "@modules/voxel/voxel-block.constants"
 export type {
   VoxelBlockBehaviourProperties,
   VoxelBlockDefinition,
+  VoxelBlockGameplayProperties,
   VoxelBlockPhysicalProperties,
   VoxelBlockVisualProperties,
 } from "@modules/voxel/voxel-block.types"

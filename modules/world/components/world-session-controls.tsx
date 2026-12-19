@@ -8,6 +8,7 @@ import {
   worldStringifySessionDocument,
 } from "@modules/world"
 import { worldSubscribeSessionLifecycle } from "@modules/world/utils/world-session-lifecycle"
+import { WORLD_SESSION_LIMITS } from "@modules/world/world.constants"
 import { Button } from "@workspace/ui/components/button"
 import { useState, useSyncExternalStore } from "react"
 
@@ -69,6 +70,10 @@ export function WorldSessionControls() {
           size="sm"
           type="button"
           onClick={() => {
+            if (payload.length > WORLD_SESSION_LIMITS.maxJsonCharacters) {
+              setMessage("Session JSON exceeds the import size limit")
+              return
+            }
             try {
               const parsed: unknown = JSON.parse(payload)
               const result = worldLoadSessionDocument(parsed)

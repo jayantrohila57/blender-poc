@@ -7,11 +7,21 @@ import {
   worldSnapshotReadBlockId,
 } from "@modules/world/utils/world-voxel-snapshot-read-block"
 import type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
-import type { WorldVoxelSnapshot } from "@modules/world/world-voxel.types"
+import type {
+  WorldVoxelSnapshot,
+  WorldVoxelVolume,
+} from "@modules/world/world-voxel.types"
 
 export function worldCreateRollValidationContext(
-  snapshot: WorldVoxelSnapshot
+  snapshot: WorldVoxelSnapshot | WorldVoxelVolume
 ): WorldVoxelRollValidationContext {
+  if ("getSolidTops" in snapshot) {
+    return {
+      revision: snapshot.getRevision(),
+      getBlockId: snapshot.getBlockId,
+      getSolidTops: snapshot.getSolidTops,
+    }
+  }
   const lookup = worldBuildSnapshotBlockLookup(snapshot)
   const columns = new Map<number, Map<number, number[]>>()
   const empty: readonly number[] = []

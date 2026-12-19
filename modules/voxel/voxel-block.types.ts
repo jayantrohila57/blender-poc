@@ -1,3 +1,4 @@
+import type { VoxelTileDelta } from "@modules/voxel/voxel.types"
 import type { VoxelBlockId } from "@modules/voxel/voxel-block-id.types"
 import type { VoxelMaterialId } from "@modules/voxel/voxel-material-id.types"
 
@@ -23,10 +24,24 @@ export type VoxelBlockBehaviourProperties = {
   flammability: number
 }
 
+export type VoxelBlockGameplayProperties = {
+  breakable: boolean
+  interactive: boolean
+  slippery: boolean
+  /** Movement speed multiplier; 1 is normal speed. */
+  speedFactor: number
+  damage: number
+  water: boolean
+  buoyancy: number
+  /** Horizontal flow step, or null for no horizontal displacement. */
+  current: VoxelTileDelta | null
+}
+
 export type VoxelBlockDefinition = {
   id: VoxelBlockId
   displayName: string
   visual: VoxelBlockVisualProperties
   physical: VoxelBlockPhysicalProperties
   behaviour: VoxelBlockBehaviourProperties
+  gameplay: VoxelBlockGameplayProperties
 }

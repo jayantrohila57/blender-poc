@@ -24,12 +24,14 @@ export function worldDeserializeSessionDocument(
 
   const storage = createWorldSparseVoxelStorage()
   for (const cell of validation.document.occupiedCells) {
-    storage.writeBlock(
-      { cellX: cell.cellX, cellY: cell.cellY, cellZ: cell.cellZ },
-      cell.blockId
-    )
+    storage.writeBlock(cell, cell.blockId)
   }
   const volume = createWorldVoxelVolume(storage)
+  volume.batch(() => {
+    for (const key of validation.document.unloadedChunkKeys ?? []) {
+      volume.setChunkLoaded(key, false)
+    }
+  })
   const spawn = worldResolveSessionSpawn(
     volume,
     validation.document.configuredSpawnTile,

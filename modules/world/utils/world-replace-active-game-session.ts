@@ -1,5 +1,17 @@
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 
+let activeGameSession: WorldGameSession | null = null
+
+export function worldPeekGameSession(): WorldGameSession | null {
+  return activeGameSession
+}
+
+export function worldSetActiveGameSession(
+  session: WorldGameSession | null
+): void {
+  activeGameSession = session
+}
+
 const activeSessionListeners = new Set<
   (session: WorldGameSession | null) => void
 >()

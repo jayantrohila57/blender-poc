@@ -19,7 +19,7 @@ export function worldAcquireRollValidationContext(
     return worldRollValidationContextCache.context
   }
 
-  const context = worldCreateRollValidationContext(session.createSnapshot())
+  const context = worldCreateRollValidationContext(session.volume)
   worldRollValidationContextCache = { session, revision, context }
   return context
 }

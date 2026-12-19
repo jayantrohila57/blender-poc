@@ -1,4 +1,5 @@
 import {
+  VOXEL_BLOCK,
   VOXEL_FACE_IDS,
   type VoxelBlockId,
   type VoxelCellCoord,
@@ -6,54 +7,33 @@ import {
 } from "@modules/voxel"
 import { worldAssertIntegerCellCoord } from "@modules/world/utils/world-assert-integer-cell-coord"
 import { worldAssertVoxelBlockId } from "@modules/world/utils/world-assert-voxel-block-id"
-import { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
+import { WorldChunkStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 import type {
   WorldVoxelCellNeighbors,
   WorldVoxelCellSnapshot,
   WorldVoxelChangeListener,
-  WorldVoxelSnapshot,
   WorldVoxelStorage,
   WorldVoxelVolume,
 } from "@modules/world/world-voxel.types"
 
-function worldResolveBlockId(
-  storage: WorldVoxelStorage,
-  cell: VoxelCellCoord
-): VoxelBlockId {
-  return storage.readBlock(cell) ?? "air"
-}
-
-function worldSnapshotFromStorage(
-  storage: WorldVoxelStorage,
-  revision: number
-): WorldVoxelSnapshot {
-  const occupiedCells: WorldVoxelCellSnapshot[] = []
-  storage.forEachOccupiedCell((cell, blockId) => {
-    occupiedCells.push({
-      cell: {
-        cellX: cell.cellX,
-        cellY: cell.cellY,
-        cellZ: cell.cellZ,
-      },
-      blockId,
-    })
-  })
-  return {
-    revision,
-    occupiedCells,
-  }
-}
-
 export function createWorldVoxelVolume(
-  storage: WorldVoxelStorage = createWorldSparseVoxelStorage()
+  storage: WorldVoxelStorage = new WorldChunkStorage()
 ): WorldVoxelVolume {
+  // Legacy backends retain write-through semantics, with a one-time chunk index.
+  const chunks =
+    storage instanceof WorldChunkStorage ? storage : new WorldChunkStorage()
+  if (storage !== chunks) {
+    storage.forEachOccupiedCell((cell, id) => chunks.writeBlock(cell, id))
+  }
   let revision = 0
+  let batchDepth = 0
+  let pending = false
   const listeners = new Set<WorldVoxelChangeListener>()
 
-  function notifyIfChanged(changed: boolean): void {
-    if (!changed) {
-      return
-    }
+  function changed(): void {
+    pending = true
+    if (batchDepth > 0) return
+    pending = false
     revision += 1
     const event = { revision }
     for (const listener of listeners) {
@@ -61,55 +41,63 @@ export function createWorldVoxelVolume(
     }
   }
 
-  function writeIfChanged(
+  function replaceBlock(
     cell: VoxelCellCoord,
     blockId: VoxelBlockId
-  ): boolean {
-    const previous = storage.readBlock(cell)
-    if (blockId === "air") {
-      if (previous === undefined) {
-        return false
-      }
-      storage.clearBlock(cell)
-      return true
+  ): VoxelBlockId {
+    if (storage !== chunks) {
+      worldAssertIntegerCellCoord(cell)
+      worldAssertVoxelBlockId(blockId)
+      if ((chunks.readBlock(cell) ?? VOXEL_BLOCK.AIR) === blockId)
+        return blockId
+      if (blockId === VOXEL_BLOCK.AIR) storage.clearBlock(cell)
+      else storage.writeBlock(cell, blockId)
     }
-    if (previous === blockId) {
-      return false
-    }
-    storage.writeBlock(cell, blockId)
-    return true
+    const previous = chunks.replaceBlock(cell, blockId)
+    if (previous !== blockId) changed()
+    return previous
   }
 
   return {
     getBlockId(cell) {
       worldAssertIntegerCellCoord(cell)
-      return worldResolveBlockId(storage, cell)
+      return chunks.readLoadedBlock(cell) ?? VOXEL_BLOCK.AIR
     },
-
+    getSolidTops(x, z) {
+      return chunks.columns.getSolidTops(x, z)
+    },
+    firstSolidTile(bounds) {
+      return chunks.columns.firstSolidTile(bounds)
+    },
+    getChunks() {
+      return chunks.getChunks()
+    },
+    setChunkLoaded(key, loaded) {
+      if (chunks.setChunkLoaded(key, loaded)) changed()
+    },
+    forEachChunkCell(key, visitor) {
+      chunks.forEachChunkCell(key, visitor)
+    },
+    batch(fn) {
+      batchDepth++
+      try {
+        fn()
+      } finally {
+        batchDepth--
+        if (!batchDepth && pending) changed()
+      }
+    },
     placeBlock(cell, blockId) {
-      worldAssertIntegerCellCoord(cell)
-      worldAssertVoxelBlockId(blockId)
-      notifyIfChanged(writeIfChanged(cell, blockId))
+      replaceBlock(cell, blockId)
     },
-
-    replaceBlock(cell, blockId) {
-      worldAssertIntegerCellCoord(cell)
-      worldAssertVoxelBlockId(blockId)
-      const previous = worldResolveBlockId(storage, cell)
-      notifyIfChanged(writeIfChanged(cell, blockId))
-      return previous
-    },
-
+    replaceBlock,
     removeBlock(cell) {
-      worldAssertIntegerCellCoord(cell)
-      const changed = writeIfChanged(cell, "air")
-      notifyIfChanged(changed)
-      return changed
+      return replaceBlock(cell, VOXEL_BLOCK.AIR) !== VOXEL_BLOCK.AIR
     },
 
     isOccupied(cell) {
       worldAssertIntegerCellCoord(cell)
-      return storage.readBlock(cell) !== undefined
+      return chunks.readLoadedBlock(cell) !== undefined
     },
 
     getNeighbors(cell) {
@@ -119,14 +107,17 @@ export function createWorldVoxelVolume(
         const neighborCell = voxelCellNeighbor(cell, faceId)
         neighbors[faceId] = {
           cell: neighborCell,
-          blockId: worldResolveBlockId(storage, neighborCell),
+          blockId: chunks.readLoadedBlock(neighborCell) ?? VOXEL_BLOCK.AIR,
         }
       }
       return neighbors
     },
 
     forEachOccupiedCell(visitor) {
-      storage.forEachOccupiedCell(visitor)
+      chunks.forEachOccupiedCell(visitor)
+    },
+    getStoredBlockCounts() {
+      return chunks.getStoredBlockCounts()
     },
 
     getRevision() {
@@ -134,7 +125,14 @@ export function createWorldVoxelVolume(
     },
 
     createSnapshot() {
-      return worldSnapshotFromStorage(storage, revision)
+      const occupiedCells: WorldVoxelCellSnapshot[] = []
+      for (const { key, loaded } of chunks.getChunks()) {
+        if (!loaded) continue
+        chunks.forEachChunkCell(key, (cell, blockId) => {
+          occupiedCells.push({ cell, blockId })
+        })
+      }
+      return { revision, occupiedCells }
     },
 
     subscribe(listener) {

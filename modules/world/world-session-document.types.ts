@@ -25,4 +25,6 @@ export type WorldSessionDocument = {
   playableTileBounds: WorldPlayableTileBounds
   configuredSpawnTile: VoxelTileCoord
   occupiedCells: readonly WorldSessionDocumentCell[]
+  /** Absent in legacy v1 documents where every stored chunk is active. */
+  unloadedChunkKeys?: readonly string[]
 }

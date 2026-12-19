@@ -11,6 +11,8 @@ export {
   type WorldPlayableTileBounds,
   worldCanApplyTileDelta,
   worldDerivePlayableTileBounds,
+  worldGetPlayableTileBounds,
+  worldLayoutForBounds,
   worldTileIsInsidePlayableBounds,
 } from "@modules/world/utils/world-derive-playable-tile-bounds"
 export { worldDeriveRestingWorldPositionForTile } from "@modules/world/utils/world-derive-resting-world-position-for-tile"
@@ -18,6 +20,8 @@ export { worldDeriveTileCount } from "@modules/world/utils/world-derive-tile-cou
 export { worldDeserializeSessionDocument } from "@modules/world/utils/world-deserialize-session-document"
 export { worldEnumeratePlayableTiles } from "@modules/world/utils/world-enumerate-playable-tiles"
 export {
+  type WorldAtomicSessionReplacementRequest,
+  type WorldAtomicSessionReplacementResult,
   worldAttachGameSession,
   worldAttemptAtomicSessionReplacement,
   worldCreateGameSession,
@@ -85,16 +89,24 @@ export {
   WORLD_FLOOR_CELL_Y,
   WORLD_LAYOUT,
   WORLD_SEEDED_FLOOR_CELL_COUNT,
+  WORLD_SESSION_LIMITS,
 } from "@modules/world/world.constants"
 export { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world/world-player-roll.constants"
 export type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
+export {
+  WORLD_SESSION_DOCUMENT_VERSION,
+  type WorldSessionDocument,
+  type WorldSessionDocumentCell,
+} from "@modules/world/world-session-document.types"
 export type { PlayerSpawnRecoveryStatus } from "@modules/world/world-spawn.types"
 export type {
   WorldGameSession,
   WorldVoxelCellNeighbors,
   WorldVoxelCellSnapshot,
+  WorldVoxelCellVisitor,
   WorldVoxelChangeEvent,
   WorldVoxelChangeListener,
+  WorldVoxelChunk,
   WorldVoxelSnapshot,
   WorldVoxelStorage,
   WorldVoxelVolume,

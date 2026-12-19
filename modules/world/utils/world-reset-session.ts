@@ -35,6 +35,7 @@ export function worldLoadSessionDocument(raw: unknown): WorldLoadSessionResult {
     kind: "volume",
     volume: parsed.volume,
     configuredSpawnTile: parsed.configuredSpawnTile,
+    bounds: parsed.document.playableTileBounds,
   })
 
   if (!replaced.ok) {

@@ -5,14 +5,17 @@ export function scenePublishVoxelInspectorDiagnostics(
   syncState: SceneWorldVoxelSyncState
 ): void {
   const materialBatchCount = syncState.batches.length
-  gameVoxelInspectorDiagnosticsPublish({
+  const diagnostics = {
     revision: syncState.revision,
-    instanceCount: syncState.instanceCount,
+    instanceCount: syncState.visibleCellCount,
+    visibleCellCount: syncState.visibleCellCount,
+    meshMs: syncState.meshMs,
     materialBatchCount,
     estimatedVoxelDrawCalls: syncState.drawCallCount,
     voxelColliderCount: syncState.colliderCount,
     hasVoxelFloor: syncState.hasVoxelFloor,
-    sharedGeometryResourceCount: syncState.instanceCount > 0 ? 1 : 0,
+    sharedGeometryResourceCount: syncState.drawCallCount,
     distinctMaterialResourceCount: materialBatchCount,
-  })
+  }
+  gameVoxelInspectorDiagnosticsPublish(diagnostics)
 }
