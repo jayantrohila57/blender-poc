@@ -3,6 +3,7 @@ import {
   gameplayInteractionWithEnergyCost,
   gameplayPlaceBlockEnergyActionId,
 } from "@modules/gameplay/utils/gameplay-interaction-energy"
+import { interactionsFacingTile } from "@modules/interactions/utils/interactions-facing-tile"
 import { interactionsTryPullCrate } from "@modules/interactions/utils/interactions-pull-crate"
 import { interactionsTryPushCrate } from "@modules/interactions/utils/interactions-push-crate"
 import {
@@ -13,6 +14,7 @@ import {
 import type { PlayerFrame } from "@modules/player/player.types"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import { VOXEL_BLOCK } from "@modules/voxel"
+import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 import { worldEditRedo, worldEditUndo } from "@modules/world-editor"
 
@@ -30,17 +32,12 @@ function interactionsTryEditUndo(
   return true
 }
 
-function interactionsTryBreakOrPush(
+function interactionsTryPushOrPullCrate(
   session: WorldGameSession,
   frame: PlayerFrame,
   direction: PlayerInputDirection,
-  caps: ReadonlySet<string>,
   shiftKey: boolean
 ): void {
-  const broke = gameplayInteractionWithEnergyCost("breakBlock", () =>
-    interactionsTryRemoveBlock(session, frame, direction)
-  )
-  if (broke.ok || !caps.has("interaction-push")) return
   if (shiftKey) {
     gameplayInteractionWithEnergyCost("pullCrate", () =>
       interactionsTryPullCrate(session, frame, direction)
@@ -49,6 +46,38 @@ function interactionsTryBreakOrPush(
     gameplayInteractionWithEnergyCost("pushCrate", () =>
       interactionsTryPushCrate(session, frame, direction)
     )
+  }
+}
+
+function interactionsTryBreakOrPush(
+  session: WorldGameSession,
+  frame: PlayerFrame,
+  direction: PlayerInputDirection,
+  caps: ReadonlySet<string>,
+  shiftKey: boolean
+): void {
+  const face = interactionsFacingTile(frame.tilePosition, direction)
+  const facingCrate =
+    session.volume.getBlockId({
+      cellX: face.tileX,
+      cellY: WORLD_FLOOR_CELL_Y,
+      cellZ: face.tileZ,
+    }) === VOXEL_BLOCK.CRATE
+
+  if (facingCrate && caps.has("interaction-push")) {
+    interactionsTryPushOrPullCrate(session, frame, direction, shiftKey)
+    return
+  }
+
+  if (caps.has("interaction-break")) {
+    const broke = gameplayInteractionWithEnergyCost("breakBlock", () =>
+      interactionsTryRemoveBlock(session, frame, direction)
+    )
+    if (broke.ok) return
+  }
+
+  if (caps.has("interaction-push")) {
+    interactionsTryPushOrPullCrate(session, frame, direction, shiftKey)
   }
 }
 
@@ -71,7 +100,10 @@ export function interactionsHandleKey(
       interactionsTryPlaceBlock(session, frame, direction, VOXEL_BLOCK.WOOD)
     )
   }
-  if (caps.has("interaction-break") && code === "KeyE") {
+  if (
+    code === "KeyE" &&
+    (caps.has("interaction-break") || caps.has("interaction-push"))
+  ) {
     interactionsTryBreakOrPush(session, frame, direction, caps, shiftKey)
   }
 }

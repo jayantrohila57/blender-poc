@@ -7,7 +7,7 @@ export type LabScenarioStatus =
   | "deferred"
 
 export type LabManualVerification =
-  "pending" | "verified" | "blocked_hardware" | "not_run"
+  "pending" | "partial" | "verified" | "blocked_hardware" | "not_run"
 
 export type LabScenarioCategory =
   | "movement"

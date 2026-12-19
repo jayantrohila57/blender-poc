@@ -1,4 +1,5 @@
 import type { GameplayEnergyActionId } from "@modules/gameplay/gameplay-player-attributes.constants"
+import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
 import {
   gameplayAttributesCanPerformEnergyAction,
   gameplayAttributesCommitEnergyAction,
@@ -18,6 +19,10 @@ export function gameplayInteractionWithEnergyCost<
   T extends InteractionOk | InteractionFail,
 >(actionId: GameplayEnergyActionId, run: () => T): T {
   if (!gameplayAttributesCanPerformEnergyAction(actionId)) {
+    gameplayPublish({
+      kind: "ability.failed",
+      detail: `energy:action:${actionId}`,
+    })
     return { ok: false, reason: "insufficient-energy" } as T
   }
   const result = run()

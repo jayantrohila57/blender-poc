@@ -28,6 +28,8 @@ function verificationLabel(value: LabScenario["manualVerification"]): string {
   switch (value) {
     case "verified":
       return "Verified manually"
+    case "partial":
+      return "Partially verified"
     case "blocked_hardware":
       return "Needs hardware"
     case "not_run":

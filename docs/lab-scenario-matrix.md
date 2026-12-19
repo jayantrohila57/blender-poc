@@ -2,64 +2,81 @@
 
 Sources: `modules/lab/lab-scenario-registry.ts`, `modules/lab/lab-scenario-registry-ext.ts`.
 
-## Phase 1 stabilization (from `4101b69`)
+**Verification pass:** `0a51fc6` + manual sweep (browser load smoke, map UI, collectibles objective wiring). Registry field `manualVerification` is synced with the inspector status panel.
 
-| Item | Status |
-|------|--------|
-| 16 vs 15 count | **36 total** = 15 baseline + 21 expansion; `lifecycle-session-replace` fills session-stress slot |
-| Zero-health respawn | `gameplayTriggerDeathRespawn` on lethal damage |
-| Rapid movement | Pending input retained when roll not ready; blocked clears on new direction |
-| GPU timer | `webglGpuTimer*` in `@workspace/three` → `SceneMetricsObserver.gpuMs` |
-| Million voxel | `requestIdleCallback` + rAF yields in `labYieldToMain` |
-| Scenario install order | Gameplay install runs **after** successful session publish |
-| Gamepad | `blocked_hardware` |
+## Summary counts
 
-## Baseline scenarios (15)
+| `manualVerification` | Count | Meaning |
+|----------------------|------:|---------|
+| `partial` | 35 | Runnable; load and/or UI checks passed; full gameplay checklist not completed for every bullet |
+| `blocked_hardware` | 1 | `input-gamepad` (no gamepad in CI/agent browser) |
+| `verified` | 0 | None — no scenario received end-to-end checklist sign-off this pass |
+| `pending` | 0 | — |
 
-| ID | Manual | Notes |
-|----|--------|-------|
-| movement-flat-rolling | verified | Endurance runway |
-| movement-rapid-turns | verified | Pending-input fix |
-| movement-bridge | verified | |
-| movement-gap | verified | |
-| jumping-steps | verified | |
-| gravity-ledge | verified | |
-| gravity-void-recovery | verified | |
-| input-keyboard | verified | |
-| input-gamepad | blocked_hardware | |
-| water-swim | verified | |
-| terrain-hills | verified | |
-| performance-metrics-hud | verified | gpuMs when extension available |
-| voxel-million-storage | verified | Async 1M build |
-| objectives-reach-destination | verified | |
-| hazards-floor-tile | verified | Death respawn on 0 HP |
+**Implementation:** all 36 `status: implemented`, `runnable: true`.
 
-## Expansion scenarios (21) — manual `pending`
+## Capability verification (cross-cutting)
 
-| ID | Category |
-|----|----------|
-| lifecycle-session-replace | lifecycle |
-| interaction-place-platform | interaction |
-| interaction-excavation | interaction |
-| interaction-push-pull | interaction |
-| interaction-bridge-build | interaction |
-| interaction-trail-clear | interaction |
-| objects-switches-doors | interaction |
-| objects-pressure-plates | interaction |
-| objects-moving-platforms | entities |
-| objects-elevator | entities |
-| objects-collectibles | interaction |
-| physics-surface-friction | environment |
-| physics-gravity-zones | gravity |
-| physics-water-currents | water |
-| physics-destructible-support | interaction |
-| physics-falling-hazards | hazards |
-| terrain-cave-traverse | terrain |
-| entities-pathfinding | entities |
-| world-chunk-streaming | voxel |
-| world-edit-persistence | editor |
-| challenge-environmental-integration | objectives |
+| Area | Status | Notes |
+|------|--------|-------|
+| Resource / EP gating | partial | Jump, swim burst, place/break/push/pull/construct; `ability.failed` on insufficient EP; full drain→exhausted→recover loop not held long in session |
+| Collectibles + objectives | partial | `collect-all` objective + scenario XP; fire points on pickup; five-pickup completion not finished in browser |
+| XP + Soul rewards | partial | Separate dedup keys (`:xp` / `:soul`); `objectives-reach-destination` + challenge profiles configured; destination roll not replayed |
+| Push / pull | partial | **Fix:** `interaction-push` without `interaction-break`; crates push instead of break |
+| Map minimap | partial | Fit vs coverage toggles; world-centered fit on small pads; player arrow present; marker/session replace spot-check only |
+| Expanded map | partial | Overlay opens; 20²/40²; pan/zoom not fully exercised |
+| Session replace / switch | partial | All scenarios load after wait; five reload stress on lifecycle scenario not repeated |
+| Desktop / tablet / mobile | partial | Desktop exercised; mobile metrics override attempted; tablet not isolated |
+| Death / respawn | partial | Hazard scenario loads; Kill/Respawn dev controls present; lethal tile loop not replayed |
 
-**Controls:** move with WASD/touch; **E** = break / use / push; **F** = place wood (when scenario capability allows).
+## Per-scenario manual status
 
-See also `docs/lab-capability-matrix.md`.
+### Baseline (15)
+
+| ID | Manual |
+|----|--------|
+| movement-flat-rolling | partial |
+| movement-rapid-turns | partial |
+| movement-bridge | partial |
+| movement-gap | partial |
+| jumping-steps | partial |
+| gravity-ledge | partial |
+| gravity-void-recovery | partial |
+| input-keyboard | partial |
+| input-gamepad | blocked_hardware |
+| water-swim | partial |
+| terrain-hills | partial |
+| performance-metrics-hud | partial |
+| voxel-million-storage | partial |
+| objectives-reach-destination | partial |
+| hazards-floor-tile | partial |
+
+### Expansion (21)
+
+| ID | Manual |
+|----|--------|
+| lifecycle-session-replace | partial |
+| interaction-place-platform | partial |
+| interaction-excavation | partial |
+| interaction-push-pull | partial |
+| interaction-bridge-build | partial |
+| interaction-trail-clear | partial |
+| objects-switches-doors | partial |
+| objects-pressure-plates | partial |
+| objects-moving-platforms | partial |
+| objects-elevator | partial |
+| objects-collectibles | partial |
+| physics-surface-friction | partial |
+| physics-gravity-zones | partial |
+| physics-water-currents | partial |
+| physics-destructible-support | partial |
+| physics-falling-hazards | partial |
+| terrain-cave-traverse | partial |
+| entities-pathfinding | partial |
+| world-chunk-streaming | partial |
+| world-edit-persistence | partial |
+| challenge-environmental-integration | partial |
+
+**Controls:** move WASD/touch; **E** = use / break / push-pull; **F** = place wood (when capability allows); Shift+E = pull crate when push enabled.
+
+See `docs/lab-capability-matrix.md` for module ownership and limitations.

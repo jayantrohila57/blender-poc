@@ -20,7 +20,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Merged former flat + continuous layouts.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "movement-rapid-turns",
@@ -35,7 +35,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "movement-bridge",
@@ -48,7 +48,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "No rail colliders — precision rolling only.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "movement-gap",
@@ -64,7 +64,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Lanes at z=-1,0,1 share the same spacing.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "jumping-steps",
@@ -79,7 +79,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "gravity-ledge",
@@ -95,7 +95,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "gravity-void-recovery",
@@ -110,7 +110,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Uses default recoveryY (-24).",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "input-keyboard",
@@ -125,7 +125,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "input-gamepad",
@@ -156,7 +156,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Immersion approximated during rolls.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "terrain-hills",
@@ -170,7 +170,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Procedural single chunk layout.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "performance-metrics-hud",
@@ -185,7 +185,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Heap metric Chromium-only.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "voxel-million-storage",
@@ -202,7 +202,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
       "Async chunked generation (~40 slices); only nearby chunks collide/render.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "objectives-reach-destination",
@@ -217,7 +217,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Single objective.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
   scenario({
     id: "hazards-floor-tile",
@@ -231,7 +231,7 @@ const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
     limitations: "Lethal damage triggers gameplay death respawn.",
     status: "implemented",
     runnable: true,
-    manualVerification: "verified",
+    manualVerification: "partial",
   }),
 ]
 

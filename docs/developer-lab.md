@@ -12,18 +12,18 @@ The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier
 
 ## Registry
 
-`modules/lab/lab-scenario-registry.ts` — **16** purpose-built scenarios. Layouts live in `modules/lab/utils/lab-scenario-volumes.ts` (not generic `worldLoadTerrainScenario` / terrain presets).
+`modules/lab/lab-scenario-registry.ts` + `lab-scenario-registry-ext.ts` — **36** scenarios. Layouts live in `modules/lab/utils/lab-scenario-volumes.ts` (not generic `worldLoadTerrainScenario` / terrain presets).
 
 Progress matrix: `docs/lab-scenario-matrix.md`.
 
 Fields:
 - `status` — engine/layout (`implemented`, `incomplete`, …)
-- `manualVerification` — `pending`, `verified`, `blocked_hardware` (gamepad)
+- `manualVerification` — `partial`, `verified`, `blocked_hardware` (gamepad), `pending`, `not_run` (see `docs/lab-scenario-matrix.md`)
 
 Runnable scenarios dispatch through `labPublishBuiltScenario` → `labRunScenario`.
 
 ## Manual verification
 
-The Lab is for interactive engineering checks. Features are not marked `manually_verified` until exercised in the browser.
+The Lab is for interactive engineering checks. Registry `manualVerification: verified` requires completing each scenario’s instructions in the browser—not merely loading the layout.
 
 Future attribute, elemental, and ability scenarios are outlined in [game-design/developer-lab-roadmap.md](./game-design/developer-lab-roadmap.md) (proposed; not registered in the scenario count).

@@ -19,7 +19,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "interaction-place-platform",
@@ -33,7 +33,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Wood only; floor layer.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "interaction-excavation",
@@ -46,7 +46,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Single floor layer.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "interaction-push-pull",
@@ -60,7 +60,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Single-crate pushes only.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "interaction-bridge-build",
@@ -73,7 +73,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "No anchor physics beyond voxel support.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "interaction-trail-clear",
@@ -87,7 +87,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "objects-switches-doors",
@@ -100,7 +100,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Single switch-door pair.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "objects-pressure-plates",
@@ -113,7 +113,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Instant weight; no crate-on-plate requirement yet.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "objects-moving-platforms",
@@ -127,7 +127,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Kinematic voxel carry approximated.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "objects-elevator",
@@ -140,7 +140,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Discrete floor stops.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "objects-collectibles",
@@ -154,7 +154,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Minimal store — no full inventory UI.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "physics-surface-friction",
@@ -167,7 +167,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "No separate mud physics package.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "physics-gravity-zones",
@@ -180,7 +180,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Tile-based zones, not volumes.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "physics-water-currents",
@@ -193,7 +193,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "No mesh water collision.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "physics-destructible-support",
@@ -206,7 +206,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "No chain physics simulation.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "physics-falling-hazards",
@@ -219,7 +219,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "No animated hazard meshes.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "terrain-cave-traverse",
@@ -233,7 +233,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Single connected cave volume.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "entities-pathfinding",
@@ -246,7 +246,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Single demo entity.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "world-chunk-streaming",
@@ -259,7 +259,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Horizontal window only.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "world-edit-persistence",
@@ -278,7 +278,7 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Uses session document JSON, not external files.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
   scenario({
     id: "challenge-environmental-integration",
@@ -298,6 +298,6 @@ export const LAB_SCENARIOS_EXT: readonly LabScenario[] = [
     limitations: "Engine playground, not a story level.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "partial",
   }),
 ]
