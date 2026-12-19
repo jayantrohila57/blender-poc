@@ -3,13 +3,13 @@
 import {
   InspectorAccordion,
   InspectorAccordionSection,
-} from "@modules/_shared/components/inspector-accordion"
+} from "@features/inspector"
 import {
   InspectorPropertyAxisGroup,
   InspectorPropertyGrid,
   InspectorPropertyKeyBindingsGrid,
   InspectorPropertySeparator,
-} from "@modules/_shared/components/inspector-property-row"
+} from "@features/property-editor"
 import { usePlayerInputDeviceSnapshot } from "@modules/player/hooks/player-use-input-device-snapshot"
 import { usePlayerInputPreferences } from "@modules/player/hooks/player-use-input-preferences"
 import type { PlayerMotion } from "@modules/player/player.types"

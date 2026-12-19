@@ -3,11 +3,11 @@
 import {
   InspectorAccordion,
   InspectorAccordionSection,
-} from "@modules/_shared/components/inspector-accordion"
+} from "@features/inspector"
 import {
   InspectorPropertyAxisGroup,
   InspectorPropertyGrid,
-} from "@modules/_shared/components/inspector-property-row"
+} from "@features/property-editor"
 import {
   gameVoxelInspectorDiagnosticsPeek,
   gameVoxelInspectorDiagnosticsSubscribe,

@@ -5,7 +5,7 @@ import {
   SHELL_SETTINGS_TAB_LABEL,
   SHELL_SETTINGS_TABS,
   type ShellSettingsTab,
-} from "@modules/shell/shell-settings.constants"
+} from "@features/sidebar/shell-settings.constants"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Tabs,

@@ -4,7 +4,7 @@ import {
   InspectorPropertyBlock,
   InspectorPropertyRow,
   InspectorPropertySeparator,
-} from "@modules/_shared/components/inspector-property-row"
+} from "@features/property-editor"
 import { SCENE_VIEW_ZOOM } from "@modules/scene/scene-view.constants"
 import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 import { sceneFormatViewZoomPercent } from "@modules/scene/utils/scene-format-view-zoom"

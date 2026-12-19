@@ -1,21 +1,15 @@
 "use client"
 
-import {
-  useLabScenarioNavExpansion,
-  useLabScenarioNavGrouping,
-  useLabSidebarOpen,
-} from "@modules/lab/hooks/use-lab-sidebar-preferences"
-import type {
-  LabScenario,
-  LabScenarioCategory,
-} from "@modules/lab/lab-scenario.types"
+import { useLabSidebarOpen } from "@modules/lab/hooks/use-lab-sidebar-preferences"
+import type { LabScenario } from "@modules/lab/lab-scenario.types"
 import { labScenarioById } from "@modules/lab/lab-scenario-registry"
 import { LAB_SCENARIO_SIDEBAR_WIDTH } from "@modules/lab/lab-sidebar-preferences.constants"
-import { LAB_SCENARIO_CATEGORY_ICON } from "@modules/lab/utils/lab-scenario-category-icons"
-import {
-  LAB_SCENARIO_CATEGORY_LABEL,
-  labScenarioNavLabel,
-} from "@modules/lab/utils/lab-scenario-nav"
+import type {
+  LabSystemCategoryId,
+  LabSystemId,
+} from "@modules/lab/lab-system-registry"
+import { labScenarioNavLabel } from "@modules/lab/utils/lab-scenario-nav"
+import { labBuildSystemNavTree } from "@modules/lab/utils/lab-system-nav"
 import { Button } from "@workspace/ui/components/button"
 import {
   Collapsible,
@@ -46,10 +40,9 @@ import {
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
   FlaskConicalIcon,
-  type LucideIcon,
 } from "lucide-react"
 import type { CSSProperties } from "react"
-import { useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 type LabScenarioSidebarProps = Readonly<{
   query: string
@@ -67,24 +60,99 @@ function LabScenarioSidebarRail({
   disabled,
 }: LabScenarioSidebarProps) {
   const { state } = useSidebar()
-  const { categories, grouped } = useLabScenarioNavGrouping(query)
+  const navTree = useMemo(() => labBuildSystemNavTree(query), [query])
   const selected = labScenarioById(selectedId)
-  const { collapseAll, expandAll, isCategoryOpen, setCategoryOpen } =
-    useLabScenarioNavExpansion({
-      grouped,
-      searchQuery: query,
-      selectedCategory: selected?.category,
-    })
+  const selectedSystem = selected
+    ? navTree.categories
+        .flatMap((category) => category.systems)
+        .find((system) =>
+          system.scenarios.some((scenario) => scenario.id === selected.id)
+        )
+    : undefined
+  const [openCategories, setOpenCategories] = useState<
+    ReadonlySet<LabSystemCategoryId>
+  >(() => new Set())
+  const [openSystems, setOpenSystems] = useState<ReadonlySet<string>>(() => {
+    const initial = new Set<string>()
+    if (selectedSystem) {
+      initial.add(`${selectedSystem.id}`)
+    }
+    return initial
+  })
+
+  const systemKey = useCallback(
+    (categoryId: LabSystemCategoryId, systemId: LabSystemId) =>
+      `${categoryId}:${systemId}`,
+    []
+  )
+
+  const isCategoryOpen = useCallback(
+    (categoryId: LabSystemCategoryId) => {
+      if (query.trim()) return true
+      return openCategories.has(categoryId)
+    },
+    [openCategories, query]
+  )
+
+  const isSystemOpen = useCallback(
+    (categoryId: LabSystemCategoryId, systemId: LabSystemId) => {
+      if (query.trim()) return true
+      return openSystems.has(systemKey(categoryId, systemId))
+    },
+    [openSystems, query, systemKey]
+  )
+
+  const setCategoryOpen = useCallback(
+    (categoryId: LabSystemCategoryId, open: boolean) => {
+      setOpenCategories((previous) => {
+        const next = new Set(previous)
+        if (open) next.add(categoryId)
+        else next.delete(categoryId)
+        return next
+      })
+    },
+    []
+  )
+
+  const setSystemOpen = useCallback(
+    (categoryId: LabSystemCategoryId, systemId: LabSystemId, open: boolean) => {
+      const key = systemKey(categoryId, systemId)
+      setOpenSystems((previous) => {
+        const next = new Set(previous)
+        if (open) next.add(key)
+        else next.delete(key)
+        return next
+      })
+    },
+    [systemKey]
+  )
+
+  const expandAll = useCallback(() => {
+    setOpenCategories(
+      new Set(navTree.categories.map((category) => category.id))
+    )
+    const keys = navTree.categories.flatMap((category) =>
+      category.systems.map((system) => systemKey(category.id, system.id))
+    )
+    setOpenSystems(new Set(keys))
+  }, [navTree.categories, systemKey])
+
+  const collapseAll = useCallback(() => {
+    setOpenCategories(new Set())
+    setOpenSystems(new Set())
+  }, [])
 
   const footerCountLabel = useMemo(() => {
-    let total = 0
-    for (const list of grouped.values()) {
-      total += list.length
+    let total = navTree.integration.length
+    for (const category of navTree.categories) {
+      for (const system of category.systems) {
+        total += system.scenarios.length
+      }
     }
     const needle = query.trim()
     if (!needle) return `${total} scenarios`
     return `${total} matches`
-  }, [grouped, query])
+  }, [navTree, query])
 
   return (
     <div
@@ -141,70 +209,123 @@ function LabScenarioSidebarRail({
       <SidebarContent className="gap-0 p-0">
         <SidebarGroup className="p-1">
           <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
-            Scenarios
+            Systems
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
-              {categories.map((category) => {
-                const scenarios = grouped.get(category) ?? []
-                const CategoryIcon = LAB_SCENARIO_CATEGORY_ICON[category]
-                const label = LAB_SCENARIO_CATEGORY_LABEL[category]
-                const open = isCategoryOpen(category)
-                return (
-                  <LabScenarioCategoryCollapsible
-                    key={category}
-                    category={category}
-                    disabled={disabled}
-                    label={label}
-                    open={open}
-                    scenarios={scenarios}
-                    selectedId={selectedId}
-                    categoryIcon={CategoryIcon}
-                    onOpenChange={setCategoryOpen}
-                    onSelect={onSelect}
-                  />
-                )
-              })}
+              {navTree.categories.map((category) => (
+                <LabSystemCategoryCollapsible
+                  key={category.id}
+                  categoryId={category.id}
+                  disabled={disabled}
+                  label={category.label}
+                  open={isCategoryOpen(category.id)}
+                  selectedId={selectedId}
+                  systems={category.systems}
+                  isSystemOpen={isSystemOpen}
+                  onCategoryOpenChange={setCategoryOpen}
+                  onSystemOpenChange={setSystemOpen}
+                  onSelect={onSelect}
+                />
+              ))}
+              {navTree.integration.length > 0 ? (
+                <LabIntegrationScenariosGroup
+                  disabled={disabled}
+                  onSelect={onSelect}
+                  scenarios={navTree.integration}
+                  selectedId={selectedId}
+                />
+              ) : null}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="border-sidebar-border text-muted-foreground shrink-0 border-t p-2 text-center text-[10px] group-data-[collapsible=icon]:hidden">
-        {categories.length} categories · {footerCountLabel}
+        {navTree.categories.length} categories · {footerCountLabel}
       </SidebarFooter>
     </div>
   )
 }
 
-type LabScenarioCategoryCollapsibleProps = Readonly<{
-  category: LabScenarioCategory
+type LabSystemCategoryCollapsibleProps = Readonly<{
+  categoryId: LabSystemCategoryId
   label: string
-  categoryIcon: LucideIcon
-  scenarios: readonly LabScenario[]
+  systems: readonly {
+    id: LabSystemId
+    label: string
+    scenarios: readonly LabScenario[]
+  }[]
   selectedId: string
   open: boolean
-  onOpenChange: (category: LabScenarioCategory, open: boolean) => void
-  onSelect: (id: string) => void
   disabled?: boolean
+  isSystemOpen: (
+    categoryId: LabSystemCategoryId,
+    systemId: LabSystemId
+  ) => boolean
+  onCategoryOpenChange: (categoryId: LabSystemCategoryId, open: boolean) => void
+  onSystemOpenChange: (
+    categoryId: LabSystemCategoryId,
+    systemId: LabSystemId,
+    open: boolean
+  ) => void
+  onSelect: (id: string) => void
 }>
 
-function LabScenarioCategoryCollapsible({
-  category,
-  label,
-  categoryIcon: CategoryIcon,
+function LabScenarioListItems({
   scenarios,
   selectedId,
+  disabled,
+  onSelect,
+}: Readonly<{
+  scenarios: readonly LabScenario[]
+  selectedId: string
+  disabled?: boolean
+  onSelect: (id: string) => void
+}>) {
+  return (
+    <>
+      {scenarios.map((scenario) => {
+        const active = scenario.id === selectedId
+        return (
+          <SidebarMenuSubItem key={scenario.id}>
+            <SidebarMenuSubButton
+              isActive={active}
+              size="sm"
+              render={
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onSelect(scenario.id)}
+                />
+              }
+            >
+              <span>{labScenarioNavLabel(scenario)}</span>
+            </SidebarMenuSubButton>
+          </SidebarMenuSubItem>
+        )
+      })}
+    </>
+  )
+}
+
+function LabSystemCategoryCollapsible({
+  categoryId,
+  label,
+  systems,
+  selectedId,
   open,
-  onOpenChange,
+  onCategoryOpenChange,
+  onSystemOpenChange,
+  isSystemOpen,
   onSelect,
   disabled = false,
-}: LabScenarioCategoryCollapsibleProps) {
+}: LabSystemCategoryCollapsibleProps) {
   return (
     <Collapsible
       className="group/collapsible"
       open={open}
-      onOpenChange={(next) => onOpenChange(category, next)}
+      onOpenChange={(next) => onCategoryOpenChange(categoryId, next)}
     >
       <SidebarMenuItem>
         <CollapsibleTrigger
@@ -217,7 +338,6 @@ function LabScenarioCategoryCollapsible({
             />
           }
         >
-          <CategoryIcon className="size-4" aria-hidden />
           <span className="truncate">{label}</span>
           <ChevronRightIcon
             className={cn(
@@ -229,26 +349,103 @@ function LabScenarioCategoryCollapsible({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <SidebarMenuSub className="mx-2 px-1.5">
-            {scenarios.map((scenario) => {
-              const active = scenario.id === selectedId
+            {systems.map((system) => {
+              const systemOpen = isSystemOpen(categoryId, system.id)
               return (
-                <SidebarMenuSubItem key={scenario.id}>
-                  <SidebarMenuSubButton
-                    isActive={active}
-                    size="sm"
-                    render={
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => onSelect(scenario.id)}
+                <Collapsible
+                  key={system.id}
+                  className="group/system"
+                  open={systemOpen}
+                  onOpenChange={(next) =>
+                    onSystemOpenChange(categoryId, system.id, next)
+                  }
+                >
+                  <SidebarMenuSubItem>
+                    <CollapsibleTrigger
+                      render={
+                        <SidebarMenuSubButton
+                          className="h-7"
+                          size="sm"
+                          type="button"
+                        />
+                      }
+                    >
+                      <span className="truncate">{system.label}</span>
+                      <ChevronRightIcon
+                        className={cn(
+                          "ms-auto size-3.5 shrink-0 transition-transform duration-200",
+                          systemOpen && "rotate-90"
+                        )}
+                        aria-hidden
                       />
-                    }
-                  >
-                    <span>{labScenarioNavLabel(scenario)}</span>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub className="ms-2 border-l ps-1.5">
+                        <LabScenarioListItems
+                          disabled={disabled}
+                          onSelect={onSelect}
+                          scenarios={system.scenarios}
+                          selectedId={selectedId}
+                        />
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuSubItem>
+                </Collapsible>
               )
             })}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  )
+}
+
+function LabIntegrationScenariosGroup({
+  scenarios,
+  selectedId,
+  disabled,
+  onSelect,
+}: Readonly<{
+  scenarios: readonly LabScenario[]
+  selectedId: string
+  disabled?: boolean
+  onSelect: (id: string) => void
+}>) {
+  const [open, setOpen] = useState(true)
+  return (
+    <Collapsible
+      className="group/collapsible"
+      open={open}
+      onOpenChange={setOpen}
+    >
+      <SidebarMenuItem>
+        <CollapsibleTrigger
+          render={
+            <SidebarMenuButton
+              className="h-8"
+              size="sm"
+              tooltip="Integration scenarios"
+              type="button"
+            />
+          }
+        >
+          <span className="truncate">Integration</span>
+          <ChevronRightIcon
+            className={cn(
+              "ms-auto size-4 shrink-0 transition-transform duration-200",
+              open && "rotate-90"
+            )}
+            aria-hidden
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub className="mx-2 px-1.5">
+            <LabScenarioListItems
+              disabled={disabled}
+              onSelect={onSelect}
+              scenarios={scenarios}
+              selectedId={selectedId}
+            />
           </SidebarMenuSub>
         </CollapsibleContent>
       </SidebarMenuItem>

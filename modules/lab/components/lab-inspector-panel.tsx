@@ -3,7 +3,7 @@
 import {
   InspectorAccordion,
   InspectorAccordionSection,
-} from "@modules/_shared/components/inspector-accordion"
+} from "@features/inspector"
 import dynamic from "next/dynamic"
 import { Suspense } from "react"
 

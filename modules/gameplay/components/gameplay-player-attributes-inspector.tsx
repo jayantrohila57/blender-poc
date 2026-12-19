@@ -3,8 +3,8 @@
 import {
   InspectorAccordion,
   InspectorAccordionSection,
-} from "@modules/_shared/components/inspector-accordion"
-import { InspectorPropertyGrid } from "@modules/_shared/components/inspector-property-row"
+} from "@features/inspector"
+import { InspectorPropertyGrid } from "@features/property-editor"
 import type { GameplayElementId } from "@modules/gameplay/gameplay-element-id.types"
 import { GAMEPLAY_ELEMENT_DEFINITIONS } from "@modules/gameplay/gameplay-element-registry"
 import type { GameplayEvent } from "@modules/gameplay/gameplay-event.types"
