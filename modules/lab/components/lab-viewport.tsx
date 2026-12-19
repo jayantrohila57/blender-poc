@@ -1,5 +1,6 @@
 "use client"
 
+import { MapGameplayViewportShell, MapManagerProvider } from "@modules/map"
 import { SceneCanvasShellFallback } from "@modules/scene"
 import dynamic from "next/dynamic"
 
@@ -30,12 +31,25 @@ const PlayerTouchDirectionalPad = dynamic(
   { ssr: false }
 )
 
+const MapViewportOverlay = dynamic(
+  () =>
+    import("@modules/map/components/map-viewport-overlay").then((module) => ({
+      default: module.MapViewportOverlay,
+    })),
+  { ssr: false }
+)
+
 export function LabViewport() {
   return (
-    <div className="relative h-full min-h-0 w-full flex-1">
-      <SceneGameCanvas placement="inset" />
-      <InteractionsKeyboardListener />
-      <PlayerTouchDirectionalPad />
-    </div>
+    <MapManagerProvider>
+      <MapGameplayViewportShell>
+        <div className="relative h-full min-h-0 w-full flex-1">
+          <SceneGameCanvas placement="inset" />
+          <InteractionsKeyboardListener />
+          <MapViewportOverlay />
+          <PlayerTouchDirectionalPad />
+        </div>
+      </MapGameplayViewportShell>
+    </MapManagerProvider>
   )
 }

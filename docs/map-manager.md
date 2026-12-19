@@ -59,6 +59,10 @@ Configuration defaults: `MAP_CONFIGURATION_DEFAULT` (coverage 20×20, grid opaci
 - **`useSceneViewStore`** (camera zoom) lives at `@modules/scene/stores/scene-view-store` and is not re-exported from `@modules/scene`. Map uses it for the camera footprint overlay. **Suggested follow-up:** export a read-only hook from `modules/scene/index.ts` to avoid deep imports.
 - **Marker picking** on the expanded map is limited to diagnostics text; hit-testing API can be added in a later phase.
 
+## Gameplay viewport (Developer Lab)
+
+`LabViewport` composes `MapManagerProvider`, `MapGameplayViewportShell` (session + world marker sync), and `MapViewportOverlay` (top-right minimap, compass, expand, visibility, 20²/40²). Preferences persist under `cube.map.ui.preferences`.
+
 ## Map Lab
 
 Route: **`/lab/map`** (`apps/web/app/lab/map/`). Does not modify `modules/lab/lab-scenario-registry.ts`.

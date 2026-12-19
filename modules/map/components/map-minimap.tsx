@@ -12,12 +12,16 @@ type MapMinimapProps = Readonly<{
   coverage?: MapCoverageSize
   className?: string
   showGrid?: boolean
+  embedded?: boolean
+  showDiagnostics?: boolean
 }>
 
 export function MapMinimap({
   coverage = 20,
   className,
   showGrid = true,
+  embedded = false,
+  showDiagnostics = false,
 }: MapMinimapProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const manager = useMapManager()
@@ -55,7 +59,10 @@ export function MapMinimap({
   return (
     <div
       className={cn(
-        "border-border bg-card relative aspect-square w-40 overflow-hidden rounded-md border shadow-sm",
+        "relative aspect-square overflow-hidden rounded-sm",
+        embedded
+          ? "border-border/70 bg-background/85 border shadow-sm backdrop-blur-sm"
+          : "border-border bg-card w-40 rounded-md border shadow-sm",
         className
       )}
     >
@@ -64,7 +71,7 @@ export function MapMinimap({
         className="h-full w-full touch-none"
         aria-label="Minimap"
       />
-      {diagnostics ? (
+      {showDiagnostics && diagnostics ? (
         <output className="text-muted-foreground pointer-events-none absolute right-1 bottom-1 text-[10px]">
           rev {diagnostics.worldRevision}
         </output>

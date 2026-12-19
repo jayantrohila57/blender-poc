@@ -1,10 +1,14 @@
 export { MapExpanded } from "@modules/map/components/map-expanded"
+export { MapGameplayViewportShell } from "@modules/map/components/map-gameplay-viewport-shell"
 export { MapLabShell } from "@modules/map/components/map-lab-shell"
 export { MapMinimap } from "@modules/map/components/map-minimap"
+export { MapViewportOverlay } from "@modules/map/components/map-viewport-overlay"
 export { useMapCameraViewport } from "@modules/map/hooks/map-use-camera-viewport"
 export { useMapPlayerTracking } from "@modules/map/hooks/map-use-player-tracking"
 export { useMapRenderLoop } from "@modules/map/hooks/map-use-render-loop"
 export { useMapSessionSync } from "@modules/map/hooks/map-use-session-sync"
+export { useMapUiPreferences } from "@modules/map/hooks/map-use-ui-preferences"
+export { useMapWorldMarkerSync } from "@modules/map/hooks/map-use-world-marker-sync"
 export {
   MAP_CONFIGURATION_DEFAULT,
   MAP_LAYER_IDS,
@@ -25,6 +29,8 @@ export type {
   MapTerrainKind,
   MapViewportState,
 } from "@modules/map/map.types"
+export type { MapUiPreferences } from "@modules/map/map-ui-preferences.constants"
+export { MAP_UI_PREFERENCES_DEFAULT } from "@modules/map/map-ui-preferences.constants"
 export {
   MapManagerProvider,
   useMapManager,
@@ -46,3 +52,13 @@ export {
 } from "@modules/map/utils/map-marker-registry"
 export { mapResolvePlayerYaw } from "@modules/map/utils/map-player-yaw"
 export { mapSampleTile } from "@modules/map/utils/map-sample-tile"
+export {
+  MAP_WORLD_MARKER_ID_PREFIX,
+  mapSyncWorldMarkersFromSession,
+} from "@modules/map/utils/map-sync-world-markers"
+export {
+  mapUiPreferencesLoadFromStorage,
+  mapUiPreferencesSetCoverage,
+  mapUiPreferencesSetVisible,
+  mapUiPreferencesToggleCoverage,
+} from "@modules/map/utils/map-ui-preferences"

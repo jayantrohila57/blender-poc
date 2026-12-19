@@ -46,6 +46,10 @@ export function MapExpanded({
   )
 
   useEffect(() => {
+    setCoverage(initialCoverage)
+  }, [initialCoverage])
+
+  useEffect(() => {
     manager.patchConfiguration({ coverage })
   }, [coverage, manager])
 
