@@ -58,6 +58,14 @@ const DEFINITIONS: readonly GameplayStatusEffectDefinition[] = [
     periodicIntervalSeconds: 1,
     periodicEpDelta: 4,
   },
+  {
+    id: "ability_ward",
+    label: "Warded",
+    polarity: "positive",
+    stackLimit: 1,
+    refreshPolicy: "refresh_duration",
+    propertyDeltas: { physicalResistance: 0.35 },
+  },
 ]
 
 export const GAMEPLAY_STATUS_EFFECT_BY_ID: Readonly<

@@ -1,6 +1,6 @@
 # Ability system
 
-**Status:** **Proposed** — no Ability Manager in baseline engine.
+**Status:** **Partially implemented** — see [ability-manager.md](./ability-manager.md) for Phase 08 module, lab route, and limits.
 
 ## Ability Manager
 
