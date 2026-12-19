@@ -156,7 +156,7 @@ export function MapViewportOverlay({ className }: MapViewportOverlayProps) {
           coverage={prefs.coverage}
           embedded
           showGrid
-          className="size-[clamp(5.5rem,22vw,7.5rem)]"
+          className="size-[clamp(10.5rem,34vw,12.5rem)]"
         />
       </div>
     </div>

@@ -5,8 +5,9 @@ import { useMapPlayerTracking } from "@modules/map/hooks/map-use-player-tracking
 import { useMapRenderLoop } from "@modules/map/hooks/map-use-render-loop"
 import type { MapCoverageSize } from "@modules/map/map.types"
 import { useMapManager } from "@modules/map/stores/map-manager-context"
+import { mapPixelsPerTileForBoxSize } from "@modules/map/utils/map-coordinates"
 import { cn } from "@workspace/ui/lib/utils"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 type MapMinimapProps = Readonly<{
   coverage?: MapCoverageSize
@@ -16,6 +17,8 @@ type MapMinimapProps = Readonly<{
   showDiagnostics?: boolean
 }>
 
+const MAP_MINIMAP_GRID_MIN_TILE_PX = 7
+
 export function MapMinimap({
   coverage = 20,
   className,
@@ -23,7 +26,9 @@ export function MapMinimap({
   embedded = false,
   showDiagnostics = false,
 }: MapMinimapProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [boxPx, setBoxPx] = useState(0)
   const manager = useMapManager()
   const player = useMapPlayerTracking()
   const cameraViewport = useMapCameraViewport()
@@ -33,8 +38,31 @@ export function MapMinimap({
   }, [coverage, manager])
 
   useEffect(() => {
-    manager.setLayerVisible("grid", showGrid)
-  }, [manager, showGrid])
+    const node = containerRef.current
+    if (!node) return
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+      const next = Math.min(entry.contentRect.width, entry.contentRect.height)
+      setBoxPx(Math.round(next))
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  const pixelsPerTile = useMemo(
+    () =>
+      boxPx > 0
+        ? mapPixelsPerTileForBoxSize(boxPx, coverage)
+        : mapPixelsPerTileForBoxSize(168, coverage),
+    [boxPx, coverage]
+  )
+
+  const gridVisible = showGrid && pixelsPerTile >= MAP_MINIMAP_GRID_MIN_TILE_PX
+
+  useEffect(() => {
+    manager.setLayerVisible("grid", gridVisible)
+  }, [gridVisible, manager])
 
   const viewport = useMemo(() => {
     const current = manager.getViewport()
@@ -42,9 +70,9 @@ export function MapMinimap({
       ...current,
       coverage,
       followPlayer: true,
-      pixelsPerTile: Math.max(4, Math.floor(160 / coverage)),
+      pixelsPerTile,
     }
-  }, [coverage, manager])
+  }, [coverage, manager, pixelsPerTile])
 
   const diagnostics = useMapRenderLoop({
     canvasRef,
@@ -58,6 +86,7 @@ export function MapMinimap({
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "relative aspect-square overflow-hidden rounded-sm",
         embedded

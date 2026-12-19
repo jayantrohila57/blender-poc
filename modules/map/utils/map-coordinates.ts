@@ -40,6 +40,21 @@ export function mapClampCoverageRadius(coverage: number): number {
   return Math.max(1, Math.floor(coverage / 2))
 }
 
+/** Tiles along one edge of the square footprint for a coverage preset. */
+export function mapTileSpanForCoverage(coverage: number): number {
+  return mapClampCoverageRadius(coverage) * 2 + 1
+}
+
+/** Fit one tile per cell when rendering into a square `boxPx` viewport. */
+export function mapPixelsPerTileForBoxSize(
+  boxPx: number,
+  coverage: number
+): number {
+  const span = mapTileSpanForCoverage(coverage)
+  if (span <= 0 || boxPx <= 0) return 8
+  return Math.max(4, Math.floor(boxPx / span))
+}
+
 export function mapEnumerateTilesInSquare(
   center: VoxelTileCoord,
   coverage: number
