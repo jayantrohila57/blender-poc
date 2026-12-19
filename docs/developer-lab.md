@@ -1,6 +1,6 @@
 # Developer Lab
 
-Route: `/lab` (linked from the app sidebar).
+Routes: `/lab` (linked from the app sidebar), `/lab/map` (map manager), `/lab/environment` (environment manager).
 
 The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier, chunk volumes, player controller). Scenario switching calls `worldAttemptAtomicSessionReplacement` or terrain/gameplay loaders — never a parallel physics stack.
 
