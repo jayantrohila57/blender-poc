@@ -31,7 +31,20 @@ const WorldInspector = dynamic(
   { ssr: false }
 )
 
-const LAB_INSPECTOR_SECTIONS = ["player", "world", "performance"] as const
+const GameplayInspector = dynamic(
+  () =>
+    import("@modules/gameplay").then((module) => ({
+      default: module.GameplayInspector,
+    })),
+  { ssr: false }
+)
+
+const LAB_INSPECTOR_SECTIONS = [
+  "player",
+  "world",
+  "gameplay",
+  "performance",
+] as const
 
 export function LabInspectorPanel() {
   return (
@@ -53,6 +66,15 @@ export function LabInspectorPanel() {
         >
           <Suspense fallback={null}>
             <WorldInspector lab />
+          </Suspense>
+        </InspectorAccordionSection>
+        <InspectorAccordionSection
+          title="Gameplay"
+          value="gameplay"
+          triggerClassName="text-base font-semibold"
+        >
+          <Suspense fallback={null}>
+            <GameplayInspector />
           </Suspense>
         </InspectorAccordionSection>
         <InspectorAccordionSection

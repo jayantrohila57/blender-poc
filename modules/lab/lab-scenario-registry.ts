@@ -191,13 +191,45 @@ const performanceLab: LabScenario[] = [
   }),
 ]
 
+const objectivesLab: LabScenario[] = [
+  scenario({
+    id: "objectives-reach-destination",
+    title: "Reach destination",
+    category: "objectives",
+    description: "Corridor ending in a destination tile.",
+    instructions: "Roll east five tiles onto the teal destination.",
+    expectedBehaviour:
+      "Objective completes; event logged in gameplay inspector.",
+    requiredCapabilities: ["gameplay-objectives", "destination-blocks"],
+    limitations: "Single objective only.",
+    status: "implemented",
+    runnable: true,
+  }),
+]
+
+const hazardsLab: LabScenario[] = [
+  scenario({
+    id: "hazards-floor-tile",
+    title: "Hazard tile damage",
+    category: "hazards",
+    description: "One hazard cell east of spawn.",
+    instructions: "Roll onto the hazard tile.",
+    expectedBehaviour: "Health decreases; hazard event logged.",
+    requiredCapabilities: ["gameplay-hazards", "hazard-blocks"],
+    limitations: "No death respawn flow yet.",
+    status: "implemented",
+    runnable: true,
+  }),
+]
+
 const pendingMatrix: LabScenario[] = [
   scenario({
     id: "water-swim",
     title: "Swimming",
     category: "water",
     description: "Lake terrain with water cells (non-solid).",
-    instructions: "Roll into the lake; hold directions and jump to surface swim.",
+    instructions:
+      "Roll into the lake; hold directions and jump to surface swim.",
     expectedBehaviour:
       "Buoyancy and drag while submerged; cardinal swim; jump upstroke at surface.",
     requiredCapabilities: ["terrain-generation", "water-blocks", "player-swim"],
@@ -227,6 +259,8 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
   ...inputLab,
   ...terrainLab,
   ...performanceLab,
+  ...objectivesLab,
+  ...hazardsLab,
   ...pendingMatrix,
 ]
 

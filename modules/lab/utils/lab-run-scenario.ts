@@ -1,3 +1,7 @@
+import {
+  gameplayLoadHazardStripScenario,
+  gameplayLoadReachDestinationScenario,
+} from "@modules/gameplay"
 import type { LabScenario } from "@modules/lab/lab-scenario.types"
 import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
 import { TERRAIN_PROFILES, terrainLoadSession } from "@modules/terrain"
@@ -48,6 +52,12 @@ export function labRunScenario(scenario: LabScenario): LabScenarioRunResult {
       break
     case "water-swim":
       result = mapReplacement(terrainLoadSession(TERRAIN_PROFILES.lake))
+      break
+    case "objectives-reach-destination":
+      result = mapReplacement(gameplayLoadReachDestinationScenario())
+      break
+    case "hazards-floor-tile":
+      result = mapReplacement(gameplayLoadHazardStripScenario())
       break
     default:
       if (!scenario.runnable) return result
