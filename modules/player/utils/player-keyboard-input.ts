@@ -4,14 +4,13 @@ import {
   playerPress,
   playerRelease,
 } from "@modules/player/utils/player-directional-input"
-import { playerInputKeyCaptureIsActive } from "@modules/player/utils/player-input-key-capture"
 import { playerInputPreferencesPeekKeyboard } from "@modules/player/utils/player-input-preferences"
 import { playerIsGameplayInputBlocked } from "@modules/player/utils/player-is-gameplay-input-blocked"
 import { playerKeyboardBindingsDirectionForCode } from "@modules/player/utils/player-keyboard-bindings"
 
 export type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 
-function directionFromKey(event: KeyboardEvent): PlayerAction | null {
+function actionFromKey(event: KeyboardEvent): PlayerAction | null {
   return playerKeyboardBindingsDirectionForCode(
     event.code,
     playerInputPreferencesPeekKeyboard()
@@ -19,21 +18,14 @@ function directionFromKey(event: KeyboardEvent): PlayerAction | null {
 }
 
 export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
-  if (playerInputKeyCaptureIsActive()) {
-    return
-  }
-
-  const direction = directionFromKey(event)
-
   if (playerIsGameplayInputBlocked(event.target)) {
-    if (direction) {
-      playerDirectionalInputClear()
-    }
+    playerKeyboardInputClear()
     return
   }
 
   if (
     event.defaultPrevented ||
+    event.isComposing ||
     event.ctrlKey ||
     event.altKey ||
     event.metaKey
@@ -41,32 +33,16 @@ export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
     return
   }
 
-  if (!direction) {
-    return
-  }
+  const action = actionFromKey(event)
+  if (!action) return
 
-  if (
-    event.code === "Space" &&
-    event.target instanceof HTMLElement &&
-    event.target.closest("button:focus-visible")
-  )
-    return
   event.preventDefault()
-  if (!event.repeat) playerPress(direction, "keyboard", event.code)
+  if (!event.repeat) playerPress(action, "keyboard", event.code)
 }
 
 export function playerKeyboardInputHandleKeyUp(event: KeyboardEvent): void {
-  playerRelease("keyboard", event.code)
-  if (playerIsGameplayInputBlocked(event.target)) {
-    return
-  }
-
-  const direction = directionFromKey(event)
-  if (!direction) {
-    return
-  }
-
-  event.preventDefault()
+  if (playerIsGameplayInputBlocked(event.target)) playerKeyboardInputClear()
+  else playerRelease("keyboard", event.code)
 }
 
 export function playerKeyboardInputClear(): void {

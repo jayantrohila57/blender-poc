@@ -37,7 +37,9 @@ function removeSupport() {
   return session.volume.removeBlock(voxelWorldToCellCoord(point))
 }
 
-export const PlayerMotionControls = memo(function PlayerMotionControls() {
+export const PlayerMotionControls = memo(function PlayerMotionControls({
+  lab = false,
+}: Readonly<{ lab?: boolean }>) {
   const tuning = usePlayerTuning()
   const [notice, setNotice] = useState("")
   return (
@@ -86,55 +88,61 @@ export const PlayerMotionControls = memo(function PlayerMotionControls() {
       >
         Reset physics
       </Button>
-      <p className="text-muted-foreground">
-        Presets replace the playfield. Move right (+X) from spawn. Export custom
-        worlds first.
-      </p>
-      <div className="flex flex-wrap gap-1">
-        {WORLD_TERRAIN_SCENARIOS.map((kind) => (
+      {!lab && (
+        <>
+          <p className="text-muted-foreground">
+            Presets replace the playfield. Move right (+X) from spawn. Export
+            custom worlds first.
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {WORLD_TERRAIN_SCENARIOS.map((kind) => (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                key={kind}
+                onClick={() => {
+                  const result = worldLoadTerrainScenario(kind)
+                  setNotice(
+                    result.ok
+                      ? `${kind} loaded`
+                      : `Load failed: ${result.reason}`
+                  )
+                }}
+              >
+                {kind}
+              </Button>
+            ))}
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              onClick={() =>
+                setNotice(
+                  worldResetSessionToSeededFixture().ok
+                    ? "Flat world loaded"
+                    : "No active world"
+                )
+              }
+            >
+              Flat
+            </Button>
+          </div>
           <Button
-            type="button"
             variant="outline"
             size="sm"
-            key={kind}
-            onClick={() => {
-              const result = worldLoadTerrainScenario(kind)
+            type="button"
+            onClick={() =>
               setNotice(
-                result.ok ? `${kind} loaded` : `Load failed: ${result.reason}`
+                removeSupport() ? "Support removed" : "No support to remove"
               )
-            }}
+            }
           >
-            {kind}
+            Remove support
           </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          onClick={() =>
-            setNotice(
-              worldResetSessionToSeededFixture().ok
-                ? "Flat world loaded"
-                : "No active world"
-            )
-          }
-        >
-          Flat
-        </Button>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        type="button"
-        onClick={() =>
-          setNotice(
-            removeSupport() ? "Support removed" : "No support to remove"
-          )
-        }
-      >
-        Remove support
-      </Button>
-      <output>{notice}</output>
+          <output>{notice}</output>
+        </>
+      )}
     </div>
   )
 })

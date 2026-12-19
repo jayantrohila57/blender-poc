@@ -65,3 +65,10 @@ export type PlayerOrientationQuaternion = {
   z: number
   w: number
 }
+
+export type PlayerRespawnRequest = Readonly<{
+  generation: number
+  tile: VoxelTileCoord | undefined
+  orientation: PlayerOrientationQuaternion | undefined
+  centerY: number | undefined
+}>

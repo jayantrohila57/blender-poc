@@ -1,7 +1,10 @@
 import type { PlayerMotion } from "@modules/player/player.types"
 import { usePlayerTuning } from "@modules/player/stores/player-store"
 import { playerInputDeviceNoteGameplayInput } from "@modules/player/utils/player-input-device"
-import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
+import {
+  playerIsGameplayInputBlockedFromDocument,
+  playerSubscribeInputGate,
+} from "@modules/player/utils/player-is-gameplay-input-blocked"
 
 /** Device-neutral cardinal step (keyboard, touch, gamepad). */
 export type PlayerInputDirection = "up" | "down" | "left" | "right"
@@ -76,48 +79,96 @@ export function playerCreateDirectionalInputPending(): PlayerDirectionalInputPen
 }
 
 const directionalInputPending = playerCreateDirectionalInputPending()
-const held = new Map<
-  string,
-  { direction: PlayerInputDirection; source: PlayerDirectionalInputSource }
->()
+type HeldDirection = {
+  action: PlayerInputDirection
+  source: PlayerDirectionalInputSource
+}
+type HeldAction =
+  HeldDirection | { action: "jump"; source: PlayerDirectionalInputSource }
+const held = new Map<string, HeldAction>()
 let jump: {
   source: PlayerDirectionalInputSource
   seconds: number
-  direction: PlayerInputDirection | null
+  heading: HeldDirection | null
 } | null = null
 
 export function playerHeldDirection(): PlayerInputDirection | null {
-  let direction: PlayerInputDirection | null = null
-  for (const entry of held.values()) direction = entry.direction
-  return direction
+  return snapshot.heading?.action ?? null
 }
+
+function readInput() {
+  const pressed = new Set<PlayerAction>()
+  const sources = new Set<PlayerDirectionalInputSource>()
+  let heading: HeldDirection | null = null
+  for (const entry of held.values()) {
+    pressed.add(entry.action)
+    sources.add(entry.source)
+    if (entry.action !== "jump") heading = entry
+  }
+  return {
+    heading,
+    pressed: [...pressed],
+    sources: [...sources],
+    direction: directionalInputPending.peekPending(),
+    directionSource: directionalInputPending.peekPendingSource(),
+    jumpSource: jump?.source ?? null,
+  } as const
+}
+
+const listeners = new Set<() => void>()
+let snapshot = readInput()
+
+export function playerPeekInput() {
+  return snapshot
+}
+
+export function playerSubscribeInput(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+// Publish only control edges and buffer changes, never the jump countdown.
+function publishInput(source?: PlayerDirectionalInputSource) {
+  snapshot = readInput()
+  if (source) playerInputDeviceNoteGameplayInput(source)
+  for (const listener of listeners) listener()
+}
+
+playerSubscribeInputGate((blocked) => {
+  if (blocked) playerDirectionalInputClear()
+})
 
 export function playerPress(
   action: PlayerAction,
   source: PlayerDirectionalInputSource,
   id: string
 ) {
-  if (playerIsGameplayInputBlockedFromDocument()) return
-  if (action === "jump") {
-    jump = {
-      source,
-      seconds: usePlayerTuning.getState().jumpBufferMs / 1000,
-      direction: playerHeldDirection(),
-    }
-    playerInputDeviceNoteGameplayInput(source)
+  if (playerIsGameplayInputBlockedFromDocument()) {
+    playerDirectionalInputClear()
     return
   }
   const key = `${source}:${id}`
   if (held.has(key)) return
-  held.set(key, { direction: action, source })
-  playerDirectionalInputSubmit(action, source)
+  held.set(key, { action, source })
+  if (action === "jump") {
+    jump = {
+      source,
+      seconds: usePlayerTuning.getState().jumpBufferMs / 1000,
+      heading: snapshot.heading,
+    }
+  } else {
+    directionalInputPending.submit(action, source)
+  }
+  publishInput(source)
 }
 
 export function playerRelease(
   source: PlayerDirectionalInputSource,
   id: string
 ) {
-  held.delete(`${source}:${id}`)
+  if (held.delete(`${source}:${id}`)) publishInput()
 }
 
 const noInput = { jump: false, direction: null }
@@ -139,18 +190,25 @@ export function playerReadMotionInput(
   eligible: boolean,
   dt: number
 ) {
-  if (!held.size && !jump && !directionalInputPending.hasPending())
+  if (!snapshot.heading && !jump && !directionalInputPending.hasPending())
     return noInput
   if (playerIsGameplayInputBlockedFromDocument()) {
     playerDirectionalInputClear()
     return noInput
   }
+  const locked = motion.phase === "rolling" || motion.phase === "climbing"
+  const buffered = jump
   const launch = consumeJump(eligible, dt)
-  if (motion.phase === "rolling" || motion.phase === "climbing") return noInput
-  const edge = directionalInputPending.peekPending()
-  directionalInputPending.clear()
+  const edge = locked ? null : directionalInputPending.peekPending()
+  if (edge) directionalInputPending.clear()
+  if (edge || buffered !== jump) publishInput()
+  if (locked) return noInput
   const direction = edge ?? playerHeldDirection()
-  if (launch) return { jump: true, direction: direction ?? launch.direction }
+  if (launch)
+    return {
+      jump: true,
+      direction: direction ?? launch.heading?.action ?? null,
+    }
   if (motion.phase === "jumping" || motion.phase === "falling")
     return { jump: false, direction: edge }
   return { jump: false, direction }
@@ -159,12 +217,21 @@ export function playerReadMotionInput(
 export function playerDirectionalInputClear(
   source?: PlayerDirectionalInputSource
 ): void {
+  if (!held.size && !jump && !directionalInputPending.hasPending()) return
+  const count = held.size
   directionalInputPending.clear(source)
   if (!source || jump?.source === source) jump = null
+  else if (jump?.heading?.source === source) jump.heading = null
   if (!source) held.clear()
   else
     for (const [key, entry] of held)
       if (entry.source === source) held.delete(key)
+  if (
+    count !== held.size ||
+    snapshot.direction !== directionalInputPending.peekPending() ||
+    snapshot.jumpSource !== (jump?.source ?? null)
+  )
+    publishInput()
 }
 
 export function playerDirectionalInputPeekPendingSource(): PlayerDirectionalInputSource | null {
@@ -184,14 +251,12 @@ export function playerDirectionalInputSubmit(
   source?: PlayerDirectionalInputSource
 ): void {
   if (playerIsGameplayInputBlockedFromDocument()) {
+    playerDirectionalInputClear()
     return
   }
 
   directionalInputPending.submit(direction, source)
-
-  if (source) {
-    playerInputDeviceNoteGameplayInput(source)
-  }
+  publishInput(source)
 }
 
 export function playerDirectionalInputTryConsumeWhenReady(
@@ -199,9 +264,15 @@ export function playerDirectionalInputTryConsumeWhenReady(
   canApplyDirection: (direction: PlayerInputDirection) => boolean
 ): PlayerInputDirection | null {
   if (playerIsGameplayInputBlockedFromDocument()) {
-    directionalInputPending.clear()
+    playerDirectionalInputClear()
     return null
   }
 
-  return directionalInputPending.tryConsumeWhenReady(isReady, canApplyDirection)
+  const result = directionalInputPending.tryConsumeWhenReady(
+    isReady,
+    canApplyDirection
+  )
+  if (snapshot.direction && !directionalInputPending.hasPending())
+    publishInput()
+  return result
 }

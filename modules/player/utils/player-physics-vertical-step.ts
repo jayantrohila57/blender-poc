@@ -3,6 +3,7 @@ import {
   PLAYER_PHYSICS,
   type PlayerTuning,
 } from "@modules/player/player-physics.constants"
+import { playerAwaitSpawn } from "@modules/player/stores/player-store"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import { playerRecordLandingDiagnostic } from "@modules/player/utils/player-landing-diagnostics"
@@ -132,7 +133,7 @@ function advanceEdge(
   air: PlayerAir,
   segment: NonNullable<PlayerAir["segment"]>
 ): PlayerFrame {
-  const tick = segment.tick + 1
+  const tick = Math.min(segment.tick + 1, segment.ticks)
   const done = tick === segment.ticks
   const position = voxelLerpWorldBetweenTiles(
     frame.tilePosition,
@@ -199,12 +200,7 @@ function verticalStep(
     }
   }
   if (y < air.tuning.recoveryY && floor === null) {
-    return {
-      ...frame,
-      motion: { phase: "respawning" },
-      collision: "void",
-      supportTopYMeters: null,
-    }
+    return playerAwaitSpawn({ ...frame, collision: "void" })
   }
   return {
     ...frame,
@@ -242,12 +238,17 @@ export function playerAdvanceAir(
     edgeCollision(world, frame, air, air.segment)
   ) {
     const origin = voxelTileToWorldPosition(frame.tilePosition)
-    return {
-      ...frame,
-      position: { ...origin, y: frame.position.y },
-      motion: { ...air, segment: null, direction: null },
-      collision: "world edit",
-    }
+    // Only the horizontal edge was cancelled. Continue gravity and test
+    // landing/ceiling at the last committed column on this very tick.
+    return verticalStep(
+      world,
+      {
+        ...frame,
+        position: { ...origin, y: frame.position.y },
+        collision: "world edit",
+      },
+      { ...air, segment: null, direction: null }
+    )
   }
   const directed = steerAir(air, steer)
   if (air.segment) return advanceEdge(world, frame, directed, air.segment)

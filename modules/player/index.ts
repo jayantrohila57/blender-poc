@@ -41,7 +41,11 @@ export type {
   PlayerTouchPadSize,
   PlayerTouchPadVisibilityMode,
 } from "@modules/player/player-input-preferences.types"
-export { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
+export {
+  PLAYER_MOTION_DEFAULTS,
+  PLAYER_PHYSICS,
+  type PlayerTuning,
+} from "@modules/player/player-physics.constants"
 export {
   PLAYER_TOUCH_DIRECTION_LABELS,
   PLAYER_TOUCH_DIRECTION_SLOTS,
@@ -49,7 +53,10 @@ export {
 } from "@modules/player/player-touch.constants"
 export {
   type PlayerStore,
+  playerCanJump,
+  playerGrounded,
   usePlayerStore,
+  usePlayerTuning,
 } from "@modules/player/stores/player-store"
 export type {
   PlayerAction,
@@ -122,6 +129,7 @@ export {
   playerIsGameplayInputBlocked,
   playerIsGameplayInputBlockedFromDocument,
   playerIsGameplayOverlayActive,
+  playerSetInputBlocked,
 } from "@modules/player/utils/player-is-gameplay-input-blocked"
 export type {
   PlayerKeyboardBindingConflict,
@@ -135,6 +143,7 @@ export {
   playerKeyboardBindingsNormalize,
   playerKeyboardBindingsValidate,
 } from "@modules/player/utils/player-keyboard-bindings"
+export { playerRequestRespawn } from "@modules/player/utils/player-recovery"
 export { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
 export {
   playerTouchInputClear,

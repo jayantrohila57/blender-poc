@@ -8,6 +8,7 @@ import {
   PLAYER_MOTION_DEFAULTS,
   type PlayerTuning,
 } from "@modules/player/player-physics.constants"
+import { voxelTileToWorldPosition } from "@modules/voxel"
 import { create } from "zustand"
 
 export type PlayerStore = PlayerFrame & {
@@ -23,6 +24,24 @@ export const PLAYER_INITIAL_FRAME: PlayerStore = {
   supportTopYMeters: null,
   collision: null,
   revision: -1,
+}
+
+// Never leave an interrupted edge's partial turn or offset as a resting pose.
+export function playerAwaitSpawn(frame: PlayerFrame): PlayerStore {
+  const { motion, tilePosition, position } = frame
+  const roll =
+    motion.phase === "climbing" || motion.phase === "rolling" ? motion : null
+  return {
+    ...frame,
+    position: roll?.origin ?? {
+      ...voxelTileToWorldPosition(tilePosition),
+      y: position.y,
+    },
+    orientationQuaternion: roll?.orientation ?? frame.orientationQuaternion,
+    motion: { phase: "respawning" },
+    velocity: PLAYER_INITIAL_FRAME.velocity,
+    supportTopYMeters: null,
+  }
 }
 
 export function playerGrounded(motion: PlayerMotion) {

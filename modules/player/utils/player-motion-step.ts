@@ -5,6 +5,7 @@ import {
 } from "@modules/player/player-physics.constants"
 import {
   type PlayerStore,
+  playerAwaitSpawn,
   playerCanJump,
   playerGrounded,
 } from "@modules/player/stores/player-store"
@@ -40,12 +41,7 @@ function reconcile(
       : frame.position.y
   const feet = y - half
   if (worldQueryTileCeilingYMeters(world, tilePosition, feet) < y + half) {
-    return {
-      ...frame,
-      motion: { phase: "respawning" },
-      collision: "world edit",
-      supportTopYMeters: null,
-    }
+    return playerAwaitSpawn({ ...frame, collision: "world edit" })
   }
   const support = worldQueryTileSupportTopYMeters(world, tilePosition, feet)
   const current = { ...frame, supportTopYMeters: support }
@@ -89,6 +85,22 @@ function advance(
   }
 }
 
+function stepVelocity(previous: PlayerFrame, next: PlayerFrame) {
+  const { motion, position } = next
+  if (playerGrounded(motion) || motion.phase === "respawning")
+    return { x: 0, y: 0, z: 0 }
+  const air =
+    motion.phase === "jumping" || motion.phase === "falling" ? motion : null
+  // Snapping an interrupted edge back to its column isn't lateral travel.
+  if (air && !air.segment && next.tilePosition === previous.tilePosition)
+    return { x: 0, y: air.vy, z: 0 }
+  return {
+    x: (position.x - previous.position.x) / dt,
+    y: air?.vy ?? (position.y - previous.position.y) / dt,
+    z: (position.z - previous.position.z) / dt,
+  }
+}
+
 export function playerMotionStep(
   world: WorldVoxelRollValidationContext,
   previous: PlayerStore,
@@ -96,21 +108,11 @@ export function playerMotionStep(
 ): PlayerStore {
   const changed = previous.revision !== world.revision
   const frame = changed ? reconcile(world, previous, tuning) : previous
-  let next = advance(world, frame, tuning)
+  const next = advance(world, frame, tuning)
   if (next === previous) return previous
-  if (changed && next.motion.phase === "blocked")
-    next = reconcile(world, next, tuning)
-  const { motion, position } = next
-  const resting = playerGrounded(motion) || motion.phase === "respawning"
-  const velocity = resting
-    ? { x: 0, y: 0, z: 0 }
-    : {
-        x: (position.x - previous.position.x) / dt,
-        y:
-          motion.phase === "jumping" || motion.phase === "falling"
-            ? motion.vy
-            : (position.y - previous.position.y) / dt,
-        z: (position.z - previous.position.z) / dt,
-      }
-  return { ...next, revision: world.revision, velocity }
+  return {
+    ...next,
+    revision: world.revision,
+    velocity: stepVelocity(previous, next),
+  }
 }

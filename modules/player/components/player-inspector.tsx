@@ -20,8 +20,8 @@ import {
   usePlayerTuning,
 } from "@modules/player/stores/player-store"
 import {
-  playerDirectionalInputPeekPending,
-  playerHeldDirection,
+  playerPeekInput,
+  playerSubscribeInput,
 } from "@modules/player/utils/player-directional-input"
 import {
   playerFormatAxisMeters,
@@ -37,6 +37,10 @@ import {
   playerFormatTileCoordinate,
   playerFormatVerticalVelocity,
 } from "@modules/player/utils/player-format-inspector"
+import {
+  playerIsGameplayInputBlockedFromDocument,
+  playerSubscribeInputGate,
+} from "@modules/player/utils/player-is-gameplay-input-blocked"
 import {
   playerPeekLandingDiagnostic,
   playerSubscribeLandingDiagnostics,
@@ -75,20 +79,55 @@ function describeMotion(motion: PlayerMotion) {
   if (roll) lock = `${roll.phase} ${roll.tick}/${roll.ticks}`
   if (air) lock = "Airborne"
   if (motion.phase === "respawning") lock = "Spawn"
-  const input =
-    playerDirectionalInputPeekPending() ??
-    playerHeldDirection() ??
-    roll?.direction ??
-    air?.direction ??
-    "—"
-  return { air, lock, input, targetTile: roll?.target ?? air?.segment?.target }
+  return { air, roll, lock, targetTile: roll?.target ?? air?.segment?.target }
 }
 
 function yesNo(value: boolean) {
   return value ? "Yes" : "No"
 }
 
-export function PlayerInspector() {
+function useInputProperties(motion: PlayerMotion) {
+  const { active } = usePlayerInputDeviceSnapshot()
+  const input = useSyncExternalStore(
+    playerSubscribeInput,
+    playerPeekInput,
+    playerPeekInput
+  )
+  const blocked = useSyncExternalStore(
+    playerSubscribeInputGate,
+    playerIsGameplayInputBlockedFromDocument,
+    () => true
+  )
+  const canMove =
+    !blocked && playerGrounded(motion) && motion.phase !== "blocked"
+  const canJump = !blocked && playerCanJump(motion)
+  return useMemo(
+    () => [
+      {
+        label: input.sources.length ? "Input source" : "Last source",
+        value: input.sources.join(" + ") || active || "—",
+      },
+      { label: "Pressed actions", value: input.pressed.join(" + ") || "—" },
+      {
+        label: "Pending direction",
+        value:
+          [input.direction, input.directionSource]
+            .filter(Boolean)
+            .join(" · ") || "—",
+      },
+      {
+        label: "Pending jump",
+        value: input.jumpSource ? `jump · ${input.jumpSource}` : "—",
+      },
+      { label: "Input gate", value: blocked ? "Blocked" : "Open" },
+      { label: "Can move", value: yesNo(canMove) },
+      { label: "Can jump", value: yesNo(canJump) },
+    ],
+    [active, input, blocked, canMove, canJump]
+  )
+}
+
+export function PlayerInspector({ lab = false }: Readonly<{ lab?: boolean }>) {
   const {
     tilePosition,
     position,
@@ -100,10 +139,10 @@ export function PlayerInspector() {
     revision,
   } = usePlayerStore()
   const gravity = usePlayerTuning((state) => state.gravity)
-  const device = usePlayerInputDeviceSnapshot()
+  const inputProperties = useInputProperties(motion)
   const { keyboard } = usePlayerInputPreferences()
   const speedMetersPerSecond = Math.hypot(velocity.x, velocity.y, velocity.z)
-  const { air, lock, input, targetTile } = describeMotion(motion)
+  const { air, roll, lock, targetTile } = describeMotion(motion)
   const wasd = useMemo(
     () => playerReadIsometricWasdMapping(keyboard),
     [keyboard]
@@ -203,9 +242,10 @@ export function PlayerInspector() {
                   .map(playerFormatAxisMeters)
                   .join(" "),
               },
+              ...inputProperties,
               {
-                label: "Input",
-                value: `${device.active ?? "—"} · ${input}`,
+                label: "Direction",
+                value: roll?.direction ?? air?.direction ?? "—",
               },
               {
                 label: "Move lock",
@@ -215,11 +255,14 @@ export function PlayerInspector() {
             ]}
           />
         </InspectorAccordionSection>
-        <InspectorAccordionSection title="Physics & terrain" value="tuning">
+        <InspectorAccordionSection
+          title={lab ? "Physics tuning" : "Physics & terrain"}
+          value="tuning"
+        >
           <Suspense
             fallback={<p className="h-64 text-xs">Loading controls…</p>}
           >
-            <PlayerMotionControls />
+            <PlayerMotionControls lab={lab} />
           </Suspense>
         </InspectorAccordionSection>
         <InspectorAccordionSection title="Gravity / support" value="gravity">
@@ -232,10 +275,6 @@ export function PlayerInspector() {
               {
                 label: "Grounded",
                 value: yesNo(playerGrounded(motion)),
-              },
-              {
-                label: "Can jump",
-                value: yesNo(playerCanJump(motion)),
               },
               {
                 label: "Support top Y",

@@ -154,15 +154,20 @@ export function playerAdvanceRoll(
     world.revision !== frame.revision &&
     rollClearance(world, frame.tilePosition, roll.target, base, roll.rise)
   ) {
-    return {
+    // The edit invalidated this arc, not necessarily the direction (a new
+    // step may be climbable). Let held input plan afresh from the anchor.
+    const anchor: PlayerFrame = {
       ...frame,
       position: roll.origin,
       orientationQuaternion: roll.orientation,
-      motion: { phase: "blocked", direction: roll.direction, tuning },
+      motion: { phase: "idle" },
       collision: "world edit",
     }
+    return anchor.supportTopYMeters === base
+      ? anchor
+      : playerBeginFall(anchor, tuning)
   }
-  const tick = roll.tick + 1
+  const tick = Math.min(roll.tick + 1, roll.ticks)
   const progress = tick / roll.ticks
   if (roll.phase === "climbing") {
     const lift = progress * progress * (3 - 2 * progress)

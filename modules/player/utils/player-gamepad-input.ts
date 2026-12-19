@@ -17,7 +17,10 @@ import {
 } from "@modules/player/utils/player-gamepad-snapshot"
 import { playerInputDeviceSyncGamepadConnectionCount } from "@modules/player/utils/player-input-device"
 import { playerInputPreferencesPeekGamepad } from "@modules/player/utils/player-input-preferences"
-import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/player-is-gameplay-input-blocked"
+import {
+  playerIsGameplayInputBlockedFromDocument,
+  playerSubscribeInputGate,
+} from "@modules/player/utils/player-is-gameplay-input-blocked"
 
 export type { PlayerGamepadSnapshot } from "@modules/player/utils/player-gamepad-snapshot"
 
@@ -33,14 +36,16 @@ let padOptions = {
 let jumpHeld = false
 const stickLatch: PlayerGamepadStickLatch = { latched: null }
 let activeGamepadIndex: number | null = null
-let lastPolledPadIndex: number | null = null
 let requireHardwareQuiescence = false
-let wasGameplayBlocked = false
 let lastConnectedPadInfo: Readonly<{
   id: string
   index: number
   mapping: string
 }> | null = null
+
+playerSubscribeInputGate((blocked) => {
+  if (blocked) playerGamepadInputRequireHardwareQuiescence()
+})
 
 export function playerGamepadInputResetState(): void {
   playerDirectionalInputClear("gamepad")
@@ -48,9 +53,7 @@ export function playerGamepadInputResetState(): void {
   engagedDirections.clear()
   stickLatch.latched = null
   activeGamepadIndex = null
-  lastPolledPadIndex = null
   requireHardwareQuiescence = false
-  wasGameplayBlocked = false
   lastConnectedPadInfo = null
 }
 
@@ -84,19 +87,10 @@ export function playerGamepadInputRequireHardwareQuiescence(): void {
   playerDirectionalInputClear("gamepad")
 }
 
-function playerGamepadInputIsolatePadSwitch(nextIndex: number): void {
-  if (lastPolledPadIndex === null || lastPolledPadIndex === nextIndex) {
-    return
-  }
-
-  playerGamepadInputRequireHardwareQuiescence()
-}
-
 const ordered: PlayerInputDirection[] = ["up", "down", "left", "right"]
 
 function playerGamepadInputApplyActiveDirections(
-  activeDirections: ReadonlySet<PlayerInputDirection>,
-  allowSubmit: boolean
+  activeDirections: ReadonlySet<PlayerInputDirection>
 ): void {
   for (const direction of ordered) {
     if (!activeDirections.has(direction)) {
@@ -109,9 +103,36 @@ function playerGamepadInputApplyActiveDirections(
 
     if (!engagedDirections.has(direction)) {
       engagedDirections.add(direction)
-      if (allowSubmit) {
-        playerPress(direction, "gamepad", direction)
-      }
+      playerPress(direction, "gamepad", direction)
+    }
+  }
+}
+
+function syncActivePad(snapshot: PlayerGamepadSnapshot) {
+  if (
+    lastConnectedPadInfo?.index !== snapshot.index ||
+    lastConnectedPadInfo.id !== snapshot.id ||
+    lastConnectedPadInfo.mapping !== snapshot.mapping
+  ) {
+    if (lastConnectedPadInfo) playerGamepadInputRequireHardwareQuiescence()
+    activeGamepadIndex = snapshot.index
+    lastConnectedPadInfo = {
+      id: snapshot.id,
+      index: snapshot.index,
+      mapping: snapshot.mapping,
+    }
+  }
+
+  const gamepadPrefs = playerInputPreferencesPeekGamepad()
+  if (gamepadPrefs !== padPreferences) {
+    if (jumpHeld && gamepadPrefs.jumpButton !== padPreferences.jumpButton)
+      playerGamepadInputRequireHardwareQuiescence()
+    padPreferences = gamepadPrefs
+    padOptions = {
+      ...gamepadPrefs,
+      stickThresholds: playerGamepadStickThresholdsFromDeadZone(
+        gamepadPrefs.deadZone
+      ),
     }
   }
 }
@@ -123,61 +144,30 @@ export function playerGamepadInputPollSnapshot(
     if (activeGamepadIndex !== null) playerGamepadInputClear()
     return
   }
-  const blocked = playerIsGameplayInputBlockedFromDocument()
-
-  if (blocked) {
-    wasGameplayBlocked = true
-    playerGamepadInputRequireHardwareQuiescence()
+  if (playerIsGameplayInputBlockedFromDocument()) {
+    if (!requireHardwareQuiescence)
+      playerGamepadInputRequireHardwareQuiescence()
     return
   }
 
-  if (wasGameplayBlocked) {
-    wasGameplayBlocked = false
-    requireHardwareQuiescence = true
-    engagedDirections.clear()
-    stickLatch.latched = null
-  }
-
-  playerGamepadInputIsolatePadSwitch(snapshot.index)
-  activeGamepadIndex = snapshot.index
-  lastPolledPadIndex = snapshot.index
-  if (
-    lastConnectedPadInfo?.index !== snapshot.index ||
-    lastConnectedPadInfo.id !== snapshot.id
-  )
-    lastConnectedPadInfo = {
-      id: snapshot.id,
-      index: snapshot.index,
-      mapping: snapshot.mapping,
-    }
-
-  const gamepadPrefs = playerInputPreferencesPeekGamepad()
-  if (gamepadPrefs !== padPreferences) {
-    padPreferences = gamepadPrefs
-    padOptions = {
-      ...gamepadPrefs,
-      stickThresholds: playerGamepadStickThresholdsFromDeadZone(
-        gamepadPrefs.deadZone
-      ),
-    }
-  }
+  syncActivePad(snapshot)
   const active = playerGamepadCollectActiveDirections(
     snapshot,
     stickLatch,
     padOptions,
     activeDirectionsScratch
   )
-  const allowSubmit = !requireHardwareQuiescence
-  playerGamepadInputApplyActiveDirections(active, allowSubmit)
-
-  const button = snapshot.buttons[gamepadPrefs.jumpButton]
+  const button = snapshot.buttons[padPreferences.jumpButton]
   const pressed = Boolean(button?.pressed || (button?.value ?? 0) > 0.5)
-  if (allowSubmit && pressed && !jumpHeld)
-    playerPress("jump", "gamepad", "jump")
-  jumpHeld = pressed
-  if (requireHardwareQuiescence && active.size === 0 && !pressed) {
-    requireHardwareQuiescence = false
+  if (requireHardwareQuiescence) {
+    if (active.size === 0 && !pressed) requireHardwareQuiescence = false
+    return
   }
+  playerGamepadInputApplyActiveDirections(active)
+  if (pressed === jumpHeld) return
+  jumpHeld = pressed
+  if (pressed) playerPress("jump", "gamepad", "jump")
+  else playerRelease("gamepad", "jump")
 }
 
 function playerGamepadInputShouldIgnoreBackgroundPoll(): boolean {
@@ -185,16 +175,15 @@ function playerGamepadInputShouldIgnoreBackgroundPoll(): boolean {
     return false
   }
 
-  return document.visibilityState === "hidden"
+  return document.visibilityState === "hidden" || !document.hasFocus()
 }
 
 export function playerGamepadInputPoll(
   readGamepads: () => readonly (Gamepad | null)[]
 ): void {
   if (playerGamepadInputShouldIgnoreBackgroundPoll()) {
-    engagedDirections.clear()
-    stickLatch.latched = null
-    playerDirectionalInputClear("gamepad")
+    if (!requireHardwareQuiescence)
+      playerGamepadInputRequireHardwareQuiescence()
     return
   }
 
@@ -226,17 +215,10 @@ export function playerGamepadInputHandleDisconnect(
   }
 
   playerGamepadInputClear()
-  playerGamepadInputRequireHardwareQuiescence()
 }
 
 export function playerGamepadInputClear(): void {
-  jumpHeld = false
   lastConnectedPadInfo = null
-  engagedDirections.clear()
-  stickLatch.latched = null
   activeGamepadIndex = null
-  lastPolledPadIndex = null
-  requireHardwareQuiescence = true
-  wasGameplayBlocked = false
-  playerDirectionalInputClear("gamepad")
+  playerGamepadInputRequireHardwareQuiescence()
 }
