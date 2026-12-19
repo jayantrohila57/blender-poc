@@ -1,4 +1,4 @@
 export {
   InspectorAccordion,
   InspectorAccordionSection,
-} from "./inspector-accordion"
+} from "@workspace/ui/inspector"

@@ -1,6 +1,5 @@
 "use client"
 
-import { LabInspectorPanel } from "@modules/lab/components/lab-inspector-panel"
 import { LabScenarioSidebar } from "@modules/lab/components/lab-scenario-sidebar"
 import { LabScenarioStatusPanel } from "@modules/lab/components/lab-scenario-status-panel"
 import { LabViewport } from "@modules/lab/components/lab-viewport"
@@ -21,9 +20,12 @@ import {
 } from "@modules/world"
 import { Button } from "@workspace/ui/components/button"
 import { RotateCcwIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
 
-export function LabShell() {
+export function LabShell({
+  inspectorPanel,
+}: Readonly<{ inspectorPanel: ReactNode }>) {
   const [query, setQuery] = useState("")
   const [selectedId, setSelectedId] = useState(LAB_SCENARIOS[0]?.id ?? "")
   const [message, setMessage] = useState<string | null>(null)
@@ -176,7 +178,7 @@ export function LabShell() {
                 ) : null}
               </div>
             ) : null}
-            <LabInspectorPanel />
+            {inspectorPanel}
           </aside>
         </div>
       </div>

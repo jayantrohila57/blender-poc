@@ -1,13 +1,13 @@
 "use client"
 
-import { SHELL_INSET_BODY_CLASS } from "@features/header/shell.constants"
+import { SHELL_INSET_BODY_CLASS } from "@features/header"
 import { cn } from "@workspace/ui/lib/utils"
 import dynamic from "next/dynamic"
 import type { ReactNode } from "react"
 
 const ShellAppHeader = dynamic(
   () =>
-    import("@features/header/shell-app-header").then((module) => ({
+    import("@features/header").then((module) => ({
       default: module.ShellAppHeader,
     })),
   { ssr: false }

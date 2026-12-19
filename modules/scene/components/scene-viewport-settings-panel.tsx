@@ -1,10 +1,5 @@
 "use client"
 
-import {
-  InspectorPropertyBlock,
-  InspectorPropertyRow,
-  InspectorPropertySeparator,
-} from "@features/property-editor"
 import { SCENE_VIEW_ZOOM } from "@modules/scene/scene-view.constants"
 import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 import { sceneFormatViewZoomPercent } from "@modules/scene/utils/scene-format-view-zoom"
@@ -15,6 +10,11 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Slider } from "@workspace/ui/components/slider"
+import {
+  InspectorPropertyBlock,
+  InspectorPropertyRow,
+  InspectorPropertySeparator,
+} from "@workspace/ui/inspector"
 import { MinusIcon, PlusIcon } from "lucide-react"
 
 export function SceneViewportSettingsPanel() {

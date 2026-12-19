@@ -17,7 +17,7 @@ docs/
 | ----- | ------------- |
 | **Apps** | Features, modules, assets, packages |
 | **Features** | Features, packages |
-| **Modules** | Modules, assets, packages; presentational `@features/*` for inspector/layout primitives only |
+| **Modules** | Modules, assets, packages only (no `@features/*`; inspector primitives live in `@workspace/ui/inspector`) |
 | **Assets** | Assets, packages, modules (read-only registries for catalogue metadata) |
 | **Packages** | Packages |
 
@@ -50,13 +50,15 @@ Game-specific shell pieces remain in `modules/shell` (`ShellSceneInset`, `ShellS
 ## Lab registries
 
 - **Scenarios:** `modules/lab/lab-scenario-registry.ts` (+ ext) — 36 scenarios; IDs and `manualVerification` unchanged.
-- **Systems:** `modules/lab/lab-system-registry.ts` — six categories, workspaces, scenario mapping.
+- **System mapping:** `modules/lab/lab-scenario-system-associations.ts` — one canonical **primary** `LabSystemId` per scenario, optional **secondary** systems; integration scenarios stay in `LAB_INTEGRATION_SCENARIO_IDS`.
+- **Systems:** `modules/lab/lab-system-registry.ts` — six categories, workspaces, scenario lists derived from associations.
 - **Navigation:** `modules/lab/utils/lab-system-nav.ts` + `lab-scenario-sidebar.tsx`.
 
 ## Assets
 
-- **Catalogue:** `assets/catalogue` — typed entries, categories, variants/properties contracts.
-- Production voxel definitions stay in `modules/voxel`; catalogue references them for Library previews.
+- **Production entries:** `assets/catalogue/src/asset-production-registry.ts` — voxel block/material preview rows sourced from `@modules/voxel`.
+- **Library metadata:** `assets/catalogue/src/asset-library-catalogue.ts` — browse categories and UI feature stubs for the Library app only.
+- **Composition:** `asset-catalogue-registry.ts` merges production + library rows; Game does not depend on `@assets/catalogue`.
 
 ## Commands
 
@@ -77,6 +79,16 @@ pnpm run lint         # biome lint
 pnpm run validate     # typecheck + biome (no app builds)
 pnpm run validate:game   # + build:game only
 ```
+
+### Static validation vs production builds
+
+| Command | What it checks | What it does **not** catch |
+| ------- | -------------- | -------------------------- |
+| `pnpm run typecheck` | TypeScript across packages, modules, features, apps | Missing env vars, broken dynamic imports at runtime, CSS/asset graph |
+| `pnpm run validate` | typecheck + Biome lint/format | Next.js route bundling, `next/image` remote patterns, R3F client boundaries |
+| `pnpm run build:game` / `build:lab` / `build:library` | Full Next production compile for one app | Cross-app coupling (run all three sequentially before merge) |
+
+Use **`validate` in CI loops**; treat **all three `build:*` scripts** as the merge gate for Phase 08.
 
 ## Adding new work
 

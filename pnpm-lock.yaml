@@ -26,9 +26,6 @@ importers:
 
   apps/game:
     dependencies:
-      '@assets/catalogue':
-        specifier: workspace:*
-        version: link:../../assets/catalogue
       '@cube/modules':
         specifier: workspace:*
         version: link:../../modules
@@ -292,9 +289,6 @@ importers:
 
   features/header:
     dependencies:
-      '@features/workspace-layout':
-        specifier: workspace:*
-        version: link:../workspace-layout
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -389,9 +383,6 @@ importers:
 
   features/workspace-layout:
     dependencies:
-      '@features/header':
-        specifier: workspace:*
-        version: link:../header
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -420,12 +411,6 @@ importers:
 
   modules:
     dependencies:
-      '@features/inspector':
-        specifier: workspace:*
-        version: link:../features/inspector
-      '@features/property-editor':
-        specifier: workspace:*
-        version: link:../features/property-editor
       '@workspace/three':
         specifier: workspace:*
         version: link:../packages/three

@@ -7,4 +7,4 @@ export {
   InspectorPropertyKeyBindingsGrid,
   InspectorPropertyRow,
   InspectorPropertySeparator,
-} from "./inspector-property-row"
+} from "@workspace/ui/inspector"

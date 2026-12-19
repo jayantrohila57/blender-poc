@@ -1,15 +1,5 @@
 "use client"
 
-import {
-  InspectorAccordion,
-  InspectorAccordionSection,
-} from "@features/inspector"
-import {
-  InspectorPropertyAxisGroup,
-  InspectorPropertyGrid,
-  InspectorPropertyKeyBindingsGrid,
-  InspectorPropertySeparator,
-} from "@features/property-editor"
 import { usePlayerInputDeviceSnapshot } from "@modules/player/hooks/player-use-input-device-snapshot"
 import { usePlayerInputPreferences } from "@modules/player/hooks/player-use-input-preferences"
 import type { PlayerMotion } from "@modules/player/player.types"
@@ -55,6 +45,14 @@ import {
   playerPeekSpawnRecoveryDiagnostic,
   playerSubscribeSpawnRecoveryDiagnostics,
 } from "@modules/player/utils/player-spawn-recovery-diagnostics"
+import {
+  InspectorAccordion,
+  InspectorAccordionSection,
+  InspectorPropertyAxisGroup,
+  InspectorPropertyGrid,
+  InspectorPropertyKeyBindingsGrid,
+  InspectorPropertySeparator,
+} from "@workspace/ui/inspector"
 import { lazy, Suspense, useMemo, useSyncExternalStore } from "react"
 
 const PlayerMotionControls = lazy(() =>

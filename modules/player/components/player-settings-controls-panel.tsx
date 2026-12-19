@@ -1,9 +1,5 @@
 "use client"
 
-import {
-  InspectorPropertyRow,
-  InspectorPropertySeparator,
-} from "@features/property-editor"
 import { usePlayerInputDeviceSnapshot } from "@modules/player/hooks/player-use-input-device-snapshot"
 import { usePlayerInputPreferences } from "@modules/player/hooks/player-use-input-preferences"
 import {
@@ -47,6 +43,10 @@ import {
 } from "@workspace/ui/components/select"
 import { Slider } from "@workspace/ui/components/slider"
 import { Switch } from "@workspace/ui/components/switch"
+import {
+  InspectorPropertyRow,
+  InspectorPropertySeparator,
+} from "@workspace/ui/inspector"
 import { useEffect, useState } from "react"
 
 const DIRECTIONS: PlayerAction[] = ["up", "down", "left", "right", "jump"]

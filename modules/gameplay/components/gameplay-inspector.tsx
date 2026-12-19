@@ -1,10 +1,5 @@
 "use client"
 
-import {
-  InspectorAccordion,
-  InspectorAccordionSection,
-} from "@features/inspector"
-import { InspectorPropertyGrid } from "@features/property-editor"
 import type { GameplayEvent } from "@modules/gameplay/gameplay-event.types"
 import { useGameplayPlayerAttributes } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
@@ -14,6 +9,11 @@ import {
 } from "@modules/gameplay/utils/gameplay-event-log"
 import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
 import { Button } from "@workspace/ui/components/button"
+import {
+  InspectorAccordion,
+  InspectorAccordionSection,
+  InspectorPropertyGrid,
+} from "@workspace/ui/inspector"
 import { useSyncExternalStore } from "react"
 
 function formatEvent(event: GameplayEvent): string {

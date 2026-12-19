@@ -3,7 +3,7 @@
 import {
   InspectorAccordion,
   InspectorAccordionSection,
-} from "@features/inspector"
+} from "@workspace/ui/inspector"
 import dynamic from "next/dynamic"
 import { Suspense } from "react"
 

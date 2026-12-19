@@ -1,14 +1,6 @@
 "use client"
 
 import {
-  InspectorAccordion,
-  InspectorAccordionSection,
-} from "@features/inspector"
-import {
-  InspectorPropertyAxisGroup,
-  InspectorPropertyGrid,
-} from "@features/property-editor"
-import {
   gameVoxelInspectorDiagnosticsPeek,
   gameVoxelInspectorDiagnosticsSubscribe,
 } from "@modules/_shared/utils/game-voxel-inspector-diagnostics"
@@ -30,6 +22,12 @@ import {
   worldPeekSessionLifecycle,
   worldSubscribeSessionLifecycle,
 } from "@modules/world/utils/world-session-lifecycle"
+import {
+  InspectorAccordion,
+  InspectorAccordionSection,
+  InspectorPropertyAxisGroup,
+  InspectorPropertyGrid,
+} from "@workspace/ui/inspector"
 import { useSyncExternalStore } from "react"
 
 const WORLD_INSPECTOR_SECTIONS = [

@@ -12,6 +12,11 @@ export {
 } from "@modules/lab/lab-scenario-registry"
 export {
   LAB_INTEGRATION_SCENARIO_IDS,
+  type LabScenarioSystemAssociation,
+  labPrimarySystemForScenario,
+  labScenarioSystemAssociation,
+} from "@modules/lab/lab-scenario-system-associations"
+export {
   LAB_SYSTEM_CATEGORIES,
   LAB_SYSTEMS,
   type LabSystemCategoryId,

@@ -20,13 +20,21 @@ const LabShell = dynamic(
   }
 )
 
+const LabInspectorPanel = dynamic(
+  () =>
+    import("../../components/lab-inspector-panel").then((module) => ({
+      default: module.LabInspectorPanel,
+    })),
+  { ssr: false }
+)
+
 export function LabPageClient() {
   return (
     <ShellLabLayout>
       <SidebarInset
         className={cn(SHELL_INSET_MAIN_CLASS, "min-h-0 min-w-0 flex-1")}
       >
-        <LabShell />
+        <LabShell inspectorPanel={<LabInspectorPanel />} />
       </SidebarInset>
     </ShellLabLayout>
   )

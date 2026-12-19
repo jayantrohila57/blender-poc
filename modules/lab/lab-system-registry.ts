@@ -3,6 +3,11 @@ import {
   LAB_SCENARIOS,
   labScenarioById,
 } from "@modules/lab/lab-scenario-registry"
+import {
+  LAB_INTEGRATION_SCENARIO_IDS,
+  labPrimarySystemForScenario,
+  labScenarioListedUnderSystem,
+} from "@modules/lab/lab-scenario-system-associations"
 
 export type LabSystemCategoryId =
   | "world"
@@ -96,12 +101,7 @@ export const LAB_SYSTEM_CATEGORIES: readonly LabSystemCategoryDefinition[] = [
   },
 ]
 
-export const LAB_INTEGRATION_SCENARIO_IDS = [
-  "challenge-environmental-integration",
-  "objects-switches-doors",
-  "physics-destructible-support",
-  "world-edit-persistence",
-] as const
+export { LAB_INTEGRATION_SCENARIO_IDS } from "@modules/lab/lab-scenario-system-associations"
 
 export const LAB_SYSTEMS: readonly LabSystemDefinition[] = [
   {
@@ -364,13 +364,10 @@ export function labSystemsInCategory(
 export function labScenariosForSystem(
   system: LabSystemDefinition
 ): readonly LabScenario[] {
-  const byCategory = new Set(system.scenarioCategories)
-  const explicit = new Set(system.scenarioIds ?? [])
   const integration = new Set<string>(LAB_INTEGRATION_SCENARIO_IDS)
   return LAB_SCENARIOS.filter((scenario) => {
     if (integration.has(scenario.id)) return false
-    if (explicit.has(scenario.id)) return true
-    return byCategory.has(scenario.category)
+    return labScenarioListedUnderSystem(scenario.id, system.id)
   })
 }
 
@@ -388,11 +385,7 @@ export function labSystemForScenario(
   ) {
     return undefined
   }
-  for (const system of LAB_SYSTEMS) {
-    const scenarios = labScenariosForSystem(system)
-    if (scenarios.some((entry) => entry.id === scenarioId)) {
-      return system
-    }
-  }
-  return undefined
+  const primaryId = labPrimarySystemForScenario(scenarioId)
+  if (!primaryId) return undefined
+  return labSystemById(primaryId)
 }

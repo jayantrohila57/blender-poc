@@ -1,8 +1,9 @@
 "use client"
 
 import { ShellSecondarySidebar } from "@features/sidebar"
-import { ShellSceneInset, ShellSecondaryInspectors } from "@modules/shell"
+import { ShellSceneInset } from "@modules/shell"
 import dynamic from "next/dynamic"
+import { ShellSecondaryInspectors } from "../components/shell-secondary-inspectors"
 
 const ShellAppLayout = dynamic(
   () =>

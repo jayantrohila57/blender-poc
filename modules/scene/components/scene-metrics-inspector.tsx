@@ -1,14 +1,14 @@
 "use client"
 
 import {
-  InspectorAccordion,
-  InspectorAccordionSection,
-} from "@features/inspector"
-import { InspectorPropertyGrid } from "@features/property-editor"
-import {
   type SceneMetrics,
   useSceneMetrics,
 } from "@modules/scene/stores/scene-metrics"
+import {
+  InspectorAccordion,
+  InspectorAccordionSection,
+  InspectorPropertyGrid,
+} from "@workspace/ui/inspector"
 
 function format(value: number | null, digits = 1, suffix = "") {
   return value === null || !Number.isFinite(value)
