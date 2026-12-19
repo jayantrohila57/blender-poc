@@ -197,14 +197,13 @@ const pendingMatrix: LabScenario[] = [
     title: "Swimming",
     category: "water",
     description: "Lake terrain with water cells (non-solid).",
-    instructions:
-      "Roll into the lake depression; water is visible and pass-through.",
+    instructions: "Roll into the lake; hold directions and jump to surface swim.",
     expectedBehaviour:
-      "Cube falls through water until solid support; full buoyancy swim coming next.",
-    requiredCapabilities: ["terrain-generation", "water-blocks"],
+      "Buoyancy and drag while submerged; cardinal swim; jump upstroke at surface.",
+    requiredCapabilities: ["terrain-generation", "water-blocks", "player-swim"],
     limitations:
-      "Swim physics not implemented yet — layout and water rendering only.",
-    status: "in_progress",
+      "Immersion approximated during rolls; water has no separate collision mesh.",
+    status: "implemented",
     runnable: true,
   }),
   scenario({
