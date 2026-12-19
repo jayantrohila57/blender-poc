@@ -21,3 +21,5 @@ Unlike a traditional adventure game focused primarily on combat, Cube emphasizes
 The overall experience should feel like a miniature isekai fantasy adventure — peaceful and beautiful in some places, mysterious and dangerous in others.
 
 **The world gives you a destination, but never tells you how to get there.**
+
+For player attributes, elemental powers, abilities, and progression architecture, see [game-design/README.md](./game-design/README.md).

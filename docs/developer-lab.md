@@ -25,3 +25,5 @@ Runnable scenarios dispatch through `labPublishBuiltScenario` → `labRunScenari
 ## Manual verification
 
 The Lab is for interactive engineering checks. Features are not marked `manually_verified` until exercised in the browser.
+
+Future attribute, elemental, and ability scenarios are outlined in [game-design/developer-lab-roadmap.md](./game-design/developer-lab-roadmap.md) (proposed; not registered in the scenario count).
