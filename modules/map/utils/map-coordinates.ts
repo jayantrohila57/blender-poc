@@ -1,0 +1,55 @@
+import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
+import { VOXEL_UNIT, voxelWorldToTilePosition } from "@modules/voxel"
+
+/** North-up map: +X east (right), −Z north (up). */
+export function mapTileToLocalCell(
+  tile: VoxelTileCoord,
+  center: VoxelTileCoord
+): Readonly<{ col: number; row: number }> {
+  return {
+    col: tile.tileX - center.tileX,
+    row: center.tileZ - tile.tileZ,
+  }
+}
+
+export function mapLocalCellToTile(
+  col: number,
+  row: number,
+  center: VoxelTileCoord
+): VoxelTileCoord {
+  return {
+    tileX: center.tileX + col,
+    tileZ: center.tileZ - row,
+  }
+}
+
+export function mapWorldToTile(position: VoxelWorldPosition): VoxelTileCoord {
+  return voxelWorldToTilePosition(position)
+}
+
+export function mapTileToWorldCenter(tile: VoxelTileCoord): VoxelWorldPosition {
+  const unit = VOXEL_UNIT.cubeFootprintMeters
+  return {
+    x: (tile.tileX + 0.5) * unit,
+    y: 0,
+    z: (tile.tileZ + 0.5) * unit,
+  }
+}
+
+export function mapClampCoverageRadius(coverage: number): number {
+  return Math.max(1, Math.floor(coverage / 2))
+}
+
+export function mapEnumerateTilesInSquare(
+  center: VoxelTileCoord,
+  coverage: number
+): readonly VoxelTileCoord[] {
+  const radius = mapClampCoverageRadius(coverage)
+  const tiles: VoxelTileCoord[] = []
+  for (let row = -radius; row <= radius; row++) {
+    for (let col = -radius; col <= radius; col++) {
+      tiles.push(mapLocalCellToTile(col, row, center))
+    }
+  }
+  return tiles
+}
