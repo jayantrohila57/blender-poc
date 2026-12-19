@@ -1,0 +1,13 @@
+{
+  "extends": "@workspace/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@features/header": ["../header/src/index.ts"],
+      "@features/header/*": ["../header/src/*"],
+      "@features/sidebar/*": ["./src/*"],
+      "@workspace/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src"]
+}

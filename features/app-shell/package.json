@@ -1,0 +1,29 @@
+{
+  "name": "@features/app-shell",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint ."
+  },
+  "dependencies": {
+    "@features/sidebar": "workspace:*",
+    "@features/workspace-layout": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "^5"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shell-app-layout": "./src/shell-app-layout.tsx",
+    "./shell-lab-layout": "./src/shell-lab-layout.tsx"
+  }
+}
