@@ -46,12 +46,16 @@ function rows(metrics: SceneMetrics) {
   ]
 }
 
-export function SceneMetricsInspector() {
+export function SceneMetricsInspector({
+  embedded = false,
+}: Readonly<{ embedded?: boolean }> = {}) {
   const metrics = useSceneMetrics()
+  const grid = <InspectorPropertyGrid items={rows(metrics)} />
+  if (embedded) return grid
   return (
     <InspectorAccordion defaultOpen={["performance"]}>
       <InspectorAccordionSection title="Performance" value="performance">
-        <InspectorPropertyGrid items={rows(metrics)} />
+        {grid}
       </InspectorAccordionSection>
     </InspectorAccordion>
   )

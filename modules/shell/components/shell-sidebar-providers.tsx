@@ -9,7 +9,8 @@ import type { ReactNode } from "react"
 
 type ShellSidebarProvidersProps = Readonly<{
   leftSidebar: ReactNode
-  rightSidebar: ReactNode
+  /** Omit on routes that host their own inspector (e.g. Developer Lab). */
+  rightSidebar?: ReactNode | null
   children: ReactNode
 }>
 
@@ -37,14 +38,16 @@ export function ShellSidebarProviders({
           <SidebarInset className={cn(SHELL_INSET_MAIN_CLASS, "min-w-0")}>
             {children}
           </SidebarInset>
-          <SidebarProvider
-            className="flex h-full w-auto shrink-0 flex-col"
-            enableKeyboardShortcut={false}
-            onOpenChange={setRightOpen}
-            open={rightOpen}
-          >
-            {rightSidebar}
-          </SidebarProvider>
+          {rightSidebar ? (
+            <SidebarProvider
+              className="flex h-full w-auto shrink-0 flex-col"
+              enableKeyboardShortcut={false}
+              onOpenChange={setRightOpen}
+              open={rightOpen}
+            >
+              {rightSidebar}
+            </SidebarProvider>
+          ) : null}
         </div>
       </SidebarProvider>
     </>

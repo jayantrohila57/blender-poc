@@ -1,7 +1,17 @@
 "use client"
 
-import { ShellPageClient } from "@modules/shell"
+import { SHELL_INSET_MAIN_CLASS } from "@modules/shell/shell.constants"
+import { SidebarInset } from "@workspace/ui/components/sidebar"
+import { cn } from "@workspace/ui/lib/utils"
 import dynamic from "next/dynamic"
+
+const ShellLabLayout = dynamic(
+  () =>
+    import("@modules/shell/components/shell-lab-layout").then((module) => ({
+      default: module.ShellLabLayout,
+    })),
+  { ssr: false }
+)
 
 const LabShell = dynamic(
   () => import("@modules/lab").then((module) => ({ default: module.LabShell })),
@@ -19,10 +29,12 @@ const LabShell = dynamic(
 
 export function LabPageClient() {
   return (
-    <ShellPageClient>
-      <div className="flex h-full min-h-0 flex-1 flex-col">
+    <ShellLabLayout>
+      <SidebarInset
+        className={cn(SHELL_INSET_MAIN_CLASS, "min-h-0 min-w-0 flex-1")}
+      >
         <LabShell />
-      </div>
-    </ShellPageClient>
+      </SidebarInset>
+    </ShellLabLayout>
   )
 }

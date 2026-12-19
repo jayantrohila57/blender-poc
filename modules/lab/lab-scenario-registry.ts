@@ -196,13 +196,16 @@ const pendingMatrix: LabScenario[] = [
     id: "water-swim",
     title: "Swimming",
     category: "water",
-    description: "Buoyancy and swim strokes.",
-    instructions: "Enter water volume.",
-    expectedBehaviour: "Float, swim, surface jump.",
-    requiredCapabilities: ["player-swim"],
-    limitations: "Not implemented.",
-    status: "pending",
-    runnable: false,
+    description: "Lake terrain with water cells (non-solid).",
+    instructions:
+      "Roll into the lake depression; water is visible and pass-through.",
+    expectedBehaviour:
+      "Cube falls through water until solid support; full buoyancy swim coming next.",
+    requiredCapabilities: ["terrain-generation", "water-blocks"],
+    limitations:
+      "Swim physics not implemented yet — layout and water rendering only.",
+    status: "in_progress",
+    runnable: true,
   }),
   scenario({
     id: "voxel-million-storage",

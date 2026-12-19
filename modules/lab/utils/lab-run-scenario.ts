@@ -46,6 +46,9 @@ export function labRunScenario(scenario: LabScenario): LabScenarioRunResult {
     case "performance-metrics-hud":
       result = mapReplacement(worldResetSessionToSeededFixture())
       break
+    case "water-swim":
+      result = mapReplacement(terrainLoadSession(TERRAIN_PROFILES.lake))
+      break
     default:
       if (!scenario.runnable) return result
       return {
