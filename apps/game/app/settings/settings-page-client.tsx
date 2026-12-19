@@ -1,11 +1,11 @@
 "use client"
 
-import { ShellPageClient } from "@modules/shell"
+import { ShellPageClient } from "@features/app-shell"
 import dynamic from "next/dynamic"
 
 const ShellSettingsPage = dynamic(
   () =>
-    import("@modules/shell/components/shell-settings-page").then((module) => ({
+    import("@modules/shell").then((module) => ({
       default: module.ShellSettingsPage,
     })),
   { ssr: false }

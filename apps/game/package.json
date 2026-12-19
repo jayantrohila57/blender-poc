@@ -1,10 +1,10 @@
 {
-  "name": "web",
+  "name": "game",
   "version": "0.0.1",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
     "lint": "biome lint .",
@@ -12,7 +12,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@assets/catalogue": "workspace:*",
     "@cube/modules": "workspace:*",
+    "@features/app-shell": "workspace:*",
+    "@features/sidebar": "workspace:*",
+    "@features/workspace-layout": "workspace:*",
+    "@workspace/next-config": "workspace:*",
     "@workspace/three": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "^1.94.0",
