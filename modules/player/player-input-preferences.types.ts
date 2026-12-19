@@ -1,4 +1,4 @@
-import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import type { PlayerAction } from "@modules/player/utils/player-directional-input"
 
 export type PlayerTouchPadVisibilityMode = "auto" | "always" | "hidden"
 
@@ -12,7 +12,7 @@ export type PlayerKeyboardDirectionBindings = Readonly<{
 }>
 
 export type PlayerKeyboardBindings = Readonly<
-  Record<PlayerInputDirection, PlayerKeyboardDirectionBindings>
+  Record<PlayerAction, PlayerKeyboardDirectionBindings>
 >
 
 export type PlayerTouchPadPreferences = Readonly<{
@@ -22,6 +22,7 @@ export type PlayerTouchPadPreferences = Readonly<{
 }>
 
 export type PlayerGamepadPreferences = Readonly<{
+  jumpButton: number
   deadZone: number
   useDpad: boolean
   useLeftStick: boolean

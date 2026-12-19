@@ -4,10 +4,6 @@ import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-
 import { worldNotifyInspectorSnapshotChanged } from "@modules/world/utils/world-inspector-snapshot-subscribe"
 import { worldNotifyActiveGameSessionChanged } from "@modules/world/utils/world-replace-active-game-session"
 import { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
-import {
-  worldIsActiveRollMutationLocked,
-  worldResetActiveRollMutationLockCount,
-} from "@modules/world/utils/world-roll-mutation-policy"
 import { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 import {
   worldSessionLifecycleEnterPhase,
@@ -131,7 +127,6 @@ export function worldDetachGameSession(): void {
   if (gameSessionAttachCount === 0) {
     activeGameSession = null
     worldCleanupSessionArtifacts()
-    worldResetActiveRollMutationLockCount()
     worldNotifyActiveGameSessionChanged(null)
     worldSessionLifecycleOnCanvasDetach()
   }
@@ -148,7 +143,7 @@ export type WorldAtomicSessionReplacementRequest =
 
 export type WorldAtomicSessionReplacementResult =
   | { ok: true; sessionGeneration: number }
-  | { ok: false; reason: "no-active-session" | "roll-mutation-locked" }
+  | { ok: false; reason: "no-active-session" | "invalid-spawn" }
 
 export function worldAttemptAtomicSessionReplacement(
   request: WorldAtomicSessionReplacementRequest
@@ -157,8 +152,18 @@ export function worldAttemptAtomicSessionReplacement(
     return { ok: false, reason: "no-active-session" }
   }
 
-  if (worldIsActiveRollMutationLocked()) {
-    return { ok: false, reason: "roll-mutation-locked" }
+  // Prepare before interrupting the active simulation: failed loads are atomic.
+  let nextSession: WorldGameSession
+  try {
+    nextSession =
+      request.kind === "seeded-reset"
+        ? worldCreateGameSession()
+        : worldCreateGameSessionFromVolume(
+            request.volume,
+            request.configuredSpawnTile
+          )
+  } catch {
+    return { ok: false, reason: "invalid-spawn" }
   }
 
   worldSessionLifecycleEnterPhase(
@@ -175,20 +180,12 @@ export function worldAttemptAtomicSessionReplacement(
   worldInvokeSessionBeforeReplaceHooks()
   worldCleanupSessionArtifacts()
 
-  const nextSession =
-    request.kind === "seeded-reset"
-      ? worldCreateGameSession()
-      : worldCreateGameSessionFromVolume(
-          request.volume,
-          request.configuredSpawnTile
-        )
-
   activeGameSession = nextSession
-  worldNotifyActiveGameSessionChanged(nextSession)
   worldSessionLifecycleEnterPhase("initializing", {
     sessionGeneration: nextSession.getSessionGeneration(),
     blockedReason: "Session initializing",
   })
+  worldNotifyActiveGameSessionChanged(nextSession)
   worldInvokeSessionAfterReplaceHooks(nextSession)
   worldNotifyInspectorSnapshotChanged()
 

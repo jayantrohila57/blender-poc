@@ -31,11 +31,9 @@ export {
 } from "@modules/world/utils/world-game-session"
 export { worldQueryOrientedCubeIntersectsBlockingCollision } from "@modules/world/utils/world-query-oriented-cube-collision"
 export {
-  worldQueryCubeHasSupportAtMinY,
-  worldQueryMinSupportTopUnderCube,
-} from "@modules/world/utils/world-query-support-under-cube"
-export { worldQueryTileSupportTopYMeters } from "@modules/world/utils/world-query-tile-support"
-export { worldQueryTileTraversalEligible } from "@modules/world/utils/world-query-tile-traversal"
+  worldQueryTileCeilingYMeters,
+  worldQueryTileSupportTopYMeters,
+} from "@modules/world/utils/world-query-tile-support"
 export type { WorldInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldReadInspectorSnapshot } from "@modules/world/utils/world-read-inspector-snapshot"
 export { worldSubscribeActiveGameSession } from "@modules/world/utils/world-replace-active-game-session"
@@ -46,12 +44,6 @@ export {
 } from "@modules/world/utils/world-reset-session"
 export { worldResolveBlockInstanceAppearance } from "@modules/world/utils/world-resolve-block-instance-appearance"
 export { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
-export {
-  worldAcquireActiveRollMutationLock,
-  worldIsActiveRollMutationLocked,
-  worldReleaseActiveRollMutationLock,
-  worldSubscribeActiveRollMutationUnlock,
-} from "@modules/world/utils/world-roll-mutation-policy"
 export { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 export {
   worldSerializeDefaultSeededSessionDocument,
@@ -72,13 +64,20 @@ export {
 export { worldSnapshotHasVoxelFloor } from "@modules/world/utils/world-snapshot-has-voxel-floor"
 export { createWorldSparseVoxelStorage } from "@modules/world/utils/world-sparse-voxel-storage"
 export {
+  WORLD_TERRAIN_SCENARIOS,
+  worldLoadTerrainScenario,
+} from "@modules/world/utils/world-terrain-scenario"
+export {
   worldTileToFloorCellCoord,
   worldTileToSpawnBodyCellCoord,
 } from "@modules/world/utils/world-tile-floor-cell"
 export { worldValidateSessionDocument } from "@modules/world/utils/world-validate-session-document"
 export { worldValidatePlayerSpawnClearance } from "@modules/world/utils/world-validate-spawn-clearance"
 export { worldValidateSpawnTile } from "@modules/world/utils/world-validate-spawn-tile"
-export { worldRegisterVolumeSyncListener } from "@modules/world/utils/world-volume-sync-listeners"
+export {
+  worldNotifyVolumeSyncListeners,
+  worldRegisterVolumeSyncListener,
+} from "@modules/world/utils/world-volume-sync-listeners"
 export { worldWriteInstanceMatrix } from "@modules/world/utils/world-write-instance-matrix"
 export {
   WORLD_DEFAULT_FLOOR_BLOCK_ID,
@@ -89,6 +88,7 @@ export {
 } from "@modules/world/world.constants"
 export { WORLD_PLAYER_ROLL_PHYSICS } from "@modules/world/world-player-roll.constants"
 export type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
+export type { PlayerSpawnRecoveryStatus } from "@modules/world/world-spawn.types"
 export type {
   WorldGameSession,
   WorldVoxelCellNeighbors,

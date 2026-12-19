@@ -10,14 +10,18 @@ import { useEffect } from "react"
 
 export function usePlayerGamepadInputListeners(): void {
   useEffect(() => {
+    if (!navigator.getGamepads) return
     let frameId = 0
+    let focused = document.hasFocus()
+    const readPads = () => navigator.getGamepads()
 
     function tick() {
-      playerGamepadInputPoll(() => navigator.getGamepads())
+      if (focused) playerGamepadInputPoll(readPads)
       frameId = requestAnimationFrame(tick)
     }
 
     function onBlur() {
+      focused = false
       playerGamepadInputClear()
     }
 
@@ -31,11 +35,12 @@ export function usePlayerGamepadInputListeners(): void {
     }
 
     function onFocus() {
+      focused = true
       playerGamepadInputRequireHardwareQuiescence()
     }
 
     function onGamepadConnected() {
-      playerGamepadInputPoll(() => navigator.getGamepads())
+      if (focused) playerGamepadInputPoll(readPads)
     }
 
     function onGamepadDisconnected(event: GamepadEvent) {

@@ -2,6 +2,8 @@
 
 Plan for wiring `WorldVoxelVolume` into rendering, physics, and player movement.
 
+**Historical plan.** The player mechanics update supersedes the sampled roll, mutation lock and mixed dynamic/kinematic handoff described below. The current architecture is documented in [player motion and support](./player-gravity-support.md), [input](./player-input.md) and [world voxel data](./world-voxel-data.md).
+
 Related references: [`docs/voxel-foundation.md`](./voxel-foundation.md), [`docs/world-voxel-data.md`](./world-voxel-data.md), [`docs/environment.md`](./environment.md).
 
 ---
@@ -517,7 +519,7 @@ sequenceDiagram
 
 ---
 
-### Phase P1 — Gravity and ground support stabilization
+### Original Phase P1 — Gravity and ground support stabilization (superseded)
 
 **Scope:** Rapier-authoritative vertical physics, voxel-aware support, fall/land without instant spawn teleport on support loss.
 

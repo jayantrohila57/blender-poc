@@ -1,7 +1,8 @@
-import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import type { PlayerAction } from "@modules/player/utils/player-directional-input"
 import {
   playerDirectionalInputClear,
-  playerDirectionalInputSubmit,
+  playerPress,
+  playerRelease,
 } from "@modules/player/utils/player-directional-input"
 import { playerInputKeyCaptureIsActive } from "@modules/player/utils/player-input-key-capture"
 import { playerInputPreferencesPeekKeyboard } from "@modules/player/utils/player-input-preferences"
@@ -10,7 +11,7 @@ import { playerKeyboardBindingsDirectionForCode } from "@modules/player/utils/pl
 
 export type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 
-function directionFromKey(event: KeyboardEvent): PlayerInputDirection | null {
+function directionFromKey(event: KeyboardEvent): PlayerAction | null {
   return playerKeyboardBindingsDirectionForCode(
     event.code,
     playerInputPreferencesPeekKeyboard()
@@ -31,7 +32,12 @@ export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
     return
   }
 
-  if (event.defaultPrevented || event.repeat) {
+  if (
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey
+  ) {
     return
   }
 
@@ -39,11 +45,18 @@ export function playerKeyboardInputHandleKeyDown(event: KeyboardEvent): void {
     return
   }
 
+  if (
+    event.code === "Space" &&
+    event.target instanceof HTMLElement &&
+    event.target.closest("button:focus-visible")
+  )
+    return
   event.preventDefault()
-  playerDirectionalInputSubmit(direction, "keyboard")
+  if (!event.repeat) playerPress(direction, "keyboard", event.code)
 }
 
 export function playerKeyboardInputHandleKeyUp(event: KeyboardEvent): void {
+  playerRelease("keyboard", event.code)
   if (playerIsGameplayInputBlocked(event.target)) {
     return
   }

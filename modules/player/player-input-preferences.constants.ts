@@ -29,6 +29,7 @@ export const PLAYER_KEYBOARD_RESERVED_KEY_CODES = [
 ] as const
 
 export const PLAYER_KEYBOARD_DEFAULT_BINDINGS: PlayerKeyboardBindings = {
+  jump: { primary: "Space", secondary: null },
   down: { primary: "KeyS", secondary: "ArrowDown" },
   left: { primary: "KeyA", secondary: "ArrowLeft" },
   right: { primary: "KeyD", secondary: "ArrowRight" },
@@ -42,10 +43,18 @@ export const PLAYER_TOUCH_PAD_DEFAULT_PREFERENCES: PlayerTouchPadPreferences = {
 } as const
 
 export const PLAYER_GAMEPAD_DEFAULT_PREFERENCES: PlayerGamepadPreferences = {
+  jumpButton: 0,
   deadZone: 0.45,
   useDpad: true,
   useLeftStick: true,
 } as const
+
+export const PLAYER_GAMEPAD_JUMP_BUTTONS = [
+  "South / A",
+  "East / B",
+  "West / X",
+  "North / Y",
+] as const
 
 export const PLAYER_INPUT_PREFERENCES_DEFAULT: PlayerInputPreferences = {
   gamepad: PLAYER_GAMEPAD_DEFAULT_PREFERENCES,

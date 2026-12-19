@@ -1,5 +1,4 @@
-import type { PlayerMovementState } from "@modules/player/player.types"
-import { playerMovementIsScriptedPhase } from "@modules/player/utils/player-movement-gate"
+import type { PlayerMovementState } from "@modules/player"
 import type { Vector3 } from "@workspace/three"
 
 export function sceneResolveViewportFocusGoal({
@@ -19,7 +18,7 @@ export function sceneResolveViewportFocusGoal({
 
   if (
     holdRestingCenterHeightDuringScriptedMovement &&
-    playerMovementIsScriptedPhase(movementState)
+    movementState === "rolling"
   ) {
     target.y = restingCenterHeightMeters
   }
@@ -38,7 +37,9 @@ export function sceneSmoothViewportFocus({
   focusSmoothingPerSecond: number
   goal: Vector3
 }): Vector3 {
-  const blend = 1 - Math.exp(-focusSmoothingPerSecond * deltaSeconds)
+  // Don't turn a suspended tab's elapsed time into an instantaneous cut.
+  const blend =
+    1 - Math.exp(-focusSmoothingPerSecond * Math.min(deltaSeconds, 1 / 15))
   current.lerp(goal, blend)
   return current
 }

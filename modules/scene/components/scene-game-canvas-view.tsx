@@ -16,8 +16,8 @@ import {
   VOXEL_MATERIAL_ROLE,
   voxelResolveSurfaceColorForRole,
 } from "@modules/voxel"
-import { Canvas } from "@workspace/three"
-import { lazy, Suspense, useMemo } from "react"
+import { Canvas, type Mesh } from "@workspace/three"
+import { lazy, Suspense, useMemo, useRef } from "react"
 
 const ScenePhysicsPlayfield = lazy(() =>
   import("@modules/scene/components/scene-physics-playfield").then(
@@ -67,6 +67,7 @@ export function SceneGameCanvasView({
   placement = "viewport",
 }: SceneGameCanvasViewProps) {
   const gameEnvironment = useSceneCanvasStore((state) => state.gameEnvironment)
+  const playerMesh = useRef<Mesh>(null)
   const lighting = useMemo(
     () => environmentResolveLighting(gameEnvironment),
     [gameEnvironment]
@@ -86,7 +87,7 @@ export function SceneGameCanvasView({
         style={{ width: "100%", height: "100%", display: "block" }}
       >
         <SceneRenderSettings />
-        <SceneIsometricCamera />
+        <SceneIsometricCamera playerMesh={playerMesh} />
         <SceneEnvironmentLighting lighting={lighting} />
         <Suspense fallback={null}>
           <SceneCanvasBackground color={gameEnvironment.canvasBackground} />
@@ -101,6 +102,7 @@ export function SceneGameCanvasView({
                 )}
               />
               <ScenePlayer
+                playerMesh={playerMesh}
                 color={voxelResolveSurfaceColorForRole(
                   VOXEL_MATERIAL_ROLE.playerCube
                 )}

@@ -13,6 +13,7 @@ export function ScenePhysicsProvider({ children }: ScenePhysicsProviderProps) {
     <Physics
       gravity={[0, -PHYSICS_WORLD.gravityMetersPerSecondSquared, 0]}
       timeStep={PHYSICS_WORLD.fixedTimestepSeconds}
+      updatePriority={-1}
     >
       {children}
     </Physics>

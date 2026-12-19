@@ -1,37 +1,50 @@
+import type {
+  PlayerKeyboardBindings,
+  PlayerKeyboardDirectionBindings,
+} from "@modules/player/player-input-preferences.types"
 import { playerFormatGridAxisDelta } from "@modules/player/utils/player-format-grid-axis-delta"
-import {
-  PLAYER_ISOMETRIC_ROOK_UP,
-  playerIsometricCardinalToTileDelta,
-} from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
+import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 
 export type PlayerWasdMappingRow = {
   keys: string
   gridAxis: string
 }
 
-function playerNegateDelta(delta: { tileX: number; tileZ: number }): {
-  tileX: number
-  tileZ: number
-} {
-  return { tileX: -delta.tileX, tileZ: -delta.tileZ }
+function keys(binding: PlayerKeyboardDirectionBindings) {
+  return (
+    [binding.primary, binding.secondary]
+      .filter(Boolean)
+      .map((code) => code?.replace(/^Key/, "").replace(/^Arrow/, ""))
+      .join(" / ") || "Unbound"
+  )
 }
 
-/** Fixed mapping for UI (same logic as movement / roll). */
-export function playerReadIsometricWasdMapping(): {
+export function playerReadIsometricWasdMapping(
+  keyboard: PlayerKeyboardBindings
+): {
   w: PlayerWasdMappingRow
   a: PlayerWasdMappingRow
   s: PlayerWasdMappingRow
   d: PlayerWasdMappingRow
 } {
   const wDelta = playerIsometricCardinalToTileDelta("up")
-  const sDelta = playerNegateDelta(PLAYER_ISOMETRIC_ROOK_UP)
+  const sDelta = playerIsometricCardinalToTileDelta("down")
   const dDelta = playerIsometricCardinalToTileDelta("right")
   const aDelta = playerIsometricCardinalToTileDelta("left")
 
   return {
-    w: { keys: "W / ↑", gridAxis: playerFormatGridAxisDelta(wDelta) },
-    a: { keys: "A / ←", gridAxis: playerFormatGridAxisDelta(aDelta) },
-    s: { keys: "S / ↓", gridAxis: playerFormatGridAxisDelta(sDelta) },
-    d: { keys: "D / →", gridAxis: playerFormatGridAxisDelta(dDelta) },
+    w: { keys: keys(keyboard.up), gridAxis: playerFormatGridAxisDelta(wDelta) },
+    a: {
+      keys: keys(keyboard.left),
+      gridAxis: playerFormatGridAxisDelta(aDelta),
+    },
+    s: {
+      keys: keys(keyboard.down),
+      gridAxis: playerFormatGridAxisDelta(sDelta),
+    },
+    d: {
+      keys: keys(keyboard.right),
+      gridAxis: playerFormatGridAxisDelta(dDelta),
+    },
   }
 }

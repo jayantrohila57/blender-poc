@@ -4,7 +4,6 @@ import {
   type SceneWorldVoxelSyncState,
   sceneBuildWorldVoxelSyncState,
 } from "@modules/scene/utils/scene-build-world-voxel-sync-state"
-import { scenePublishVoxelInspectorDiagnostics } from "@modules/scene/utils/scene-publish-voxel-inspector-diagnostics"
 import { sceneSubscribeWorldVoxelSyncState } from "@modules/scene/utils/scene-subscribe-world-voxel-sync-state"
 import type { WorldGameSession } from "@modules/world"
 import {
@@ -12,6 +11,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react"
 
@@ -35,14 +35,20 @@ export function SceneWorldVoxelSyncProvider({
   session,
   children,
 }: SceneWorldVoxelSyncProviderProps) {
-  const [syncState, setSyncState] = useState<SceneWorldVoxelSyncState>(() => {
-    const initial = sceneBuildWorldVoxelSyncState(session)
-    scenePublishVoxelInspectorDiagnostics(initial)
-    return initial
-  })
+  const [syncState, setSyncState] = useState<SceneWorldVoxelSyncState>(() =>
+    sceneBuildWorldVoxelSyncState(session)
+  )
+  const current = useRef(syncState)
 
   useEffect(() => {
-    return sceneSubscribeWorldVoxelSyncState(session, setSyncState)
+    return sceneSubscribeWorldVoxelSyncState(
+      session,
+      (next) => {
+        current.current = next
+        setSyncState(next)
+      },
+      current.current
+    )
   }, [session])
 
   return (

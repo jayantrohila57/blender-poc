@@ -56,7 +56,10 @@ export function SceneWorldRig({ children }: SceneWorldRigProps) {
 
   return (
     <SceneWorldSessionContext.Provider value={session}>
-      <SceneWorldVoxelSyncProvider session={session}>
+      <SceneWorldVoxelSyncProvider
+        key={session.getSessionGeneration()}
+        session={session}
+      >
         {children}
       </SceneWorldVoxelSyncProvider>
     </SceneWorldSessionContext.Provider>

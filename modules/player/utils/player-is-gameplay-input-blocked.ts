@@ -1,6 +1,7 @@
+import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerInputKeyCaptureIsActive } from "@modules/player/utils/player-input-key-capture"
 import { playerIsFormInputTarget } from "@modules/player/utils/player-is-form-input-target"
-import { worldIsSessionGameplayBlocked } from "@modules/world/utils/world-session-lifecycle"
+import { worldIsSessionGameplayBlocked } from "@modules/world"
 
 /** Settings / modal overlay is mounted (blocks device-neutral submits without a keyboard target). */
 export function playerIsGameplayOverlayActive(): boolean {
@@ -40,7 +41,10 @@ export function playerIsGameplayInputBlockedFromDocument(): boolean {
     return true
   }
 
-  if (worldIsSessionGameplayBlocked()) {
+  if (
+    worldIsSessionGameplayBlocked() ||
+    usePlayerStore.getState().motion.phase === "respawning"
+  ) {
     return true
   }
 

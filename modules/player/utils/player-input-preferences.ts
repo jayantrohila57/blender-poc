@@ -1,5 +1,6 @@
 import {
   PLAYER_GAMEPAD_DEFAULT_PREFERENCES,
+  PLAYER_GAMEPAD_JUMP_BUTTONS,
   PLAYER_INPUT_PREFERENCES_DEFAULT,
   PLAYER_INPUT_PREFERENCES_STORAGE_KEY,
   PLAYER_INPUT_PREFERENCES_VERSION,
@@ -42,6 +43,7 @@ function clonePreferences(
   return {
     gamepad: { ...value.gamepad },
     keyboard: {
+      jump: { ...value.keyboard.jump },
       down: { ...value.keyboard.down },
       left: { ...value.keyboard.left },
       right: { ...value.keyboard.right },
@@ -110,6 +112,8 @@ function gamepadIsValid(
 ): gamepad is PlayerGamepadPreferences {
   return (
     typeof gamepad.deadZone === "number" &&
+    Number.isInteger(gamepad.jumpButton) &&
+    PLAYER_GAMEPAD_JUMP_BUTTONS[gamepad.jumpButton] !== undefined &&
     typeof gamepad.useDpad === "boolean" &&
     typeof gamepad.useLeftStick === "boolean" &&
     (gamepad.useDpad || gamepad.useLeftStick)
@@ -135,7 +139,10 @@ function sanitizeIncoming(partial: unknown): PlayerInputPreferences | null {
 
   const keyboard = record.keyboard as PlayerKeyboardBindings | undefined
   const touchPad = record.touchPad as PlayerTouchPadPreferences | undefined
-  const gamepad = record.gamepad as PlayerGamepadPreferences | undefined
+  const gamepad = {
+    jumpButton: PLAYER_GAMEPAD_DEFAULT_PREFERENCES.jumpButton,
+    ...(record.gamepad as Partial<PlayerGamepadPreferences>),
+  } as PlayerGamepadPreferences
 
   if (!keyboard || !touchPad || !gamepad) {
     return null
@@ -151,6 +158,7 @@ function sanitizeIncoming(partial: unknown): PlayerInputPreferences | null {
 
   return {
     gamepad: {
+      jumpButton: gamepad.jumpButton,
       deadZone: playerGamepadClampDeadZone(gamepad.deadZone),
       useDpad: gamepad.useDpad,
       useLeftStick: gamepad.useLeftStick,

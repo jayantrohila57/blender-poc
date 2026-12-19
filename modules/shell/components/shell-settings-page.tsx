@@ -49,11 +49,9 @@ const ShellSettingsGamePanel = dynamic(
 
 const PlayerSettingsControlsPanel = dynamic(
   () =>
-    import("@modules/player/components/player-settings-controls-panel").then(
-      (module) => ({
-        default: module.PlayerSettingsControlsPanel,
-      })
-    ),
+    import("@modules/player").then((module) => ({
+      default: module.PlayerSettingsControlsPanel,
+    })),
   { ssr: false }
 )
 

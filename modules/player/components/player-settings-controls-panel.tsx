@@ -6,14 +6,17 @@ import {
 } from "@modules/_shared/components/inspector-property-row"
 import { usePlayerInputDeviceSnapshot } from "@modules/player/hooks/player-use-input-device-snapshot"
 import { usePlayerInputPreferences } from "@modules/player/hooks/player-use-input-preferences"
-import { PLAYER_GAMEPAD_DEAD_ZONE } from "@modules/player/player-input-preferences.constants"
+import {
+  PLAYER_GAMEPAD_DEAD_ZONE,
+  PLAYER_GAMEPAD_JUMP_BUTTONS,
+} from "@modules/player/player-input-preferences.constants"
 import type {
   PlayerInputPreferencesSection,
   PlayerTouchPadPosition,
   PlayerTouchPadSize,
   PlayerTouchPadVisibilityMode,
 } from "@modules/player/player-input-preferences.types"
-import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import type { PlayerAction } from "@modules/player/utils/player-directional-input"
 import { playerGamepadInputPeekConnectedPadInfo } from "@modules/player/utils/player-gamepad-input"
 import {
   playerInputKeyCaptureBegin,
@@ -46,7 +49,7 @@ import { Slider } from "@workspace/ui/components/slider"
 import { Switch } from "@workspace/ui/components/switch"
 import { useEffect, useState } from "react"
 
-const DIRECTIONS: PlayerInputDirection[] = ["up", "down", "left", "right"]
+const DIRECTIONS: PlayerAction[] = ["up", "down", "left", "right", "jump"]
 
 const ACTIVE_DEVICE_LABEL = {
   gamepad: "Gamepad",
@@ -176,7 +179,7 @@ export function PlayerSettingsControlsPanel() {
   }, [])
 
   function assignKeyboard(
-    direction: PlayerInputDirection,
+    direction: PlayerAction,
     slot: "primary" | "secondary",
     code: string
   ) {
@@ -188,8 +191,8 @@ export function PlayerSettingsControlsPanel() {
       },
     })
     if (!playerInputPreferencesReplaceKeyboard(next)) {
-      return
-    }
+      setResetNotice("That key is reserved or already assigned.")
+    } else setResetNotice(null)
   }
 
   return (
@@ -235,7 +238,7 @@ export function PlayerSettingsControlsPanel() {
           </Button>
         </div>
         <FieldDescription>
-          Primary and secondary bindings per direction. Reserved keys cannot be
+          Primary and secondary bindings per action. Reserved keys cannot be
           assigned.
         </FieldDescription>
         <div className="flex flex-col gap-1.5">
@@ -271,7 +274,7 @@ export function PlayerSettingsControlsPanel() {
           </Button>
         </div>
         <FieldDescription>
-          Four-way directional pad over the game view (touch or mouse).
+          Direction pad and jump button over the game view (touch or mouse).
         </FieldDescription>
         <div className="flex items-center justify-between gap-3 text-sm">
           <span>Show on-screen controller</span>
@@ -392,6 +395,30 @@ export function PlayerSettingsControlsPanel() {
             }}
           />
         </div>
+        <FieldLabel>Jump button</FieldLabel>
+        <Select
+          value={String(preferences.gamepad.jumpButton)}
+          onValueChange={(value) => {
+            if (value !== null)
+              playerInputPreferencesReplaceGamepad({
+                ...preferences.gamepad,
+                jumpButton: Number(value),
+              })
+          }}
+        >
+          <SelectTrigger aria-label="Jump button">
+            <SelectValue>
+              {PLAYER_GAMEPAD_JUMP_BUTTONS[preferences.gamepad.jumpButton]}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectPopup>
+            {PLAYER_GAMEPAD_JUMP_BUTTONS.map((label, index) => (
+              <SelectItem key={label} value={String(index)}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
         <FieldLabel>Stick dead zone</FieldLabel>
         <Slider
           max={PLAYER_GAMEPAD_DEAD_ZONE.max}

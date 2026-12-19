@@ -39,11 +39,7 @@ export function worldSubscribeSessionLifecycle(
 }
 
 export function worldIsSessionGameplayBlocked(): boolean {
-  const { phase } = lifecycle
-  if (phase === "ready" || phase === "unavailable") {
-    return false
-  }
-  return true
+  return lifecycle.phase !== "ready"
 }
 
 export function worldSessionLifecycleOnCanvasAttach(
@@ -85,6 +81,11 @@ export function worldSessionLifecycleEnterPhase(
 export function worldSessionLifecycleMarkReady(
   sessionGeneration: number
 ): void {
+  if (
+    lifecycle.phase !== "initializing" ||
+    sessionGeneration !== lifecycle.sessionGeneration
+  )
+    return
   setLifecycle({
     phase: "ready",
     errorMessage: null,

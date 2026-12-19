@@ -1,42 +1,45 @@
 import { PHYSICS_WORLD } from "@modules/physics"
 import { VOXEL_BOUNDARY_PHYSICS, VOXEL_CUBE_BODY } from "@modules/voxel"
 
-/** Rapier rigid-body tuning for the player cuboid (SI units). */
+const half = VOXEL_CUBE_BODY.cubeHalfExtentMeters
 export const PLAYER_PHYSICS = {
-  massKilograms: 1,
-  /** Matches playfield surfaces unless overridden on the collider. */
   friction: VOXEL_BOUNDARY_PHYSICS.friction,
   restitution: VOXEL_BOUNDARY_PHYSICS.restitution,
-  linearDamping: 0.4,
-  angularDamping: 0.8,
-  gravityMetersPerSecondSquared: PHYSICS_WORLD.gravityMetersPerSecondSquared,
-  cuboidHalfExtentsMeters: [
-    VOXEL_CUBE_BODY.cubeHalfExtentMeters,
-    VOXEL_CUBE_BODY.cubeHalfExtentMeters,
-    VOXEL_CUBE_BODY.cubeHalfExtentMeters,
-  ] as const,
-  /** Below this speed the cube is treated as resting for roll input. */
-  restingLinearSpeedMetersPerSecond: 0.08,
-  restingAngularSpeedRadiansPerSecond: 0.15,
-  groundContactToleranceMeters: 0.002,
-  /** Allowed lift of lowest corner above the ground while still considered supported. */
-  groundContactMaxLiftMeters: 0.04,
-  fallingVerticalSpeedMetersPerSecond: 0.12,
-  /** Kinematic hold after each roll before dynamic handoff. */
-  postRollSettlingPhysicsSteps: 4,
-  /**
-   * Contact normal Y component required to treat Rapier contact as floor support
-   * (filters walls and ceilings).
-   */
-  groundContactNormalMinUpComponent: 0.55,
-  /** Horizontal speed damping per second while falling (exponential-ish clamp). */
-  fallHorizontalSpeedDampMetersPerSecondSquared: 48,
-  /** |vy| below this at floor contact begins landing handoff. */
-  landingVerticalSpeedThresholdMetersPerSecond: 0.35,
-  /** Kinematic landing settle steps before idle grounded. */
-  landingSettlingPhysicsSteps: 3,
-  /** World Y below this triggers out-of-world spawn recovery. */
-  outOfWorldMinCenterYMeters: -24,
-  /** Ignore idle kinematic Y correction below this error. */
-  idleSupportSnapEpsilonMeters: 0.0005,
-} as const
+  cuboidHalfExtentsMeters: [half, half, half] as const,
+  dt: PHYSICS_WORLD.fixedTimestepSeconds,
+}
+
+export const PLAYER_MOTION_DEFAULTS = {
+  rollSpeed: 6,
+  gravity: PHYSICS_WORLD.gravityMetersPerSecondSquared as number,
+  jumpHeight: 1.6,
+  jumpVelocity: 0,
+  jumpTiles: 2,
+  airControl: 1,
+  jumpBufferMs: 180,
+  coyoteMs: 110,
+  stepTiles: 1,
+  climbSpeed: 5,
+  allowDrops: true,
+  recoveryY: -24,
+}
+
+export type PlayerTuning = typeof PLAYER_MOTION_DEFAULTS
+
+/** Numeric controls: label, min, max, increment. */
+export const PLAYER_TUNING_FIELDS = {
+  rollSpeed: ["Roll m/s", 1, 12, 0.5],
+  gravity: ["Gravity m/s²", 2, 40, 0.01],
+  jumpHeight: ["Jump m", 0.25, 5, 0.05],
+  jumpVelocity: ["Launch m/s (0 = auto)", 0, 15, 0.1],
+  jumpTiles: ["Jump tiles", 1, 5, 1],
+  airControl: ["Air steering", 0, 1, 0.1],
+  jumpBufferMs: ["Buffer ms", 0, 500, 10],
+  coyoteMs: ["Coyote ms", 0, 300, 10],
+  stepTiles: ["Max step tiles", 0, 3, 1],
+  climbSpeed: ["Climb m/s", 1, 12, 0.5],
+  recoveryY: ["Recovery Y", -100, -1, 1],
+} as const satisfies Record<
+  Exclude<keyof PlayerTuning, "allowDrops">,
+  readonly [string, number, number, number]
+>

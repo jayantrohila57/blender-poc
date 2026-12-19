@@ -31,7 +31,7 @@
 | ------ | ---- |
 | `worldAttachGameSession` / `worldDetachGameSession` | Ref-counted canvas session (Strict Mode safe) |
 | `worldResolveSessionSpawn` | Configured tile → validation → deterministic fallback → `resolvedTile` |
-| `worldValidateSpawnTile` | Support, bounds, body/headroom, resting-height checks |
+| `worldValidateSpawnTile` | Bounds and exposed solid support with body/headroom clearance at any elevation |
 | `WorldGameSession.getSpawnState` | Refreshed when volume revision changes |
 | `WorldGameSession.getSessionGeneration` | Bumps on each new session instance (remount identity) |
 | `worldPeekGameSession` / `worldGetGameSession` | Read the active session |
@@ -51,15 +51,15 @@ Cell/world conversions live in `@modules/voxel` (`voxelCellToWorldPosition`, `vo
 - `SceneVoxelColliderField` rebuilds Rapier cuboids on revision; `WorldPhysicsPlayfield` does not add a fallback ground collider (voxel floor only).
 - Boundary walls use `worldDeriveBoundaryColliderLayout` at the playable tile outer footprint.
 
-### Player rolls (Phase 07.4 / 07.4.1)
+### Player collision and terrain
 
-- `worldAcquireRollValidationContext(session)` caches snapshot lookups by revision; `worldCreateRollValidationContext` still pins data for an active roll.
-- `worldAcquireActiveRollMutationLock` blocks volume writes during active rolls; `usePlayerCubeRoll` pins a snapshot after validation.
-- Collision uses full OBB–AABB SAT (`world-query-oriented-cube-sat.ts`) plus geometric support contact (shared tolerances in `WORLD_PLAYER_ROLL_PHYSICS`).
-- `playerValidateControlledRollPath` runs coarse segment seeds plus bounded adaptive swept subdivision (`player-validate-roll-path-swept.ts`).
+- `worldAcquireRollValidationContext(session)` caches a snapshot by session identity and revision. It indexes sorted solid tops per column, including negative layers. Spawn selects the exposed surface nearest nominal ground with two clear cells; if necessary it searches other playable tiles deterministically.
+- `worldQueryTileSupportTopYMeters` and `worldQueryTileCeilingYMeters` query relative to the current feet, not a fixed floor layer. Water and other non-collidable cells do not support or obstruct the cube.
+- Volume writes remain available during movement. The player reconciles with the new revision before continuing. Scene readiness does not require a full seeded floor.
+- The controller uses full-cell swept clearance for cardinal turns, climbs and ballistic edges. The separate general SAT utility is not a second player solver.
 - Playable limits use `worldDerivePlayableTileBounds` / `worldTileIsInsidePlayableBounds`.
 
-**Collision limitations (no continuous guarantee):** roll path checks sample a finite set of orientations along each arc segment, with additional midpoint samples and bounded corner-displacement subdivision. Gaps can still remain between samples and inside cells for fast motion or grazing contacts; support detection uses footprint columns and shared tolerances, not a continuous sweep against mesh surfaces.
+See [player motion and support](./player-gravity-support.md) for the geometry assumptions, interruption rules and inspector presets.
 
 ### Developer inspector (Phase 07.5)
 
@@ -69,9 +69,9 @@ Runtime panels (`WorldInspector`, `PlayerInspector`) read **authoritative sessio
 | ----- | ------ |
 | World session / voxels | `worldReadInspectorSnapshot` (volume metrics cached per revision) |
 | Rendering / voxel physics counts | `gameVoxelInspectorDiagnostics` (published on volume revision via scene sync) |
-| Boundary colliders, gravity, timestep | `worldDeriveBoundaryColliderCount`, `PHYSICS_WORLD`, `worldIsActiveRollMutationLocked` |
-| Traversal / support | `playerReadTraversalInspectorSnapshot` + roll validation context cache |
-| Last roll attempt | `playerPeekRollValidationDiagnostic` (duration, sampled poses, subdivisions) |
+| Boundary colliders, gravity, timestep | `worldDeriveBoundaryColliderCount`, `PHYSICS_WORLD` |
+| Traversal / support | Current player frame, motion phase, target, revision and support |
+| Last roll attempt | `playerPeekRollValidationDiagnostic` (duration, rejection reason, rise) |
 
 Estimated **voxel draw calls** in the inspector reflect instanced batching heuristics, not live WebGL or Three.js renderer statistics.
 
@@ -86,12 +86,12 @@ Estimated **voxel draw calls** in the inspector reflect instanced batching heuri
 | `worldResetSessionToSeededFixture` | Atomic reset to the default seeded playfield |
 | `worldLoadSessionDocument` | Replace active session from JSON; rejects invalid data |
 | `worldSerializeActiveSessionDocument` | Export the live session |
-| `worldAttemptAtomicSessionReplacement` | Single entry for reset/load; roll-lock aware |
+| `worldAttemptAtomicSessionReplacement` | Prepares a validated replacement before interrupting any movement phase |
 | `worldPeekSessionLifecycle` / `worldSubscribeSessionLifecycle` | `initializing` → `ready` and transient `loading` / `resetting` |
 | `worldIsSessionGameplayBlocked` | Input gate during non-ready active phases |
-| `playerResetForWorldSession` / `playerBindWorldSessionHooks` | Store + hook cleanup on replacement (preferences retained) |
+| `usePlayerPhysicsSimulation` | Cleanup on replacement; generation-checked spawn and readiness (preferences retained) |
 | `WorldSessionControls` | Inspector reset / export / load JSON |
 
 ### Out of scope here
 
-Climbing/jumping/falling, terrain generators, chunk streaming, block-editing UI.
+Procedural terrain generation, chunk streaming, general block-editing UI.

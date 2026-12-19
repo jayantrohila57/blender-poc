@@ -1,327 +1,260 @@
-import { PHYSICS_WORLD } from "@modules/physics"
-import type {
-  PlayerGroundSupportState,
-  PlayerOrientationQuaternion,
-  PlayerPosition,
-} from "@modules/player/player.types"
-import { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
-import { usePlayerStore } from "@modules/player/stores/player-store"
-import { playerApplySpawnRecovery } from "@modules/player/utils/player-apply-spawn-recovery"
+import type { PlayerAir, PlayerFrame } from "@modules/player/player.types"
 import {
-  playerKinematicsResetSample,
-  playerKinematicsSampleSpeed,
-} from "@modules/player/utils/player-kinematics-sampler"
+  PLAYER_PHYSICS,
+  type PlayerTuning,
+} from "@modules/player/player-physics.constants"
+import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import { playerRecordLandingDiagnostic } from "@modules/player/utils/player-landing-diagnostics"
 import {
-  playerPhysicsConstrainFallingBodyMotion,
-  playerPhysicsEnterControlledFallMode,
-} from "@modules/player/utils/player-physics-fall-mode"
+  VOXEL_CUBE_BODY,
+  voxelAddTileDelta,
+  voxelLerpWorldBetweenTiles,
+  voxelTileToWorldPosition,
+} from "@modules/voxel"
 import {
-  playerPhysicsMaybeHoldIdleGroundPose,
-  playerResetIdleHoldSignature,
-} from "@modules/player/utils/player-physics-idle-hold"
-import {
-  playerQueryLogicalSupportAtPose,
-  playerRestingCenterYForSupportTop,
-} from "@modules/player/utils/player-physics-logical-support"
-import { playerPhysicsSampleRapierFloorContact } from "@modules/player/utils/player-physics-rapier-ground-contact"
-import type { PlayerPhysicsRapierContactWorld } from "@modules/player/utils/player-physics-rapier-world.types"
-import {
-  playerPhysicsEnterGroundedIdleMode,
-  playerPhysicsReadPosition,
-} from "@modules/player/utils/player-physics-rigid-body"
-import { playerWorldToTilePosition } from "@modules/player/utils/player-tile-world-coordinates"
-import { worldPeekGameSession } from "@modules/world"
-import type { RapierRigidBody } from "@workspace/three"
-import { Quaternion } from "@workspace/three"
+  type WorldVoxelRollValidationContext,
+  worldQueryTileCeilingYMeters,
+  worldQueryTileSupportTopYMeters,
+  worldTileIsInsidePlayableBounds,
+} from "@modules/world"
 
-const landingOrientationScratch = new Quaternion()
-let landingStepsRemaining = 0
+const half = VOXEL_CUBE_BODY.cubeHalfExtentMeters
+const { dt } = PLAYER_PHYSICS
 
-export function playerPhysicsResetLandingSteps(): void {
-  landingStepsRemaining = 0
-}
-
-function playerSnapIdleToLogicalSupport(
-  position: PlayerPosition,
-  supportTopYMeters: number
-): PlayerPosition {
-  const targetY = playerRestingCenterYForSupportTop(supportTopYMeters)
-  const delta = Math.abs(position.y - targetY)
-  if (delta <= PLAYER_PHYSICS.idleSupportSnapEpsilonMeters) {
-    return position
-  }
-
+export function playerBeginFall(
+  frame: PlayerFrame,
+  tuning: PlayerTuning
+): PlayerFrame {
   return {
-    x: position.x,
-    y: targetY,
-    z: position.z,
+    ...frame,
+    motion: {
+      phase: "falling",
+      tuning,
+      peak: frame.position.y,
+      vy: 0,
+      coyote: tuning.coyoteMs / 1000,
+      direction: null,
+      remaining: 0,
+      segment: null,
+    },
   }
 }
 
-function playerBeginFallFromIdle(
-  body: RapierRigidBody,
-  position: PlayerPosition,
-  orientationQuaternion: PlayerOrientationQuaternion
-): void {
-  if (!worldPeekGameSession()) {
-    return
-  }
-
-  playerPhysicsEnterControlledFallMode(body, position, orientationQuaternion)
-  playerResetIdleHoldSignature()
-  usePlayerStore.setState({
-    movementState: "falling",
-    groundSupportState: "falling",
-    fallStartCenterYMeters: position.y,
-    verticalVelocityMetersPerSecond: 0,
-    speedMetersPerSecond: 0,
-  })
-}
-
-function playerCompleteLanding(
-  body: RapierRigidBody,
-  position: PlayerPosition,
-  orientationQuaternion: PlayerOrientationQuaternion,
-  supportTopYMeters: number,
-  verticalSpeed: number,
-  fallDistanceMeters: number
-): void {
-  const session = worldPeekGameSession()
-  const restingY = playerRestingCenterYForSupportTop(supportTopYMeters)
-  const snapped: PlayerPosition = {
-    x: position.x,
-    y: restingY,
-    z: position.z,
-  }
-  const tile = playerWorldToTilePosition(snapped)
-
-  landingOrientationScratch.set(
-    orientationQuaternion.x,
-    orientationQuaternion.y,
-    orientationQuaternion.z,
-    orientationQuaternion.w
+function launchSpeed(tuning: PlayerTuning) {
+  return (
+    tuning.jumpVelocity || Math.sqrt(2 * tuning.gravity * tuning.jumpHeight)
   )
-  playerPhysicsEnterGroundedIdleMode(body, snapped, landingOrientationScratch)
-  playerKinematicsResetSample(snapped)
+}
 
-  if (session) {
+export function playerBeginJump(
+  frame: PlayerFrame,
+  tuning: PlayerTuning,
+  direction: PlayerInputDirection | null
+): PlayerFrame {
+  return {
+    ...frame,
+    collision: null,
+    motion: {
+      phase: "jumping",
+      tuning,
+      peak: frame.position.y,
+      vy: launchSpeed(tuning),
+      coyote: 0,
+      direction,
+      remaining: tuning.jumpTiles,
+      segment: null,
+    },
+  }
+}
+
+function height(y: number, vy: number, g: number, t: number) {
+  return y + t * (vy - (g * t) / 2)
+}
+
+// A translating full-width cube overlaps both columns for the entire open
+// edge. Check the exact ballistic extrema before committing to that edge.
+function edgeCollision(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame,
+  air: PlayerAir,
+  segment: NonNullable<PlayerAir["segment"]>
+): "wall" | "ceiling" | null {
+  const { gravity } = air.tuning
+  const seconds = (segment.ticks - segment.tick) * dt
+  const y = frame.position.y
+  const bottom = Math.min(y, height(y, air.vy, gravity, seconds)) - half
+  const top =
+    height(
+      y,
+      air.vy,
+      gravity,
+      Math.max(0, Math.min(seconds, air.vy / gravity))
+    ) + half
+  for (const tile of [frame.tilePosition, segment.target]) {
+    const ceiling = worldQueryTileCeilingYMeters(world, tile, bottom)
+    if (ceiling < top) return ceiling < y + half ? "wall" : "ceiling"
+  }
+  return null
+}
+
+function planEdge(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame & { motion: PlayerAir }
+): PlayerFrame & { motion: PlayerAir } {
+  const air = frame.motion
+  if (!air.direction) return frame
+  const target = voxelAddTileDelta(
+    frame.tilePosition,
+    playerIsometricCardinalToTileDelta(air.direction)
+  )
+  if (!worldTileIsInsidePlayableBounds(target)) {
+    return {
+      ...frame,
+      collision: "boundary",
+      motion: { ...air, direction: null },
+    }
+  }
+  const { tuning } = air
+  const ticks = Math.max(
+    1,
+    Math.ceil(launchSpeed(tuning) / (tuning.gravity * tuning.jumpTiles * dt))
+  )
+  const segment = { target, tick: 0, ticks }
+  const collision = edgeCollision(world, frame, air, segment)
+  if (collision) return { ...frame, collision }
+  return { ...frame, collision: null, motion: { ...air, segment } }
+}
+
+function advanceEdge(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame,
+  air: PlayerAir,
+  segment: NonNullable<PlayerAir["segment"]>
+): PlayerFrame {
+  const tick = segment.tick + 1
+  const done = tick === segment.ticks
+  const position = voxelLerpWorldBetweenTiles(
+    frame.tilePosition,
+    segment.target,
+    tick / segment.ticks
+  )
+  position.y = height(frame.position.y, air.vy, air.tuning.gravity, dt)
+  const vy = air.vy - air.tuning.gravity * dt
+  const tilePosition = done ? segment.target : frame.tilePosition
+  return {
+    ...frame,
+    position,
+    tilePosition,
+    supportTopYMeters: worldQueryTileSupportTopYMeters(
+      world,
+      tilePosition,
+      position.y - half
+    ),
+    motion: {
+      ...air,
+      phase: vy > 0 ? "jumping" : "falling",
+      vy,
+      peak: Math.max(air.peak, position.y),
+      remaining: air.remaining - Number(done),
+      segment: done ? null : { ...segment, tick },
+    },
+  }
+}
+
+function verticalStep(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame,
+  air: PlayerAir
+): PlayerFrame {
+  const { position, tilePosition } = frame
+  const feet = position.y - half
+  const floor = worldQueryTileSupportTopYMeters(world, tilePosition, feet)
+  const limit = worldQueryTileCeilingYMeters(world, tilePosition, feet) - half
+  const g = air.tuning.gravity
+  const apex = height(
+    position.y,
+    air.vy,
+    g,
+    Math.max(0, Math.min(dt, air.vy / g))
+  )
+  const hit = apex >= limit && air.vy > 0
+  const y = hit ? limit : height(position.y, air.vy, g, dt)
+  const vy = hit ? 0 : air.vy - g * dt
+  const peak = Math.max(air.peak, Math.min(apex, limit))
+  if (floor !== null && y <= floor + half && vy <= 0) {
     playerRecordLandingDiagnostic({
-      supportTopYMeters,
-      verticalSpeedMetersPerSecond: verticalSpeed,
-      fallDistanceMeters,
-      worldRevision: session.getRevision(),
+      supportTopYMeters: floor,
+      verticalSpeedMetersPerSecond: vy,
+      fallDistanceMeters: peak - floor - half,
+      worldRevision: world.revision,
       recordedAtMs: performance.now(),
     })
+    return {
+      ...frame,
+      position: { ...position, y: floor + half },
+      supportTopYMeters: floor,
+      motion: { phase: "landing" },
+      collision: "ground",
+    }
   }
-
-  usePlayerStore.setState({
-    position: snapped,
-    tilePosition: tile,
-    movementState: "idle",
-    groundSupportState: "grounded",
-    supportTopYMeters,
-    verticalVelocityMetersPerSecond: 0,
-    speedMetersPerSecond: 0,
-    fallStartCenterYMeters: null,
-  })
+  if (y < air.tuning.recoveryY && floor === null) {
+    return {
+      ...frame,
+      motion: { phase: "respawning" },
+      collision: "void",
+      supportTopYMeters: null,
+    }
+  }
+  return {
+    ...frame,
+    position: { ...position, y },
+    supportTopYMeters: floor,
+    collision: hit ? "ceiling" : frame.collision,
+    motion: {
+      ...air,
+      vy,
+      peak,
+      phase: vy > 0 ? "jumping" : "falling",
+      coyote: Math.max(0, air.coyote - dt),
+    },
+  }
 }
 
-function playerApplyOutOfWorldRecovery(body: RapierRigidBody): boolean {
-  const session = worldPeekGameSession()
-  if (!session) {
-    return false
-  }
-
-  const recovery = playerApplySpawnRecovery(session, { force: true })
-  if (!recovery.applied) {
-    return false
-  }
-
-  const next = usePlayerStore.getState()
-  landingOrientationScratch.set(
-    next.orientationQuaternion.x,
-    next.orientationQuaternion.y,
-    next.orientationQuaternion.z,
-    next.orientationQuaternion.w
-  )
-  playerPhysicsEnterGroundedIdleMode(
-    body,
-    next.position,
-    landingOrientationScratch
-  )
-  playerKinematicsResetSample(next.position)
-  usePlayerStore.setState({
-    groundSupportState: "grounded",
-    fallStartCenterYMeters: null,
-    verticalVelocityMetersPerSecond: 0,
-    supportTopYMeters: playerQueryLogicalSupportAtPose(
-      next.position,
-      next.orientationQuaternion
-    ).supportTopYMeters,
-  })
-  return true
+function steerAir(air: PlayerAir, steer: PlayerInputDirection | null) {
+  const control = air.tuning.airControl
+  if (!steer || control === 0 || !air.remaining) return air
+  // Steering window is a fraction of the unobstructed flight time.
+  const cutoff = launchSpeed(air.tuning) * (1 - 2 * control)
+  if (control < 1 && air.vy < cutoff) return air
+  return { ...air, direction: steer }
 }
 
-function playerPhysicsAdvanceLandingStep(
-  body: RapierRigidBody,
-  orientationQuaternion: PlayerOrientationQuaternion
-): void {
-  const state = usePlayerStore.getState()
-  if (landingStepsRemaining > 0) {
-    landingStepsRemaining -= 1
-    return
-  }
-
-  const support = playerQueryLogicalSupportAtPose(
-    state.position,
-    orientationQuaternion
-  )
-  if (support.supportTopYMeters === null) {
-    return
-  }
-
-  playerCompleteLanding(
-    body,
-    state.position,
-    orientationQuaternion,
-    support.supportTopYMeters,
-    state.verticalVelocityMetersPerSecond,
-    state.fallStartCenterYMeters === null
-      ? 0
-      : Math.max(0, state.fallStartCenterYMeters - state.position.y)
-  )
-}
-
-function playerPhysicsAdvanceFallingStep(
-  body: RapierRigidBody,
-  world: PlayerPhysicsRapierContactWorld,
-  orientationQuaternion: PlayerOrientationQuaternion
-): void {
-  const state = usePlayerStore.getState()
-  const position = playerPhysicsReadPosition(body)
-
-  playerPhysicsConstrainFallingBodyMotion(body, orientationQuaternion)
-  const linear = body.linvel()
-  const verticalSpeed = linear.y
-  const sampledSpeed = playerKinematicsSampleSpeed(
-    position,
-    PHYSICS_WORLD.fixedTimestepSeconds
-  )
-
-  const logical = playerQueryLogicalSupportAtPose(
-    position,
-    orientationQuaternion
-  )
-  const rapierFloor = playerPhysicsSampleRapierFloorContact(world, body)
-
-  const canLand =
-    rapierFloor.hasFloorSupport &&
-    logical.hasSupport &&
-    logical.supportTopYMeters !== null &&
-    verticalSpeed <= PLAYER_PHYSICS.landingVerticalSpeedThresholdMetersPerSecond
-
-  usePlayerStore.setState({
-    position: { ...position },
-    verticalVelocityMetersPerSecond: verticalSpeed,
-    speedMetersPerSecond: sampledSpeed,
-    supportTopYMeters: logical.supportTopYMeters,
-    groundSupportState: canLand ? "landing" : "falling",
-    fallStartCenterYMeters: state.fallStartCenterYMeters ?? position.y,
-  })
-
-  if (!canLand || logical.supportTopYMeters === null) {
-    return
-  }
-
-  const snapped: PlayerPosition = {
-    x: position.x,
-    y: playerRestingCenterYForSupportTop(logical.supportTopYMeters),
-    z: position.z,
-  }
-  landingOrientationScratch.set(
-    orientationQuaternion.x,
-    orientationQuaternion.y,
-    orientationQuaternion.z,
-    orientationQuaternion.w
-  )
-  playerPhysicsEnterGroundedIdleMode(body, snapped, landingOrientationScratch)
-  usePlayerStore.setState({
-    position: snapped,
-    movementState: "landing",
-    groundSupportState: "landing",
-    verticalVelocityMetersPerSecond: verticalSpeed,
-  })
-  landingStepsRemaining = PLAYER_PHYSICS.landingSettlingPhysicsSteps
-}
-
-function playerPhysicsAdvanceIdleGroundStep(
-  body: RapierRigidBody,
-  position: PlayerPosition,
-  orientationQuaternion: PlayerOrientationQuaternion
-): void {
-  const state = usePlayerStore.getState()
-  const logical = playerQueryLogicalSupportAtPose(
-    state.position,
-    orientationQuaternion
-  )
-
-  if (!logical.hasSupport || logical.supportTopYMeters === null) {
-    usePlayerStore.setState({
-      groundSupportState: "unsupported" satisfies PlayerGroundSupportState,
-      supportTopYMeters: logical.supportTopYMeters,
-    })
-    playerBeginFallFromIdle(body, position, orientationQuaternion)
-    return
-  }
-
-  const aligned = playerSnapIdleToLogicalSupport(
-    state.position,
-    logical.supportTopYMeters
-  )
-
+export function playerAdvanceAir(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame,
+  air: PlayerAir,
+  steer: PlayerInputDirection | null
+): PlayerFrame {
   if (
-    aligned.y !== state.position.y ||
-    state.groundSupportState !== "grounded" ||
-    state.supportTopYMeters !== logical.supportTopYMeters
+    air.segment &&
+    world.revision !== frame.revision &&
+    edgeCollision(world, frame, air, air.segment)
   ) {
-    usePlayerStore.setState({
-      position: aligned,
-      groundSupportState: "grounded",
-      supportTopYMeters: logical.supportTopYMeters,
-      verticalVelocityMetersPerSecond: 0,
-    })
+    const origin = voxelTileToWorldPosition(frame.tilePosition)
+    return {
+      ...frame,
+      position: { ...origin, y: frame.position.y },
+      motion: { ...air, segment: null, direction: null },
+      collision: "world edit",
+    }
   }
-
-  playerPhysicsMaybeHoldIdleGroundPose(body, aligned, orientationQuaternion)
-}
-
-export function playerPhysicsAdvanceVerticalSupportStep(
-  body: RapierRigidBody,
-  world: PlayerPhysicsRapierContactWorld
-): void {
-  const state = usePlayerStore.getState()
-  const position = playerPhysicsReadPosition(body)
-  const orientationQuaternion = state.orientationQuaternion
-
-  if (position.y < PLAYER_PHYSICS.outOfWorldMinCenterYMeters) {
-    playerApplyOutOfWorldRecovery(body)
-    return
-  }
-
-  if (state.movementState === "landing") {
-    playerPhysicsAdvanceLandingStep(body, orientationQuaternion)
-    return
-  }
-
-  if (state.movementState === "falling") {
-    playerPhysicsAdvanceFallingStep(body, world, orientationQuaternion)
-    return
-  }
-
-  if (state.movementState !== "idle") {
-    return
-  }
-
-  playerPhysicsAdvanceIdleGroundStep(body, position, orientationQuaternion)
+  const directed = steerAir(air, steer)
+  if (air.segment) return advanceEdge(world, frame, directed, air.segment)
+  if (!directed.direction || !directed.remaining)
+    return verticalStep(world, frame, directed)
+  const next = planEdge(world, { ...frame, motion: directed })
+  const { motion } = next
+  if (!motion.segment) return verticalStep(world, next, motion)
+  return advanceEdge(world, next, motion, motion.segment)
 }

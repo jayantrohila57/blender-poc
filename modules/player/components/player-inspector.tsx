@@ -10,13 +10,23 @@ import {
   InspectorPropertyKeyBindingsGrid,
   InspectorPropertySeparator,
 } from "@modules/_shared/components/inspector-property-row"
-import { usePlayerStore } from "@modules/player/stores/player-store"
+import { usePlayerInputDeviceSnapshot } from "@modules/player/hooks/player-use-input-device-snapshot"
+import { usePlayerInputPreferences } from "@modules/player/hooks/player-use-input-preferences"
+import type { PlayerMotion } from "@modules/player/player.types"
+import {
+  playerCanJump,
+  playerGrounded,
+  usePlayerStore,
+  usePlayerTuning,
+} from "@modules/player/stores/player-store"
+import {
+  playerDirectionalInputPeekPending,
+  playerHeldDirection,
+} from "@modules/player/utils/player-directional-input"
 import {
   playerFormatAxisMeters,
   playerFormatDurationMs,
   playerFormatFallDistanceMeters,
-  playerFormatGravityMetersPerSecondSquared,
-  playerFormatGroundSupportState,
   playerFormatLandingDiagnostic,
   playerFormatMovementState,
   playerFormatRollValidationAccepted,
@@ -25,8 +35,6 @@ import {
   playerFormatSpeedMetersPerSecond,
   playerFormatSupportTopYMeters,
   playerFormatTileCoordinate,
-  playerFormatTileRestingSupported,
-  playerFormatTraversalEligible,
   playerFormatVerticalVelocity,
 } from "@modules/player/utils/player-format-inspector"
 import {
@@ -34,7 +42,6 @@ import {
   playerSubscribeLandingDiagnostics,
 } from "@modules/player/utils/player-landing-diagnostics"
 import { playerReadIsometricWasdMapping } from "@modules/player/utils/player-read-isometric-wasd-mapping"
-import { playerReadTraversalInspectorSnapshot } from "@modules/player/utils/player-read-traversal-inspector-snapshot"
 import {
   playerPeekRollValidationDiagnostic,
   playerSubscribeRollValidationDiagnostics,
@@ -43,11 +50,13 @@ import {
   playerPeekSpawnRecoveryDiagnostic,
   playerSubscribeSpawnRecoveryDiagnostics,
 } from "@modules/player/utils/player-spawn-recovery-diagnostics"
-import {
-  worldPeekInspectorSnapshotRevision,
-  worldSubscribeInspectorSnapshot,
-} from "@modules/world/utils/world-inspector-snapshot-subscribe"
-import { useSyncExternalStore } from "react"
+import { lazy, Suspense, useMemo, useSyncExternalStore } from "react"
+
+const PlayerMotionControls = lazy(() =>
+  import("@modules/player/components/player-motion-controls").then(
+    (module) => ({ default: module.PlayerMotionControls })
+  )
+)
 
 const PLAYER_INSPECTOR_SECTIONS = [
   "tile",
@@ -55,35 +64,49 @@ const PLAYER_INSPECTOR_SECTIONS = [
   "movement",
   "gravity",
   "traversal",
-  "roll-validation",
-  "spawn-recovery",
-  "controls",
 ] as const
 
-export function PlayerInspector() {
-  const tilePosition = usePlayerStore((state) => state.tilePosition)
-  const position = usePlayerStore((state) => state.position)
-  const orientationQuaternion = usePlayerStore(
-    (state) => state.orientationQuaternion
-  )
-  const speedMetersPerSecond = usePlayerStore(
-    (state) => state.speedMetersPerSecond
-  )
-  const movementState = usePlayerStore((state) => state.movementState)
-  const groundSupportState = usePlayerStore((state) => state.groundSupportState)
-  const supportTopYMeters = usePlayerStore((state) => state.supportTopYMeters)
-  const verticalVelocityMetersPerSecond = usePlayerStore(
-    (state) => state.verticalVelocityMetersPerSecond
-  )
-  const fallStartCenterYMeters = usePlayerStore(
-    (state) => state.fallStartCenterYMeters
-  )
-  const wasd = playerReadIsometricWasdMapping()
+function describeMotion(motion: PlayerMotion) {
+  const roll =
+    motion.phase === "rolling" || motion.phase === "climbing" ? motion : null
+  const air =
+    motion.phase === "jumping" || motion.phase === "falling" ? motion : null
+  let lock = "Open"
+  if (roll) lock = `${roll.phase} ${roll.tick}/${roll.ticks}`
+  if (air) lock = "Airborne"
+  if (motion.phase === "respawning") lock = "Spawn"
+  const input =
+    playerDirectionalInputPeekPending() ??
+    playerHeldDirection() ??
+    roll?.direction ??
+    air?.direction ??
+    "—"
+  return { air, lock, input, targetTile: roll?.target ?? air?.segment?.target }
+}
 
-  useSyncExternalStore(
-    worldSubscribeInspectorSnapshot,
-    worldPeekInspectorSnapshotRevision,
-    worldPeekInspectorSnapshotRevision
+function yesNo(value: boolean) {
+  return value ? "Yes" : "No"
+}
+
+export function PlayerInspector() {
+  const {
+    tilePosition,
+    position,
+    orientationQuaternion: q,
+    velocity,
+    motion,
+    supportTopYMeters,
+    collision,
+    revision,
+  } = usePlayerStore()
+  const gravity = usePlayerTuning((state) => state.gravity)
+  const device = usePlayerInputDeviceSnapshot()
+  const { keyboard } = usePlayerInputPreferences()
+  const speedMetersPerSecond = Math.hypot(velocity.x, velocity.y, velocity.z)
+  const { air, lock, input, targetTile } = describeMotion(motion)
+  const wasd = useMemo(
+    () => playerReadIsometricWasdMapping(keyboard),
+    [keyboard]
   )
 
   const rollDiagnostic = useSyncExternalStore(
@@ -103,14 +126,6 @@ export function PlayerInspector() {
     playerPeekLandingDiagnostic,
     playerPeekLandingDiagnostic
   )
-
-  const traversal = playerReadTraversalInspectorSnapshot({
-    tilePosition,
-    position,
-    orientationQuaternion,
-  })
-
-  const targetTile = traversal.targetTile
 
   return (
     <div className="w-full min-w-0" data-slot="player-inspector">
@@ -170,22 +185,57 @@ export function PlayerInspector() {
               },
               {
                 label: "State",
-                value: playerFormatMovementState(movementState),
+                value: playerFormatMovementState(motion.phase),
               },
             ]}
           />
+          <InspectorPropertyGrid
+            items={[
+              {
+                label: "Quaternion XYZW",
+                value: [q.x, q.y, q.z, q.w]
+                  .map(playerFormatAxisMeters)
+                  .join(" "),
+              },
+              {
+                label: "Velocity XYZ",
+                value: [velocity.x, velocity.y, velocity.z]
+                  .map(playerFormatAxisMeters)
+                  .join(" "),
+              },
+              {
+                label: "Input",
+                value: `${device.active ?? "—"} · ${input}`,
+              },
+              {
+                label: "Move lock",
+                value: lock,
+              },
+              { label: "Collision", value: collision ?? "—" },
+            ]}
+          />
         </InspectorAccordionSection>
-
+        <InspectorAccordionSection title="Physics & terrain" value="tuning">
+          <Suspense
+            fallback={<p className="h-64 text-xs">Loading controls…</p>}
+          >
+            <PlayerMotionControls />
+          </Suspense>
+        </InspectorAccordionSection>
         <InspectorAccordionSection title="Gravity / support" value="gravity">
           <InspectorPropertyGrid
             items={[
               {
                 label: "Gravity",
-                value: playerFormatGravityMetersPerSecondSquared(),
+                value: `${air?.tuning.gravity ?? gravity} m/s²`,
               },
               {
-                label: "Ground support",
-                value: playerFormatGroundSupportState(groundSupportState),
+                label: "Grounded",
+                value: yesNo(playerGrounded(motion)),
+              },
+              {
+                label: "Can jump",
+                value: yesNo(playerCanJump(motion)),
               },
               {
                 label: "Support top Y",
@@ -193,14 +243,12 @@ export function PlayerInspector() {
               },
               {
                 label: "Vertical velocity",
-                value: playerFormatVerticalVelocity(
-                  verticalVelocityMetersPerSecond
-                ),
+                value: playerFormatVerticalVelocity(velocity.y),
               },
               {
                 label: "Fall distance",
                 value: playerFormatFallDistanceMeters(
-                  fallStartCenterYMeters,
+                  motion.phase === "falling" ? motion.peak : null,
                   position.y
                 ),
               },
@@ -215,31 +263,12 @@ export function PlayerInspector() {
         <InspectorAccordionSection title="Traversal" value="traversal">
           <InspectorPropertyGrid
             items={[
+              { label: "World revision", value: String(revision) },
               {
-                label: "Support top Y (cube)",
-                value: playerFormatSupportTopYMeters(
-                  traversal.supportTopYMeters
-                ),
+                label: "Coyote time",
+                value: `${Math.round((air?.coyote ?? 0) * 1000)} ms`,
               },
-              {
-                label: "Tile rest valid",
-                value: playerFormatTileRestingSupported(
-                  traversal.currentTileRestingSupported
-                ),
-              },
-              {
-                label: "Target eligible",
-                value: playerFormatTraversalEligible(
-                  traversal.targetTraversalEligible
-                ),
-              },
-              {
-                label: "World revision",
-                value:
-                  traversal.worldRevision === null
-                    ? "—"
-                    : String(traversal.worldRevision),
-              },
+              { label: "Air tiles left", value: String(air?.remaining ?? 0) },
             ]}
           />
         </InspectorAccordionSection>
@@ -275,16 +304,8 @@ export function PlayerInspector() {
                   : "—",
               },
               {
-                label: "Sampled poses",
-                value: rollDiagnostic
-                  ? String(rollDiagnostic.stats.sampledPoseCount)
-                  : "—",
-              },
-              {
-                label: "Subdivisions",
-                value: rollDiagnostic
-                  ? String(rollDiagnostic.stats.subdivisionCount)
-                  : "—",
+                label: "Rise",
+                value: rollDiagnostic ? `${rollDiagnostic.riseMeters} m` : "—",
               },
             ]}
           />
@@ -312,9 +333,13 @@ export function PlayerInspector() {
           />
         </InspectorAccordionSection>
 
-        <InspectorAccordionSection title="Controls (WASD)" value="controls">
+        <InspectorAccordionSection title="Controls" value="controls">
           <p className="text-muted-foreground text-xs leading-relaxed">
-            One tile per key press. World grid axes (+X / +Z on the ground).
+            Tap to roll once, hold to continue. Jump:{" "}
+            {[keyboard.jump.primary, keyboard.jump.secondary]
+              .filter(Boolean)
+              .join(" / ")}
+            .
           </p>
           <InspectorPropertySeparator />
           <InspectorPropertyKeyBindingsGrid

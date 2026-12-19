@@ -7,7 +7,7 @@ import {
   PLAYER_TOUCH_DIRECTION_SLOTS,
   PLAYER_TOUCH_PAD,
 } from "@modules/player/player-touch.constants"
-import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import type { PlayerAction } from "@modules/player/utils/player-directional-input"
 import {
   playerTouchInputClear,
   playerTouchInputHandlePointerCancel,
@@ -20,22 +20,29 @@ import {
 } from "@modules/player/utils/player-touch-pad-layout"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
+import {
+  ArrowBigUpDash,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+} from "lucide-react"
 import { type PointerEvent, useEffect } from "react"
 
 const DIRECTION_ICONS = {
+  jump: ArrowBigUpDash,
   up: ChevronUp,
   down: ChevronDown,
   left: ChevronLeft,
   right: ChevronRight,
-} as const satisfies Record<PlayerInputDirection, typeof ChevronUp>
+} as const satisfies Record<PlayerAction, typeof ChevronUp>
 
 function PlayerTouchDirectionButton({
   controlSizeClassName,
   direction,
 }: Readonly<{
   controlSizeClassName: string
-  direction: PlayerInputDirection
+  direction: PlayerAction
 }>) {
   const Icon = DIRECTION_ICONS[direction]
 
@@ -51,10 +58,10 @@ function PlayerTouchDirectionButton({
 
   function onPointerUp(event: PointerEvent<HTMLButtonElement>) {
     event.preventDefault()
+    playerTouchInputHandlePointerUp(event.pointerId)
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
-    playerTouchInputHandlePointerUp(event.pointerId)
   }
 
   function onPointerCancel(event: PointerEvent<HTMLButtonElement>) {
@@ -98,25 +105,33 @@ export function PlayerTouchDirectionalPad() {
   )
 
   useEffect(() => {
+    if (!visible) return
     return () => {
       playerTouchInputClear()
     }
-  }, [])
+  }, [visible])
 
   if (!visible) {
     return null
   }
 
   return (
-    <div
-      aria-label="Directional movement"
+    <fieldset
+      aria-label="Movement and jump"
       className={cn(
         "pointer-events-none absolute inset-0 z-10 flex items-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
         positionClassName
       )}
       data-slot="player-touch-pad"
-      role="group"
     >
+      <PlayerTouchDirectionButton
+        direction="jump"
+        controlSizeClassName={cn(
+          controlSizeClassName,
+          "pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] touch-none rounded-full",
+          preferences.touchPad.position === "right" ? "left-4" : "right-4"
+        )}
+      />
       <div
         className={cn(
           "pointer-events-auto grid touch-none grid-cols-3 grid-rows-3 place-items-center select-none",
@@ -146,6 +161,6 @@ export function PlayerTouchDirectionalPad() {
         />
         <span />
       </div>
-    </div>
+    </fieldset>
   )
 }

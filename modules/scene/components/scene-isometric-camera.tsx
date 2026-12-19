@@ -1,6 +1,6 @@
 "use client"
 
-import { usePlayerStore } from "@modules/player/stores/player-store"
+import { usePlayerStore } from "@modules/player"
 import { SCENE_ISOMETRIC_CAMERA } from "@modules/scene/scene.constants"
 import { SCENE_CAMERA_CONFIGURATION } from "@modules/scene/scene-camera-config.constants"
 import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
@@ -15,26 +15,28 @@ import {
   sceneSmoothViewportFocus,
 } from "@modules/scene/utils/scene-smooth-viewport-focus"
 import { sceneViewportFocusVector } from "@modules/scene/utils/scene-viewport-focus"
-import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import {
+  type Mesh,
   type OrthographicCamera as OrthographicCameraImpl,
   useFrame,
   useThree,
   Vector3,
 } from "@workspace/three"
-import { useLayoutEffect, useMemo, useRef } from "react"
+import { type RefObject, useLayoutEffect, useMemo, useRef } from "react"
 
 type SceneIsometricCameraProps = Readonly<{
   frustumHeightMeters?: number
+  playerMesh?: RefObject<Mesh | null>
 }>
 
 export function SceneIsometricCamera({
+  playerMesh,
   frustumHeightMeters = sceneIsometricFrustumHeightMeters(),
 }: SceneIsometricCameraProps = {}) {
   const viewZoom = useSceneViewStore((state) => state.viewZoom)
   const size = useThree((state) => state.size)
   const set = useThree((state) => state.set)
-  const defaultCamera = useThree((state) => state.camera)
+  const get = useThree((state) => state.get)
   const cameraRef = useRef<OrthographicCameraImpl>(null)
   const focusRef = useRef(sceneViewportFocusVector())
   const focusGoalRef = useRef(new Vector3())
@@ -58,12 +60,24 @@ export function SceneIsometricCamera({
       return
     }
 
+    const defaultCamera = get().camera
+    camera.position.copy(focusRef.current).add(cameraOffset)
+    camera.lookAt(focusRef.current)
     set({ camera })
 
     return () => {
       set({ camera: defaultCamera })
     }
-  }, [defaultCamera, set])
+  }, [get, set, cameraOffset])
+
+  useLayoutEffect(() => {
+    if (!cameraRef.current) return
+    sceneFitOrthographicFrustum(
+      cameraRef.current,
+      size.width / Math.max(size.height, 1),
+      sceneResolveViewFrustumHeightMeters(viewZoom, frustumHeightMeters)
+    )
+  }, [size.width, size.height, viewZoom, frustumHeightMeters])
 
   useFrame((_, deltaSeconds) => {
     const camera = cameraRef.current
@@ -72,12 +86,17 @@ export function SceneIsometricCamera({
     }
 
     const { tracking } = SCENE_CAMERA_CONFIGURATION
+    const { motion, position } = usePlayerStore.getState()
+    const sample =
+      playerMesh?.current?.getWorldPosition(focusSampleRef.current) ??
+      sceneViewportFocusVector(focusSampleRef.current)
     sceneResolveViewportFocusGoal({
       holdRestingCenterHeightDuringScriptedMovement:
         tracking.holdRestingCenterHeightDuringScriptedMovement,
-      movementState: usePlayerStore.getState().movementState,
-      restingCenterHeightMeters: VOXEL_CUBE_BODY.cubeCenterHeightMeters,
-      source: sceneViewportFocusVector(focusSampleRef.current),
+      movementState: motion.phase,
+      restingCenterHeightMeters:
+        motion.phase === "rolling" ? motion.origin.y + motion.rise : position.y,
+      source: sample,
       target: focusGoalRef.current,
     })
     sceneSmoothViewportFocus({
@@ -88,15 +107,7 @@ export function SceneIsometricCamera({
     })
 
     camera.position.copy(focusRef.current).add(cameraOffset)
-    camera.lookAt(focusRef.current)
     camera.updateMatrixWorld()
-
-    const aspect = size.width / Math.max(size.height, 1)
-    const frustumHeight = sceneResolveViewFrustumHeightMeters(
-      viewZoom,
-      frustumHeightMeters
-    )
-    sceneFitOrthographicFrustum(camera, aspect, frustumHeight)
   })
 
   return (

@@ -1,8 +1,7 @@
 import type { PlayerTilePosition } from "@modules/player/player.types"
-import type { PlayerRollPathValidationStats } from "@modules/player/utils/player-roll-path-validation-stats"
 
 export type PlayerRollValidationRejectReason =
-  "target-not-traversable" | "path-blocked" | "landing-mismatch"
+  "boundary" | "wall" | "ceiling" | "ledge"
 
 export type PlayerRollValidationDiagnostic = {
   accepted: boolean
@@ -11,5 +10,5 @@ export type PlayerRollValidationDiagnostic = {
   durationMs: number
   startTile: PlayerTilePosition
   targetTile: PlayerTilePosition
-  stats: PlayerRollPathValidationStats
+  riseMeters: number
 }

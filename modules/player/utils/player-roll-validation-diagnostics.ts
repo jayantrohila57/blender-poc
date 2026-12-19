@@ -1,8 +1,6 @@
 import type { PlayerRollValidationDiagnostic } from "@modules/player/utils/player-roll-validation-diagnostics.types"
 
 let lastRollValidationDiagnostic: PlayerRollValidationDiagnostic | null = null
-let activeRollTargetTile: PlayerRollValidationDiagnostic["targetTile"] | null =
-  null
 
 const rollValidationDiagnosticListeners = new Set<() => void>()
 
@@ -32,26 +30,8 @@ export function playerPeekRollValidationDiagnostic(): PlayerRollValidationDiagno
   return lastRollValidationDiagnostic
 }
 
-export function playerSetActiveRollTargetTile(
-  targetTile: PlayerRollValidationDiagnostic["targetTile"]
-): void {
-  activeRollTargetTile = { ...targetTile }
-  playerNotifyRollValidationDiagnosticListeners()
-}
-
-export function playerClearActiveRollTargetTile(): void {
-  activeRollTargetTile = null
-  playerNotifyRollValidationDiagnosticListeners()
-}
-
-export function playerPeekActiveRollTargetTile():
-  | PlayerRollValidationDiagnostic["targetTile"]
-  | null {
-  return activeRollTargetTile ? { ...activeRollTargetTile } : null
-}
-
 /** Clears the last roll diagnostic snapshot for session replacement. */
 export function playerClearRollValidationDiagnostics(): void {
   lastRollValidationDiagnostic = null
-  activeRollTargetTile = null
+  playerNotifyRollValidationDiagnosticListeners()
 }

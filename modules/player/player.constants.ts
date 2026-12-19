@@ -18,6 +18,4 @@ export const PLAYER_WORLD = {
   initialPosition: voxelTileToWorldPosition(
     WORLD_DEFAULT_SPAWN_TILE
   ) satisfies PlayerPosition,
-  idleSpeedThresholdMetersPerSecond: 0.01,
-  moveSpeedMetersPerSecond: 6,
 } as const

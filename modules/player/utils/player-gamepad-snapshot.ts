@@ -6,7 +6,7 @@ export type PlayerGamepadButtonReading = Readonly<{
   value: number
 }>
 
-/** Minimal gamepad reading for polling and unit tests (not the live `Gamepad` interface). */
+/** Read the browser's immutable button data directly during this poll. */
 export type PlayerGamepadSnapshot = Readonly<{
   axes: readonly number[]
   buttons: readonly PlayerGamepadButtonReading[]
@@ -23,43 +23,31 @@ export type PlayerGamepadStickLatch = {
 export function playerGamepadSnapshotFromGamepad(
   pad: Gamepad
 ): PlayerGamepadSnapshot {
-  return {
-    axes: pad.axes,
-    buttons: pad.buttons.map((button) => ({
-      pressed: button.pressed,
-      value: button.value,
-    })),
-    connected: pad.connected,
-    id: pad.id,
-    index: pad.index,
-    mapping: pad.mapping,
-  }
+  return pad
 }
 
-export function playerGamepadReadDpadDirections(
-  snapshot: PlayerGamepadSnapshot
-): PlayerInputDirection[] {
+function playerGamepadReadDpadDirections(
+  snapshot: PlayerGamepadSnapshot,
+  directions: Set<PlayerInputDirection>
+) {
   const { dpadButtons } = PLAYER_GAMEPAD_STANDARD
-  const directions: PlayerInputDirection[] = []
   const up = snapshot.buttons[dpadButtons.up]
   const down = snapshot.buttons[dpadButtons.down]
   const left = snapshot.buttons[dpadButtons.left]
   const right = snapshot.buttons[dpadButtons.right]
 
   if (up?.pressed || (up?.value ?? 0) > 0.5) {
-    directions.push("up")
+    directions.add("up")
   }
   if (down?.pressed || (down?.value ?? 0) > 0.5) {
-    directions.push("down")
+    directions.add("down")
   }
   if (left?.pressed || (left?.value ?? 0) > 0.5) {
-    directions.push("left")
+    directions.add("left")
   }
   if (right?.pressed || (right?.value ?? 0) > 0.5) {
-    directions.push("right")
+    directions.add("right")
   }
-
-  return directions
 }
 
 function playerGamepadStickLatchStillActive(
@@ -132,20 +120,17 @@ export type PlayerGamepadDirectionCollectOptions = Readonly<{
 export function playerGamepadCollectActiveDirections(
   snapshot: PlayerGamepadSnapshot,
   latch: PlayerGamepadStickLatch,
-  options?: PlayerGamepadDirectionCollectOptions
+  options: PlayerGamepadDirectionCollectOptions,
+  active: Set<PlayerInputDirection>
 ): Set<PlayerInputDirection> {
-  const active = new Set<PlayerInputDirection>()
-  if (options?.useDpad !== false) {
-    for (const direction of playerGamepadReadDpadDirections(snapshot)) {
-      active.add(direction)
-    }
-  }
+  active.clear()
+  if (options.useDpad) playerGamepadReadDpadDirections(snapshot, active)
 
-  if (options?.useLeftStick !== false) {
+  if (options.useLeftStick) {
     const stick = playerGamepadResolveStickCardinal(
       snapshot,
       latch,
-      options?.stickThresholds
+      options.stickThresholds
     )
     if (stick) {
       active.add(stick)

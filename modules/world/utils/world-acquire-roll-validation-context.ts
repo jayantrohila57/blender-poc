@@ -3,6 +3,7 @@ import type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 
 let worldRollValidationContextCache: {
+  session: WorldGameSession
   revision: number
   context: WorldVoxelRollValidationContext
 } | null = null
@@ -12,18 +13,18 @@ export function worldAcquireRollValidationContext(
 ): WorldVoxelRollValidationContext {
   const revision = session.getRevision()
   if (
-    worldRollValidationContextCache &&
+    worldRollValidationContextCache?.session === session &&
     worldRollValidationContextCache.revision === revision
   ) {
     return worldRollValidationContextCache.context
   }
 
   const context = worldCreateRollValidationContext(session.createSnapshot())
-  worldRollValidationContextCache = { revision, context }
+  worldRollValidationContextCache = { session, revision, context }
   return context
 }
 
-/** @internal Test isolation */
+/** Release the detached session and its spatial index. */
 export function worldResetRollValidationContextCache(): void {
   worldRollValidationContextCache = null
 }

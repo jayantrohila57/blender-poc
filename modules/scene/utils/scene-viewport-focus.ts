@@ -1,4 +1,4 @@
-import { usePlayerStore } from "@modules/player/stores/player-store"
+import { usePlayerStore } from "@modules/player"
 import { Vector3 } from "@workspace/three"
 
 /** World point the isometric camera frames — tracks the player centre. */

@@ -8,7 +8,7 @@ import dynamic from "next/dynamic"
 
 const PlayerInspector = dynamic(
   () =>
-    import("@modules/player/components/player-inspector").then((module) => ({
+    import("@modules/player").then((module) => ({
       default: module.PlayerInspector,
     })),
   { ssr: false }
@@ -16,7 +16,7 @@ const PlayerInspector = dynamic(
 
 const WorldInspector = dynamic(
   () =>
-    import("@modules/world/components/world-inspector").then((module) => ({
+    import("@modules/world").then((module) => ({
       default: module.WorldInspector,
     })),
   { ssr: false }

@@ -2,11 +2,7 @@ import type { VoxelTileCoord } from "@modules/voxel"
 import type { WorldPlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
 
 export type WorldSpawnRejectReason =
-  | "outside-playable-bounds"
-  | "missing-support"
-  | "uneven-resting-height"
-  | "body-blocked"
-  | "headroom-blocked"
+  "outside-playable-bounds" | "missing-support"
 
 export type WorldSpawnTileValidation = {
   valid: boolean
@@ -22,9 +18,4 @@ export type WorldSessionSpawnState = {
 }
 
 export type PlayerSpawnRecoveryStatus =
-  | "none"
-  | "applied"
-  | "no-valid-tile"
-  | "skipped-active-roll"
-  | "deferred-fall"
-  | "out-of-world"
+  "applied" | "no-valid-tile" | "out-of-world"

@@ -1,11 +1,51 @@
+import type { PlayerTuning } from "@modules/player/player-physics.constants"
+import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import type { PlayerRollValidationRejectReason } from "@modules/player/utils/player-roll-validation-diagnostics.types"
 import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
 
-export type PlayerMovementState =
-  "idle" | "rolling" | "falling" | "settling" | "landing"
+export type PlayerRoll = {
+  phase: "climbing" | "rolling"
+  origin: PlayerPosition
+  orientation: PlayerOrientationQuaternion
+  direction: PlayerInputDirection
+  target: PlayerTilePosition
+  rise: number
+  tick: number
+  ticks: number
+  rollTicks: number
+}
 
-/** Vertical support phase, coordinated with `PlayerMovementState`. */
-export type PlayerGroundSupportState =
-  "grounded" | "unsupported" | "falling" | "landing"
+export type PlayerAir = {
+  phase: "jumping" | "falling"
+  tuning: PlayerTuning
+  vy: number
+  peak: number
+  coyote: number
+  direction: PlayerInputDirection | null
+  remaining: number
+  segment: { target: PlayerTilePosition; tick: number; ticks: number } | null
+}
+
+export type PlayerMotion =
+  | PlayerRoll
+  | PlayerAir
+  | {
+      phase: "idle" | "landing" | "respawning"
+    }
+  | { phase: "blocked"; direction: PlayerInputDirection; tuning: PlayerTuning }
+export type PlayerMovementState = PlayerMotion["phase"]
+export type PlayerCollision =
+  PlayerRollValidationRejectReason | "ground" | "world edit" | "void" | null
+
+export type PlayerFrame = {
+  motion: PlayerMotion
+  tilePosition: PlayerTilePosition
+  position: PlayerPosition
+  orientationQuaternion: PlayerOrientationQuaternion
+  supportTopYMeters: number | null
+  collision: PlayerCollision
+  revision: number
+}
 
 export type PlayerLandingDiagnostic = Readonly<{
   supportTopYMeters: number

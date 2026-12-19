@@ -1,58 +1,45 @@
-import {
-  type VoxelTileCoord,
-  voxelCellTopSurfaceYMeters,
-  voxelGetBlockDefinition,
-} from "@modules/voxel"
-import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
+import { VOXEL_UNIT, type VoxelTileCoord } from "@modules/voxel"
 import type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
 
-const SUPPORT_SCAN_MAX_CELL_Y = 0
+const size = VOXEL_UNIT.cubeFootprintMeters
 
-/** Top world Y of the highest collision-enabled block in a vertical column at the tile index. */
+/** Highest surface at/below the feet; never promotes an overhead platform to ground. */
 export function worldQueryTileSupportTopYMeters(
-  context: WorldVoxelRollValidationContext,
-  tile: VoxelTileCoord
+  world: WorldVoxelRollValidationContext,
+  tile: VoxelTileCoord,
+  feet = Number.POSITIVE_INFINITY
 ): number | null {
-  let top: number | null = null
-
-  for (
-    let cellY = WORLD_FLOOR_CELL_Y;
-    cellY <= SUPPORT_SCAN_MAX_CELL_Y;
-    cellY += 1
-  ) {
-    const blockId = context.getBlockId({
-      cellX: tile.tileX,
-      cellY,
-      cellZ: tile.tileZ,
-    })
-    if (!voxelGetBlockDefinition(blockId).physical.collision) {
-      continue
-    }
-    const surfaceY = voxelCellTopSurfaceYMeters({
-      cellX: tile.tileX,
-      cellY,
-      cellZ: tile.tileZ,
-    })
-    top = top === null ? surfaceY : Math.max(top, surfaceY)
+  const tops = world.getSolidTops(tile.tileX, tile.tileZ)
+  for (let i = tops.length - 1; i >= 0; i--) {
+    const top = tops[i]
+    if (top !== undefined && top <= feet) return top
   }
-
-  return top
+  return null
 }
 
-export function worldQueryColumnSupportTopYMeters(
-  context: WorldVoxelRollValidationContext,
-  cellX: number,
-  cellZ: number
-): number | null {
-  return worldQueryTileSupportTopYMeters(context, {
-    tileX: cellX,
-    tileZ: cellZ,
-  })
+/** First solid bottom above the feet. Below the head means penetration. */
+export function worldQueryTileCeilingYMeters(
+  world: WorldVoxelRollValidationContext,
+  tile: VoxelTileCoord,
+  feet: number
+): number {
+  for (const top of world.getSolidTops(tile.tileX, tile.tileZ)) {
+    if (top > feet) return top - size
+  }
+  return Number.POSITIVE_INFINITY
 }
 
-export function worldQueryTileHasSupport(
-  context: WorldVoxelRollValidationContext,
+/** Prefer the exposed surface nearest nominal ground, including under bridges. */
+export function worldQuerySpawnSupport(
+  world: WorldVoxelRollValidationContext,
   tile: VoxelTileCoord
-): boolean {
-  return worldQueryTileSupportTopYMeters(context, tile) !== null
+): number | null {
+  const tops = world.getSolidTops(tile.tileX, tile.tileZ)
+  let best: number | null = null
+  for (const [i, top] of tops.entries()) {
+    const next = tops[i + 1]
+    if (next !== undefined && next - size < top + 2 * size) continue
+    if (best === null || Math.abs(top) < Math.abs(best)) best = top
+  }
+  return best
 }

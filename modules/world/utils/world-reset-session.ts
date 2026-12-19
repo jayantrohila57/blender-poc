@@ -10,14 +10,14 @@ export type WorldResetSessionResult =
   | { ok: true; sessionGeneration: number }
   | {
       ok: false
-      reason: "no-active-session" | "roll-mutation-locked"
+      reason: "no-active-session" | "invalid-spawn"
     }
 
 export type WorldLoadSessionResult =
   | { ok: true; sessionGeneration: number }
   | {
       ok: false
-      reason: "no-active-session" | "roll-mutation-locked" | "invalid-document"
+      reason: "no-active-session" | "invalid-spawn" | "invalid-document"
       issues?: { path: string; message: string }[]
     }
 

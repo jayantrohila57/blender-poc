@@ -5,7 +5,8 @@ import {
 import {
   type PlayerInputDirection,
   playerDirectionalInputClear,
-  playerDirectionalInputSubmit,
+  playerPress,
+  playerRelease,
 } from "@modules/player/utils/player-directional-input"
 import { playerGamepadStickThresholdsFromDeadZone } from "@modules/player/utils/player-gamepad-dead-zone"
 import {
@@ -21,6 +22,15 @@ import { playerIsGameplayInputBlockedFromDocument } from "@modules/player/utils/
 export type { PlayerGamepadSnapshot } from "@modules/player/utils/player-gamepad-snapshot"
 
 const engagedDirections = new Set<PlayerInputDirection>()
+const activeDirectionsScratch = new Set<PlayerInputDirection>()
+let padPreferences = playerInputPreferencesPeekGamepad()
+let padOptions = {
+  ...padPreferences,
+  stickThresholds: playerGamepadStickThresholdsFromDeadZone(
+    padPreferences.deadZone
+  ),
+}
+let jumpHeld = false
 const stickLatch: PlayerGamepadStickLatch = { latched: null }
 let activeGamepadIndex: number | null = null
 let lastPolledPadIndex: number | null = null
@@ -33,6 +43,8 @@ let lastConnectedPadInfo: Readonly<{
 }> | null = null
 
 export function playerGamepadInputResetState(): void {
+  playerDirectionalInputClear("gamepad")
+  jumpHeld = false
   engagedDirections.clear()
   stickLatch.latched = null
   activeGamepadIndex = null
@@ -65,6 +77,7 @@ export function playerGamepadInputIsDirectionEngaged(
 }
 
 export function playerGamepadInputRequireHardwareQuiescence(): void {
+  jumpHeld = false
   requireHardwareQuiescence = true
   engagedDirections.clear()
   stickLatch.latched = null
@@ -79,54 +92,25 @@ function playerGamepadInputIsolatePadSwitch(nextIndex: number): void {
   playerGamepadInputRequireHardwareQuiescence()
 }
 
-function playerGamepadInputSelectPad(
-  gamepads: readonly (Gamepad | null)[]
-): Gamepad | null {
-  const connected = gamepads.filter((pad): pad is Gamepad =>
-    Boolean(pad?.connected)
-  )
+const ordered: PlayerInputDirection[] = ["up", "down", "left", "right"]
 
-  if (connected.length === 0) {
-    return null
-  }
-
-  if (PLAYER_GAMEPAD_POLL.preferStandardMapping) {
-    const standard = connected.find(
-      (pad) => pad.mapping === PLAYER_GAMEPAD_STANDARD.mappingId
-    )
-    if (standard) {
-      return standard
-    }
-  }
-
-  if (
-    activeGamepadIndex !== null &&
-    connected.some((pad) => pad.index === activeGamepadIndex)
-  ) {
-    return connected.find((pad) => pad.index === activeGamepadIndex) ?? null
-  }
-
-  return connected[0] ?? null
-}
-
-export function playerGamepadInputApplyActiveDirections(
+function playerGamepadInputApplyActiveDirections(
   activeDirections: ReadonlySet<PlayerInputDirection>,
-  options: Readonly<{ allowSubmit: boolean }>
+  allowSubmit: boolean
 ): void {
-  const ordered: PlayerInputDirection[] = ["up", "down", "left", "right"]
-
   for (const direction of ordered) {
     if (!activeDirections.has(direction)) {
       if (engagedDirections.has(direction)) {
         engagedDirections.delete(direction)
+        playerRelease("gamepad", direction)
       }
       continue
     }
 
     if (!engagedDirections.has(direction)) {
       engagedDirections.add(direction)
-      if (options.allowSubmit) {
-        playerDirectionalInputSubmit(direction, "gamepad")
+      if (allowSubmit) {
+        playerPress(direction, "gamepad", direction)
       }
     }
   }
@@ -135,14 +119,15 @@ export function playerGamepadInputApplyActiveDirections(
 export function playerGamepadInputPollSnapshot(
   snapshot: PlayerGamepadSnapshot | null
 ): void {
+  if (!snapshot?.connected) {
+    if (activeGamepadIndex !== null) playerGamepadInputClear()
+    return
+  }
   const blocked = playerIsGameplayInputBlockedFromDocument()
 
   if (blocked) {
     wasGameplayBlocked = true
-    engagedDirections.clear()
-    stickLatch.latched = null
-    requireHardwareQuiescence = true
-    playerDirectionalInputClear("gamepad")
+    playerGamepadInputRequireHardwareQuiescence()
     return
   }
 
@@ -153,37 +138,44 @@ export function playerGamepadInputPollSnapshot(
     stickLatch.latched = null
   }
 
-  if (!snapshot?.connected) {
-    lastPolledPadIndex = null
-    engagedDirections.clear()
-    stickLatch.latched = null
-    activeGamepadIndex = null
-    lastConnectedPadInfo = null
-    playerDirectionalInputClear("gamepad")
-    return
-  }
-
   playerGamepadInputIsolatePadSwitch(snapshot.index)
   activeGamepadIndex = snapshot.index
   lastPolledPadIndex = snapshot.index
-  lastConnectedPadInfo = {
-    id: snapshot.id,
-    index: snapshot.index,
-    mapping: snapshot.mapping,
-  }
+  if (
+    lastConnectedPadInfo?.index !== snapshot.index ||
+    lastConnectedPadInfo.id !== snapshot.id
+  )
+    lastConnectedPadInfo = {
+      id: snapshot.id,
+      index: snapshot.index,
+      mapping: snapshot.mapping,
+    }
 
   const gamepadPrefs = playerInputPreferencesPeekGamepad()
-  const active = playerGamepadCollectActiveDirections(snapshot, stickLatch, {
-    stickThresholds: playerGamepadStickThresholdsFromDeadZone(
-      gamepadPrefs.deadZone
-    ),
-    useDpad: gamepadPrefs.useDpad,
-    useLeftStick: gamepadPrefs.useLeftStick,
-  })
+  if (gamepadPrefs !== padPreferences) {
+    padPreferences = gamepadPrefs
+    padOptions = {
+      ...gamepadPrefs,
+      stickThresholds: playerGamepadStickThresholdsFromDeadZone(
+        gamepadPrefs.deadZone
+      ),
+    }
+  }
+  const active = playerGamepadCollectActiveDirections(
+    snapshot,
+    stickLatch,
+    padOptions,
+    activeDirectionsScratch
+  )
   const allowSubmit = !requireHardwareQuiescence
-  playerGamepadInputApplyActiveDirections(active, { allowSubmit })
+  playerGamepadInputApplyActiveDirections(active, allowSubmit)
 
-  if (requireHardwareQuiescence && active.size === 0) {
+  const button = snapshot.buttons[gamepadPrefs.jumpButton]
+  const pressed = Boolean(button?.pressed || (button?.value ?? 0) > 0.5)
+  if (allowSubmit && pressed && !jumpHeld)
+    playerPress("jump", "gamepad", "jump")
+  jumpHeld = pressed
+  if (requireHardwareQuiescence && active.size === 0 && !pressed) {
     requireHardwareQuiescence = false
   }
 }
@@ -207,11 +199,20 @@ export function playerGamepadInputPoll(
   }
 
   const pads = readGamepads()
-  const connectedCount = pads.filter((pad) => pad?.connected).length
+  let connectedCount = 0
+  let standard: Gamepad | null = null
+  let selected: Gamepad | null = null
+  for (const pad of pads) {
+    if (!pad?.connected) continue
+    connectedCount++
+    if (!selected || pad.index === activeGamepadIndex) selected = pad
+    if (!standard && pad.mapping === PLAYER_GAMEPAD_STANDARD.mappingId)
+      standard = pad
+  }
 
   playerInputDeviceSyncGamepadConnectionCount(connectedCount)
 
-  const selected = playerGamepadInputSelectPad(pads)
+  if (standard && PLAYER_GAMEPAD_POLL.preferStandardMapping) selected = standard
   playerGamepadInputPollSnapshot(
     selected ? playerGamepadSnapshotFromGamepad(selected) : null
   )
@@ -229,6 +230,8 @@ export function playerGamepadInputHandleDisconnect(
 }
 
 export function playerGamepadInputClear(): void {
+  jumpHeld = false
+  lastConnectedPadInfo = null
   engagedDirections.clear()
   stickLatch.latched = null
   activeGamepadIndex = null

@@ -1,5 +1,5 @@
 import type { VoxelTileCoord } from "@modules/voxel"
-import type { PlayerSpawnRecoveryStatus } from "@modules/world/world-spawn.types"
+import type { PlayerSpawnRecoveryStatus } from "@modules/world"
 
 export type PlayerSpawnRecoveryDiagnostic = {
   status: PlayerSpawnRecoveryStatus
@@ -36,4 +36,5 @@ export function playerPeekSpawnRecoveryDiagnostic(): PlayerSpawnRecoveryDiagnost
 /** Clears the last spawn recovery diagnostic for session replacement. */
 export function playerClearSpawnRecoveryDiagnostic(): void {
   lastRecoveryDiagnostic = null
+  for (const listener of listeners) listener()
 }

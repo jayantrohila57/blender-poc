@@ -1,20 +1,17 @@
 export { PlayerInspector } from "@modules/player/components/player-inspector"
 export { PlayerSettingsControlsPanel } from "@modules/player/components/player-settings-controls-panel"
 export { PlayerTouchDirectionalPad } from "@modules/player/components/player-touch-directional-pad"
-export { usePlayerCubeRoll } from "@modules/player/hooks/player-use-cube-roll"
 export { usePlayerGamepadInputListeners } from "@modules/player/hooks/player-use-gamepad-input-listeners"
 export { usePlayerInputDeviceSnapshot } from "@modules/player/hooks/player-use-input-device-snapshot"
 export { usePlayerInputPreferences } from "@modules/player/hooks/player-use-input-preferences"
 export { usePlayerKeyboardInputListeners } from "@modules/player/hooks/player-use-keyboard-input-listeners"
-export { usePlayerLogicalMotionSync } from "@modules/player/hooks/player-use-logical-motion-sync"
 export { usePlayerPhysicsSimulation } from "@modules/player/hooks/player-use-physics-simulation"
 export { usePlayerTouchInputListeners } from "@modules/player/hooks/player-use-touch-input-listeners"
 export { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
-export { usePlayerWorldSessionInit } from "@modules/player/hooks/player-use-world-session-init"
 export { PLAYER_WORLD } from "@modules/player/player.constants"
 export type {
-  PlayerGroundSupportState,
   PlayerLandingDiagnostic,
+  PlayerMotion,
   PlayerMovementState,
   PlayerOrientationQuaternion,
   PlayerPosition,
@@ -52,11 +49,10 @@ export {
 } from "@modules/player/player-touch.constants"
 export {
   type PlayerStore,
-  playerSampleSpeedMetersPerSecond,
   usePlayerStore,
 } from "@modules/player/stores/player-store"
-export { playerBindWorldSessionHooks } from "@modules/player/utils/player-bind-world-session-hooks"
 export type {
+  PlayerAction,
   PlayerDirectionalInputPending,
   PlayerDirectionalInputSource,
   PlayerInputDirection,
@@ -69,6 +65,8 @@ export {
   playerDirectionalInputPeekPendingSource,
   playerDirectionalInputSubmit,
   playerDirectionalInputTryConsumeWhenReady,
+  playerPress,
+  playerRelease,
 } from "@modules/player/utils/player-directional-input"
 export {
   playerGamepadClampDeadZone,
@@ -137,7 +135,6 @@ export {
   playerKeyboardBindingsNormalize,
   playerKeyboardBindingsValidate,
 } from "@modules/player/utils/player-keyboard-bindings"
-export { playerResetForWorldSession } from "@modules/player/utils/player-reset-for-world-session"
 export { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
 export {
   playerTouchInputClear,

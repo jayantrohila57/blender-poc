@@ -13,7 +13,6 @@ import {
   gameVoxelInspectorDiagnosticsSubscribe,
 } from "@modules/_shared/utils/game-voxel-inspector-diagnostics"
 import { PHYSICS_WORLD } from "@modules/physics"
-import { worldIsActiveRollMutationLocked } from "@modules/world"
 import { WorldSessionControls } from "@modules/world/components/world-session-controls"
 import {
   worldFormatBlockDistributionSummary,
@@ -221,10 +220,6 @@ export function WorldInspector() {
               {
                 label: "Timestep",
                 value: `${PHYSICS_WORLD.fixedTimestepSeconds.toFixed(4)} s`,
-              },
-              {
-                label: "Roll mutation lock",
-                value: worldIsActiveRollMutationLocked() ? "Locked" : "Open",
               },
             ]}
           />

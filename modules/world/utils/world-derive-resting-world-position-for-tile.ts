@@ -1,7 +1,6 @@
-import type { VoxelTileCoord } from "@modules/voxel"
+import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
 import { VOXEL_CUBE_BODY, voxelTileToWorldPosition } from "@modules/voxel"
-import type { VoxelWorldPosition } from "@modules/voxel/voxel.types"
-import { worldQueryTileSupportTopYMeters } from "@modules/world/utils/world-query-tile-support"
+import { worldQuerySpawnSupport } from "@modules/world/utils/world-query-tile-support"
 import type { WorldVoxelRollValidationContext } from "@modules/world/world-roll-validation.types"
 
 export type WorldRestingWorldPositionForTile =
@@ -21,7 +20,7 @@ export function worldDeriveRestingWorldPositionForTile(
   tile: VoxelTileCoord
 ): WorldRestingWorldPositionForTile {
   const nominalPosition = voxelTileToWorldPosition(tile)
-  const supportTopYMeters = worldQueryTileSupportTopYMeters(context, tile)
+  const supportTopYMeters = worldQuerySpawnSupport(context, tile)
 
   if (supportTopYMeters === null) {
     return {
