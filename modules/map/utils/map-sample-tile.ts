@@ -47,6 +47,9 @@ function classifyTerrain(
   hasGapBelow: boolean
 ): MapTerrainKind {
   if (blockId === VOXEL_BLOCK.AIR) return "void"
+  if (blockId === VOXEL_BLOCK.HAZARD) return "hazard"
+  if (blockId === VOXEL_BLOCK.CHECKPOINT) return "checkpoint"
+  if (blockId === VOXEL_BLOCK.COLLECTIBLE) return "collectible"
   const def = voxelGetBlockDefinition(blockId)
   if (def.gameplay.water) return "water"
   if (def.visual.materialId === "voxel-wood") return "path"

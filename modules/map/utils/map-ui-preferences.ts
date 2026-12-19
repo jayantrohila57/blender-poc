@@ -4,6 +4,7 @@ import {
   MAP_UI_PREFERENCES_STORAGE_KEY,
   MAP_UI_PREFERENCES_VERSION,
   type MapUiPreferences,
+  type MapViewportMode,
 } from "@modules/map/map-ui-preferences.constants"
 
 let preferences: MapUiPreferences = { ...MAP_UI_PREFERENCES_DEFAULT }
@@ -46,6 +47,8 @@ export function mapUiPreferencesLoadFromStorage(): void {
       version: MAP_UI_PREFERENCES_VERSION,
       visible: parsed.visible !== false,
       coverage: normalizeCoverage(Number(parsed.coverage)),
+      viewportMode: parsed.viewportMode === "fit" ? "fit" : "coverage",
+      showDebugOverlays: parsed.showDebugOverlays === true,
     }
     emit()
   } catch {
@@ -77,4 +80,23 @@ export function mapUiPreferencesToggleCoverage(): MapCoverageSize {
   const coverage: MapCoverageSize = preferences.coverage === 20 ? 40 : 20
   mapUiPreferencesSetCoverage(coverage)
   return coverage
+}
+
+export function mapUiPreferencesSetViewportMode(mode: MapViewportMode): void {
+  preferences = { ...preferences, viewportMode: mode }
+  persist()
+  emit()
+}
+
+export function mapUiPreferencesToggleViewportMode(): MapViewportMode {
+  const viewportMode: MapViewportMode =
+    preferences.viewportMode === "fit" ? "coverage" : "fit"
+  mapUiPreferencesSetViewportMode(viewportMode)
+  return viewportMode
+}
+
+export function mapUiPreferencesSetShowDebugOverlays(show: boolean): void {
+  preferences = { ...preferences, showDebugOverlays: show }
+  persist()
+  emit()
 }

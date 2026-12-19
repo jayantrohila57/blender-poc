@@ -1,5 +1,6 @@
 import { gameplayInstallObjectives } from "@modules/gameplay/utils/gameplay-objectives"
 import { labScenarioById } from "@modules/lab/lab-scenario-registry"
+import { labApplyScenarioAttributeProfile } from "@modules/lab/utils/lab-apply-scenario-attributes"
 import type { LabVolumeLayout } from "@modules/lab/utils/lab-scenario-helpers"
 import {
   labBoundsFromTiles,
@@ -350,6 +351,7 @@ export function labInstallScenarioGameplay(
   labSetScenarioCapabilities(scenario?.requiredCapabilities ?? [])
   if (isExtScenarioId(id)) {
     labInstallExtScenarioGameplay(id, layout)
+    labApplyScenarioAttributeProfile(id)
     return
   }
   gameplayInstallObjectives([])
@@ -364,4 +366,5 @@ export function labInstallScenarioGameplay(
       },
     ])
   }
+  labApplyScenarioAttributeProfile(id)
 }

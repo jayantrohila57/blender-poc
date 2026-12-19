@@ -2,6 +2,7 @@
 
 import { LabInspectorPanel } from "@modules/lab/components/lab-inspector-panel"
 import { LabScenarioSidebar } from "@modules/lab/components/lab-scenario-sidebar"
+import { LabScenarioStatusPanel } from "@modules/lab/components/lab-scenario-status-panel"
 import { LabViewport } from "@modules/lab/components/lab-viewport"
 import {
   LAB_SCENARIOS,
@@ -20,7 +21,7 @@ import {
 } from "@modules/world"
 import { Button } from "@workspace/ui/components/button"
 import { RotateCcwIcon } from "lucide-react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 export function LabShell() {
   const [query, setQuery] = useState("")
@@ -30,28 +31,6 @@ export function LabShell() {
   const pendingScenarioId = useRef<string | null>(null)
   const loadToken = useRef(0)
   const selected = labScenarioById(selectedId)
-
-  const grouped = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    const filtered = LAB_SCENARIOS.filter((scenario) => {
-      if (!needle) return true
-      return (
-        scenario.title.toLowerCase().includes(needle) ||
-        scenario.id.includes(needle) ||
-        scenario.description.toLowerCase().includes(needle)
-      )
-    })
-    const map = new Map<
-      (typeof LAB_SCENARIOS)[number]["category"],
-      typeof filtered
-    >()
-    for (const scenario of filtered) {
-      const list = map.get(scenario.category) ?? []
-      list.push(scenario)
-      map.set(scenario.category, list)
-    }
-    return map
-  }, [query])
 
   const applyLoadResult = useCallback(
     (
@@ -138,7 +117,6 @@ export function LabShell() {
     <div className="flex min-h-0 min-w-0 flex-1">
       <LabScenarioSidebar
         disabled={loading}
-        grouped={grouped}
         onQueryChange={setQuery}
         onSelect={(id) => void loadScenario(id)}
         query={query}
@@ -179,6 +157,7 @@ export function LabShell() {
           <aside className="bg-sidebar/30 min-h-0 overflow-y-auto border-l p-3">
             {selected ? (
               <div className="text-muted-foreground mb-4 space-y-2 text-xs">
+                <LabScenarioStatusPanel scenario={selected} />
                 <p>
                   <span className="text-foreground font-medium">
                     Instructions:

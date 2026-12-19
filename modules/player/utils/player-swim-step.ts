@@ -12,6 +12,7 @@ import { playerAwaitSpawn } from "@modules/player/stores/player-store"
 import type { PlayerMotionInput } from "@modules/player/utils/player-directional-input"
 import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import { playerBeginFall } from "@modules/player/utils/player-physics-vertical-step"
+import { playerTryCommitResourceAction } from "@modules/player/utils/player-resource-action-bridge"
 import {
   VOXEL_CUBE_BODY,
   VOXEL_UNIT,
@@ -211,9 +212,14 @@ export function playerAdvanceSwim(
 ): PlayerFrame {
   if (!playerShouldSwim(immersion)) return exitSwim(world, frame, swim.tuning)
 
-  let swimState: PlayerSwim = input.jump
-    ? { ...swim, vy: swim.tuning.swimUpSpeed }
-    : swim
+  let swimState = swim
+  if (input.jump && swim.vy <= 0) {
+    if (playerTryCommitResourceAction("swimBurst")) {
+      swimState = { ...swim, vy: swim.tuning.swimUpSpeed }
+    }
+  } else if (input.jump) {
+    swimState = { ...swim, vy: swim.tuning.swimUpSpeed }
+  }
   let next: PlayerFrame = { ...frame, motion: swimState }
 
   const steer = input.direction ?? swimState.direction

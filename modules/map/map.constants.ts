@@ -26,24 +26,28 @@ export const MAP_MARKER_TYPES = [
 
 export const MAP_DEFAULT_LAYER_VISIBILITY: MapLayerVisibility = {
   terrain: true,
-  grid: true,
+  grid: false,
   markers: true,
   player: true,
-  camera: true,
-  labels: true,
+  camera: false,
+  labels: false,
 }
 
 export const MAP_CONFIGURATION_DEFAULT: MapConfiguration = {
   coverage: 20,
-  gridOpacity: 0.35,
-  elevationShadeStrength: 0.45,
-  voidColor: "#0f1419",
-  unloadedColor: "#3d4450",
-  waterTint: "#3aa8ff",
-  markerBaseRadiusPx: 4,
+  gridOpacity: 0.2,
+  terrainEdgeOpacity: 0.45,
+  elevationShadeStrength: 0.55,
+  voidColor: "#1a1f26",
+  unloadedColor: "#4a5160",
+  waterTint: "#2e8bc9",
+  hazardTint: "#c73c3c",
+  gapTint: "#252a33",
+  markerBaseRadiusPx: 5,
   minPixelsPerTile: 4,
   maxPixelsPerTile: 32,
   updateIntervalMs: 100,
+  showCardinals: true,
   layerVisibility: MAP_DEFAULT_LAYER_VISIBILITY,
 }
 

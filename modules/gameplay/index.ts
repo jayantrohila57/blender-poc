@@ -38,6 +38,7 @@ export type {
   GameplaySecondaryProperties,
   GameplayStatusEffectInstance,
 } from "@modules/gameplay/gameplay-player-attributes.types"
+export type { GameplayScenarioAttributeProfile } from "@modules/gameplay/gameplay-scenario-attribute-profile.types"
 export type { GameplayStatusEffectDefinition } from "@modules/gameplay/gameplay-status-effect-registry"
 export { GAMEPLAY_STATUS_EFFECT_BY_ID } from "@modules/gameplay/gameplay-status-effect-registry"
 export {
@@ -102,4 +103,9 @@ export {
   gameplayRestorePlayerStateDocument,
   gameplaySerializePlayerStateDocument,
 } from "@modules/gameplay/utils/gameplay-player-state-serialize"
+export {
+  gameplayApplyScenarioAttributeProfile,
+  gameplayClearScenarioAttributeSession,
+  gameplayPeekActiveScenarioId,
+} from "@modules/gameplay/utils/gameplay-scenario-attribute-session"
 export { gameplayRegisterWorldHooks } from "@modules/gameplay/utils/gameplay-session-hooks"

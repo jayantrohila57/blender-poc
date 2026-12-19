@@ -65,6 +65,8 @@ Configuration defaults: `MAP_CONFIGURATION_DEFAULT` (coverage 20×20, grid opaci
 
 **Minimap sizing:** `MapMinimap` measures its square container (`aspect-square`, clamp width in overlay) with `ResizeObserver`, then sets `pixelsPerTile` via `mapPixelsPerTileForBoxSize(boxPx, coverage)` so the full coverage footprint fills the canvas at both 20 and 40 tile presets. Canvas backing store is updated in `map-manager` render using device pixel ratio.
 
+**Presentation:** `map-canvas-renderer` draws terrain fills with elevation shading, **cell-edge** strokes (not full grid), hazard/water/gap semantics from `map-sample-tile`, prominent player wedge, typed marker glyphs, and compact cardinals. Use **Fit** in the overlay for small layouts; enable debug overlays via map UI preferences (`showDebugOverlays`) for grid, camera rect, and marker icon labels.
+
 ## Map Lab
 
 Route: **`/lab/map`** (`apps/web/app/lab/map/`). Does not modify `modules/lab/lab-scenario-registry.ts`.

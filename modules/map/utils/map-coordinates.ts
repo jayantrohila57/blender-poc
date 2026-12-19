@@ -1,5 +1,7 @@
+import type { MapCoverageSize } from "@modules/map/map.types"
 import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
 import { VOXEL_UNIT, voxelWorldToTilePosition } from "@modules/voxel"
+import type { WorldPlayableTileBounds } from "@modules/world"
 
 /** North-up map: +X east (right), −Z north (up). */
 export function mapTileToLocalCell(
@@ -53,6 +55,16 @@ export function mapPixelsPerTileForBoxSize(
   const span = mapTileSpanForCoverage(coverage)
   if (span <= 0 || boxPx <= 0) return 8
   return Math.max(4, Math.floor(boxPx / span))
+}
+
+/** Pick 20² or 40² to frame small lab playfields when fit mode is on. */
+export function mapCoverageForPlayableBounds(
+  bounds: WorldPlayableTileBounds
+): MapCoverageSize {
+  const spanX = bounds.maxTileX - bounds.minTileX + 1
+  const spanZ = bounds.maxTileZ - bounds.minTileZ + 1
+  const span = Math.max(spanX, spanZ) + 2
+  return span > 22 ? 40 : 20
 }
 
 export function mapEnumerateTilesInSquare(

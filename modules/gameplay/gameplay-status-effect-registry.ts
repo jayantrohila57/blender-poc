@@ -30,7 +30,7 @@ const DEFINITIONS: readonly GameplayStatusEffectDefinition[] = [
     refreshPolicy: "ignore",
     blocksEnergyActions: true,
     propertyDeltas: { movementSpeed: -0.35 },
-    epRegenMultiplier: 0,
+    epRegenMultiplier: 0.4,
   },
   {
     id: "slowed",

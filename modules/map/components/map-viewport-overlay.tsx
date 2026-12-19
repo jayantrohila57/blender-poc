@@ -8,6 +8,7 @@ import {
   mapUiPreferencesSetCoverage,
   mapUiPreferencesSetVisible,
   mapUiPreferencesToggleCoverage,
+  mapUiPreferencesToggleViewportMode,
 } from "@modules/map/utils/map-ui-preferences"
 import { playerSetInputBlocked } from "@modules/player"
 import { Button } from "@workspace/ui/components/button"
@@ -93,9 +94,24 @@ export function MapViewportOverlay({ className }: MapViewportOverlayProps) {
         <Button
           type="button"
           size="sm"
+          variant={prefs.viewportMode === "fit" ? "secondary" : "ghost"}
+          className="h-7 min-w-9 px-1.5 text-[10px]"
+          aria-label={
+            prefs.viewportMode === "fit"
+              ? "Fit viewport to playfield"
+              : "Fixed coverage viewport"
+          }
+          onClick={() => mapUiPreferencesToggleViewportMode()}
+        >
+          Fit
+        </Button>
+        <Button
+          type="button"
+          size="sm"
           variant="ghost"
           className="h-7 min-w-9 px-1.5 text-[10px] tabular-nums"
           aria-label={`Coverage ${prefs.coverage} by ${prefs.coverage} tiles`}
+          disabled={prefs.viewportMode === "fit"}
           onClick={() => mapUiPreferencesToggleCoverage()}
         >
           {prefs.coverage}²

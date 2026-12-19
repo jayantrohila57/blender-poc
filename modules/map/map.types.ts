@@ -4,7 +4,15 @@ import type { WorldGameSession } from "@modules/world/world-voxel.types"
 export type MapCoverageSize = 20 | 40
 
 export type MapTerrainKind =
-  "solid" | "water" | "void" | "unloaded" | "path" | "gap"
+  | "solid"
+  | "water"
+  | "void"
+  | "unloaded"
+  | "path"
+  | "gap"
+  | "hazard"
+  | "checkpoint"
+  | "collectible"
 
 export type MapCellSample = Readonly<{
   tileX: number
@@ -73,14 +81,18 @@ export type MapViewportState = Readonly<{
 export type MapConfiguration = Readonly<{
   coverage: MapCoverageSize
   gridOpacity: number
+  terrainEdgeOpacity: number
   elevationShadeStrength: number
   voidColor: string
   unloadedColor: string
   waterTint: string
+  hazardTint: string
+  gapTint: string
   markerBaseRadiusPx: number
   minPixelsPerTile: number
   maxPixelsPerTile: number
   updateIntervalMs: number
+  showCardinals: boolean
   layerVisibility: MapLayerVisibility
 }>
 

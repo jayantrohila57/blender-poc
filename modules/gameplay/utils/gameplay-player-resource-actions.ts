@@ -1,5 +1,4 @@
 import type { GameplayEnergyActionId } from "@modules/gameplay/gameplay-player-attributes.constants"
-import { GAMEPLAY_ENERGY_ACTION_COSTS } from "@modules/gameplay/gameplay-player-attributes.constants"
 import { useGameplayPlayerAttributes } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
 import {
@@ -7,6 +6,7 @@ import {
   gameplayAttributesPeekSnapshot,
 } from "@modules/gameplay/utils/gameplay-player-attributes-api"
 import { gameplayPlayerHasEnergyBlock } from "@modules/gameplay/utils/gameplay-player-status"
+import { gameplayPeekScenarioEnergyActionCost } from "@modules/gameplay/utils/gameplay-scenario-attribute-session"
 import type {
   PlayerResourceActionHandler,
   PlayerResourceActionId,
@@ -21,7 +21,7 @@ const ACTION_BY_PLAYER_ID: Readonly<
 }
 
 function energyCostForAction(actionId: GameplayEnergyActionId): number {
-  const base = GAMEPLAY_ENERGY_ACTION_COSTS[actionId]
+  const base = gameplayPeekScenarioEnergyActionCost(actionId)
   if (base <= 0) return 0
   const mult =
     gameplayAttributesPeekSnapshot().propertiesResolved.abilityCostMultiplier

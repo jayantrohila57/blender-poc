@@ -3,9 +3,15 @@
 import { useMapCameraViewport } from "@modules/map/hooks/map-use-camera-viewport"
 import { useMapPlayerTracking } from "@modules/map/hooks/map-use-player-tracking"
 import { useMapRenderLoop } from "@modules/map/hooks/map-use-render-loop"
+import { useMapUiPreferences } from "@modules/map/hooks/map-use-ui-preferences"
+import { MAP_CONFIGURATION_DEFAULT } from "@modules/map/map.constants"
 import type { MapCoverageSize } from "@modules/map/map.types"
 import { useMapManager } from "@modules/map/stores/map-manager-context"
-import { mapPixelsPerTileForBoxSize } from "@modules/map/utils/map-coordinates"
+import {
+  mapCoverageForPlayableBounds,
+  mapPixelsPerTileForBoxSize,
+} from "@modules/map/utils/map-coordinates"
+import { worldPeekGameSession } from "@modules/world"
 import { cn } from "@workspace/ui/lib/utils"
 import { useEffect, useMemo, useRef, useState } from "react"
 
@@ -17,12 +23,10 @@ type MapMinimapProps = Readonly<{
   showDiagnostics?: boolean
 }>
 
-const MAP_MINIMAP_GRID_MIN_TILE_PX = 7
-
 export function MapMinimap({
   coverage = 20,
   className,
-  showGrid = true,
+  showGrid = false,
   embedded = false,
   showDiagnostics = false,
 }: MapMinimapProps) {
@@ -32,10 +36,28 @@ export function MapMinimap({
   const manager = useMapManager()
   const player = useMapPlayerTracking()
   const cameraViewport = useMapCameraViewport()
+  const prefs = useMapUiPreferences()
+
+  const effectiveCoverage = useMemo(() => {
+    if (prefs.viewportMode !== "fit") return coverage
+    const session = worldPeekGameSession()
+    if (!session) return coverage
+    return mapCoverageForPlayableBounds(session.bounds)
+  }, [coverage, prefs.viewportMode])
 
   useEffect(() => {
-    manager.patchConfiguration({ coverage })
-  }, [coverage, manager])
+    manager.patchConfiguration({
+      coverage: effectiveCoverage,
+      showCardinals: MAP_CONFIGURATION_DEFAULT.showCardinals,
+      terrainEdgeOpacity: MAP_CONFIGURATION_DEFAULT.terrainEdgeOpacity,
+      layerVisibility: {
+        ...MAP_CONFIGURATION_DEFAULT.layerVisibility,
+        grid: showGrid && prefs.showDebugOverlays,
+        camera: prefs.showDebugOverlays,
+        labels: prefs.showDebugOverlays,
+      },
+    })
+  }, [effectiveCoverage, manager, prefs.showDebugOverlays, showGrid])
 
   useEffect(() => {
     const node = containerRef.current
@@ -53,26 +75,20 @@ export function MapMinimap({
   const pixelsPerTile = useMemo(
     () =>
       boxPx > 0
-        ? mapPixelsPerTileForBoxSize(boxPx, coverage)
-        : mapPixelsPerTileForBoxSize(168, coverage),
-    [boxPx, coverage]
+        ? mapPixelsPerTileForBoxSize(boxPx, effectiveCoverage)
+        : mapPixelsPerTileForBoxSize(168, effectiveCoverage),
+    [boxPx, effectiveCoverage]
   )
-
-  const gridVisible = showGrid && pixelsPerTile >= MAP_MINIMAP_GRID_MIN_TILE_PX
-
-  useEffect(() => {
-    manager.setLayerVisible("grid", gridVisible)
-  }, [gridVisible, manager])
 
   const viewport = useMemo(() => {
     const current = manager.getViewport()
     return {
       ...current,
-      coverage,
+      coverage: effectiveCoverage,
       followPlayer: true,
       pixelsPerTile,
     }
-  }, [coverage, manager, pixelsPerTile])
+  }, [effectiveCoverage, manager, pixelsPerTile])
 
   const diagnostics = useMapRenderLoop({
     canvasRef,
@@ -100,7 +116,7 @@ export function MapMinimap({
         className="h-full w-full touch-none"
         aria-label="Minimap"
       />
-      {showDiagnostics && diagnostics ? (
+      {(showDiagnostics || prefs.showDebugOverlays) && diagnostics ? (
         <output className="text-muted-foreground pointer-events-none absolute right-1 bottom-1 text-[10px]">
           rev {diagnostics.worldRevision}
         </output>

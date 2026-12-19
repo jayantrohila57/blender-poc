@@ -15,6 +15,7 @@ import {
 } from "@modules/gameplay/utils/gameplay-player-reset-policy"
 import { gameplayRegisterPlayerResourceActions } from "@modules/gameplay/utils/gameplay-player-resource-actions"
 import { gameplayRegisterPlayerTuningSync } from "@modules/gameplay/utils/gameplay-player-tuning-sync"
+import { gameplayClearScenarioAttributeSession } from "@modules/gameplay/utils/gameplay-scenario-attribute-session"
 import { gameplayResetPlayerStatusTicks } from "@modules/gameplay/utils/gameplay-status-effect-tick"
 import {
   playerPeekLandingDiagnostic,
@@ -41,6 +42,7 @@ export function gameplayRegisterWorldHooks(): () => void {
     gameplayAttributesRegenReset()
     gameplayResetPlayerStatusTicks()
     gameplayResetGravityZone()
+    gameplayClearScenarioAttributeSession()
   })
   const after = worldRegisterSessionAfterReplace((session) => {
     const generation = session.getSessionGeneration()

@@ -7,6 +7,7 @@ import {
   useGameplayRuntime,
 } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
+import { gameplayScenarioOnObjectiveCompleted } from "@modules/gameplay/utils/gameplay-scenario-attribute-session"
 import type { VoxelTileCoord } from "@modules/voxel"
 
 export function gameplayObjectiveDefinitions(
@@ -50,6 +51,7 @@ export function gameplayObjectivesOnTile(
       tile,
       detail: definition.id,
     })
+    gameplayScenarioOnObjectiveCompleted(definition.id)
     return { ...entry, completed: true }
   })
   if (!changed) return
