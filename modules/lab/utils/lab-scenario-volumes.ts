@@ -5,8 +5,6 @@ import {
   labEmptyVolume,
   labFillRect,
   labFloorCell,
-  labHash,
-  labLoadChunksNearSpawn,
   labPlaceColumn,
   labTileOffset,
   labWallPerimeter,
@@ -276,24 +274,6 @@ function hazardCourse(): LabVolumeLayout {
   return { volume, spawn, bounds }
 }
 
-function millionSparseStorage(): LabVolumeLayout {
-  const bounds = labBoundsFromTiles(-64, 63, -64, 63)
-  const { volume, spawn } = labEmptyVolume(bounds, SPAWN)
-  const TARGET = 1_000_000
-  volume.batch(() => {
-    labPlaceColumn(volume, spawn, 1, VOXEL_BLOCK.GRASS)
-    for (let i = 0; i < TARGET; i++) {
-      const h = labHash(91_337, i)
-      const cellX = (h % 128) - 64
-      const cellZ = (Math.floor(h / 128) % 128) - 64
-      const cellY = WORLD_FLOOR_CELL_Y + (h % 3)
-      volume.placeBlock({ cellX, cellY, cellZ }, VOXEL_BLOCK.STONE)
-    }
-  })
-  labLoadChunksNearSpawn(volume, spawn, 2)
-  return { volume, spawn, bounds }
-}
-
 export type LabScenarioVolumeId =
   | "movement-flat-rolling"
   | "movement-rapid-turns"
@@ -311,7 +291,12 @@ export type LabScenarioVolumeId =
   | "objectives-reach-destination"
   | "hazards-floor-tile"
 
-const BUILDERS: Record<LabScenarioVolumeId, () => LabVolumeLayout> = {
+type LabSyncScenarioVolumeId = Exclude<
+  LabScenarioVolumeId,
+  "voxel-million-storage"
+>
+
+const BUILDERS: Record<LabSyncScenarioVolumeId, () => LabVolumeLayout> = {
   "movement-flat-rolling": flatEndurance,
   "movement-rapid-turns": rapidTurnObstacle,
   "movement-bridge": narrowBridge,
@@ -324,7 +309,6 @@ const BUILDERS: Record<LabScenarioVolumeId, () => LabVolumeLayout> = {
   "water-swim": swimDepthBasin,
   "terrain-hills": customHills,
   "performance-metrics-hud": metricsStressGarden,
-  "voxel-million-storage": millionSparseStorage,
   "objectives-reach-destination": destinationCorridor,
   "hazards-floor-tile": hazardCourse,
 }
@@ -332,7 +316,8 @@ const BUILDERS: Record<LabScenarioVolumeId, () => LabVolumeLayout> = {
 export function labBuildScenarioVolume(
   id: LabScenarioVolumeId
 ): LabVolumeLayout | null {
-  return BUILDERS[id]?.() ?? null
+  if (id === "voxel-million-storage") return null
+  return BUILDERS[id]()
 }
 
 export function labInstallScenarioGameplay(id: LabScenarioVolumeId): void {

@@ -34,6 +34,7 @@ type LabScenarioSidebarProps = Readonly<{
   grouped: ReadonlyMap<LabScenarioCategory, readonly LabScenario[]>
   selectedId: string
   onSelect: (id: string) => void
+  disabled?: boolean
 }>
 
 export function LabScenarioSidebar({
@@ -42,6 +43,7 @@ export function LabScenarioSidebar({
   grouped,
   selectedId,
   onSelect,
+  disabled = false,
 }: LabScenarioSidebarProps) {
   return (
     <nav
@@ -62,7 +64,7 @@ export function LabScenarioSidebar({
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {[...grouped.entries()].map(([category, scenarios]) => (
           <div key={category} className="mb-3">
-            <p className="text-muted-foreground px-2 py-1 text-xs font-medium uppercase tracking-wide">
+            <p className="text-muted-foreground px-2 py-1 text-xs font-medium tracking-wide uppercase">
               {CATEGORY_LABEL[category]}
             </p>
             <ul className="flex flex-col gap-0.5">
@@ -70,6 +72,7 @@ export function LabScenarioSidebar({
                 <li key={scenario.id}>
                   <button
                     type="button"
+                    disabled={disabled}
                     className={cn(
                       "hover:bg-sidebar-accent flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm",
                       scenario.id === selectedId && "bg-sidebar-accent"

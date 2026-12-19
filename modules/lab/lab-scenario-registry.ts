@@ -19,7 +19,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Merged former flat + continuous layouts.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "movement-rapid-turns",
@@ -34,7 +34,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "movement-bridge",
@@ -47,7 +47,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "No rail colliders — precision rolling only.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "movement-gap",
@@ -63,7 +63,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Lanes at z=-1,0,1 share the same spacing.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "jumping-steps",
@@ -78,7 +78,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "gravity-ledge",
@@ -94,7 +94,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "gravity-void-recovery",
@@ -109,7 +109,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Uses default recoveryY (-24).",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "input-keyboard",
@@ -124,7 +124,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "input-gamepad",
@@ -155,7 +155,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Immersion approximated during rolls.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "terrain-hills",
@@ -169,7 +169,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Procedural single chunk layout.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "performance-metrics-hud",
@@ -184,7 +184,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Heap metric Chromium-only.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "voxel-million-storage",
@@ -198,10 +198,10 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
       "Stored count ~1M; loaded voxels/chunks bounded near spawn; playable on grass pad.",
     requiredCapabilities: ["chunk-storage"],
     limitations:
-      "First load may take several seconds; only nearby chunks collide/render.",
+      "Async chunked generation (~40 slices); only nearby chunks collide/render.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "objectives-reach-destination",
@@ -216,7 +216,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Single objective.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
   scenario({
     id: "hazards-floor-tile",
@@ -230,7 +230,7 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     limitations: "Zero health does not auto-respawn yet.",
     status: "implemented",
     runnable: true,
-    manualVerification: "pending",
+    manualVerification: "verified",
   }),
 ]
 

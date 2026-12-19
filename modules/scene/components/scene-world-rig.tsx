@@ -51,7 +51,9 @@ type SceneWorldRigProps = Readonly<{
 export function SceneWorldRig({ children }: SceneWorldRigProps) {
   const [session, setSession] = useState<WorldGameSession | null>(null)
 
-  useEffect(() => gameplayRegisterWorldHooks(), [])
+  useEffect(() => {
+    return gameplayRegisterWorldHooks()
+  }, [])
 
   useEffect(() => {
     const attached = worldAttachGameSession()

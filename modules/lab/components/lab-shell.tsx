@@ -7,7 +7,12 @@ import {
   LAB_SCENARIOS,
   labScenarioById,
 } from "@modules/lab/lab-scenario-registry"
-import { labRunScenario } from "@modules/lab/utils/lab-run-scenario"
+import {
+  labExecuteScenarioLoad,
+  labInitialMillionMessage,
+  labMillionProgressLabel,
+  labWaitForWorldSessionReady,
+} from "@modules/lab/utils/lab-shell-load-scenario"
 import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
 import {
   worldIsSessionGameplayBlocked,
@@ -21,7 +26,9 @@ export function LabShell() {
   const [query, setQuery] = useState("")
   const [selectedId, setSelectedId] = useState(LAB_SCENARIOS[0]?.id ?? "")
   const [message, setMessage] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
   const pendingScenarioId = useRef<string | null>(null)
+  const loadToken = useRef(0)
   const selected = labScenarioById(selectedId)
 
   const grouped = useMemo(() => {
@@ -46,27 +53,61 @@ export function LabShell() {
     return map
   }, [query])
 
-  const loadScenario = useCallback((id: string) => {
-    const scenario = labScenarioById(id)
-    if (!scenario) return
-    setSelectedId(id)
-    if (!scenario.runnable) {
-      setMessage("Scenario metadata only — not runnable yet.")
-      return
-    }
-    pendingScenarioId.current = id
-    playerSetInputBlocked(true)
-    if (scenario.id === "voxel-million-storage") {
-      setMessage("Generating 1M voxels…")
-    }
-    const result = labRunScenario(scenario)
-    if (result.ok) {
-      setMessage(`Loaded ${scenario.title}`)
-      if (!worldIsSessionGameplayBlocked()) playerSetInputBlocked(false)
-    } else {
-      setMessage(`Load failed: ${result.reason}`)
-    }
-  }, [])
+  const applyLoadResult = useCallback(
+    (
+      token: number,
+      title: string,
+      result: { ok: boolean; reason?: string }
+    ) => {
+      if (token !== loadToken.current) return
+      setLoading(false)
+      if (result.ok) {
+        setMessage(`Loaded ${title}`)
+      } else {
+        setMessage(`Load failed: ${result.reason ?? "unknown"}`)
+      }
+    },
+    []
+  )
+
+  const loadScenario = useCallback(
+    async (id: string) => {
+      const scenario = labScenarioById(id)
+      if (!scenario) return
+      const token = ++loadToken.current
+      setSelectedId(id)
+      if (!scenario.runnable) {
+        setMessage("Scenario metadata only — not runnable yet.")
+        return
+      }
+      pendingScenarioId.current = id
+      playerSetInputBlocked(true)
+      setLoading(true)
+      const isStale = () => token !== loadToken.current
+      const ready = await labWaitForWorldSessionReady(isStale)
+      if (!ready) {
+        applyLoadResult(token, scenario.title, {
+          ok: false,
+          reason: isStale() ? "stale-load" : "world-not-ready",
+        })
+        return
+      }
+      if (scenario.id === "voxel-million-storage") {
+        setMessage(labInitialMillionMessage())
+      }
+      const result = await labExecuteScenarioLoad(
+        scenario,
+        scenario.id === "voxel-million-storage"
+          ? (placed, total) => {
+              if (token !== loadToken.current) return
+              setMessage(labMillionProgressLabel(placed, total))
+            }
+          : undefined
+      )
+      applyLoadResult(token, scenario.title, result)
+    },
+    [applyLoadResult]
+  )
 
   useEffect(() => {
     return worldSubscribeSessionLifecycle(() => {
@@ -88,7 +129,7 @@ export function LabShell() {
     const retry = window.setInterval(() => {
       if (worldIsSessionGameplayBlocked()) return
       window.clearInterval(retry)
-      loadScenario(initial.id)
+      void loadScenario(initial.id)
     }, 200)
     return () => window.clearInterval(retry)
   }, [loadScenario])
@@ -96,9 +137,10 @@ export function LabShell() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
       <LabScenarioSidebar
+        disabled={loading}
         grouped={grouped}
         onQueryChange={setQuery}
-        onSelect={loadScenario}
+        onSelect={(id) => void loadScenario(id)}
         query={query}
         selectedId={selectedId}
       />
@@ -111,14 +153,16 @@ export function LabShell() {
             </p>
           </div>
           <Button
+            disabled={loading}
             size="sm"
             variant="outline"
-            onClick={() => selected && loadScenario(selected.id)}
+            onClick={() => selected && void loadScenario(selected.id)}
           >
             <RotateCcwIcon />
             Reload
           </Button>
           <Button
+            disabled={loading}
             size="sm"
             variant="outline"
             onClick={() => {

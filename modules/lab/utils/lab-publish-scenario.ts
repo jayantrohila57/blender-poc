@@ -1,4 +1,7 @@
-import type { LabScenarioRunResult } from "@modules/lab/utils/lab-run-scenario"
+export type LabPublishResult = { ok: true } | { ok: false; reason: string }
+
+import { labBuildMillionSparseLayout } from "@modules/lab/utils/lab-build-million-layout"
+import type { LabVolumeLayout } from "@modules/lab/utils/lab-scenario-helpers"
 import type { LabScenarioVolumeId } from "@modules/lab/utils/lab-scenario-volumes"
 import {
   labBuildScenarioVolume,
@@ -6,14 +9,7 @@ import {
 } from "@modules/lab/utils/lab-scenario-volumes"
 import { worldAttemptAtomicSessionReplacement } from "@modules/world"
 
-export function labPublishBuiltScenario(
-  id: LabScenarioVolumeId
-): LabScenarioRunResult {
-  const layout = labBuildScenarioVolume(id)
-  if (!layout) {
-    return { ok: false, reason: "unknown-scenario-layout" }
-  }
-  labInstallScenarioGameplay(id)
+function publishLayout(layout: LabVolumeLayout): LabPublishResult {
   const result = worldAttemptAtomicSessionReplacement({
     kind: "volume",
     volume: layout.volume,
@@ -24,4 +20,33 @@ export function labPublishBuiltScenario(
     return { ok: false, reason: result.reason ?? "replacement-failed" }
   }
   return { ok: true }
+}
+
+export function labPublishBuiltScenario(
+  id: LabScenarioVolumeId
+): LabPublishResult {
+  if (id === "voxel-million-storage") {
+    return {
+      ok: false,
+      reason: "million-scenario-requires-async-builder",
+    }
+  }
+  const layout = labBuildScenarioVolume(id)
+  if (!layout) {
+    return { ok: false, reason: "unknown-scenario-layout" }
+  }
+  labInstallScenarioGameplay(id)
+  return publishLayout(layout)
+}
+
+export async function labPublishBuiltScenarioAsync(
+  id: LabScenarioVolumeId,
+  onProgress?: (placed: number, total: number) => void
+): Promise<LabPublishResult> {
+  if (id !== "voxel-million-storage") {
+    return labPublishBuiltScenario(id)
+  }
+  const layout = await labBuildMillionSparseLayout(onProgress)
+  labInstallScenarioGameplay(id)
+  return publishLayout(layout)
 }
