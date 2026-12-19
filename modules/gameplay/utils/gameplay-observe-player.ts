@@ -1,15 +1,14 @@
 import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayHasCapability } from "@modules/gameplay/utils/gameplay-capabilities"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
-import { gameplayApplyGravityZoneForFloor } from "@modules/gameplay/utils/gameplay-gravity-zone-tile"
 import { gameplayApplyHazardDamage } from "@modules/gameplay/utils/gameplay-hazards"
-import { gameplayObjectivesOnTile } from "@modules/gameplay/utils/gameplay-objectives"
 import {
-  gameplayFloorBlockAt,
-  gameplayIsCheckpoint,
-  gameplayIsDestination,
-  gameplayIsHazard,
-} from "@modules/gameplay/utils/gameplay-tile-blocks"
+  gameplayObserveMotionTransitions,
+  gameplayResetMotionProbe,
+} from "@modules/gameplay/utils/gameplay-observe-player-motion"
+import { gameplayObserveTileEnter } from "@modules/gameplay/utils/gameplay-observe-player-tile"
+import { gameplayAttributesRegenStep } from "@modules/gameplay/utils/gameplay-player-attributes-regen"
+import { PHYSICS_WORLD } from "@modules/physics"
 import type { PlayerStore } from "@modules/player/stores/player-store"
 import type { VoxelTileCoord } from "@modules/voxel"
 import {
@@ -27,33 +26,16 @@ export function gameplayObservePlayerFrame(
   const generation = session.getSessionGeneration()
   if (useGameplayRuntime.getState().sessionGeneration !== generation) return
 
+  gameplayAttributesRegenStep(PHYSICS_WORLD.fixedTimestepSeconds)
+
   const world = worldAcquireRollValidationContext(session)
   const { tilePosition, motion } = frame
-  if (motion.phase === "respawning") return
 
-  if (
-    !lastTile ||
-    lastTile.tileX !== tilePosition.tileX ||
-    lastTile.tileZ !== tilePosition.tileZ
-  ) {
+  if (gameplayObserveMotionTransitions(motion)) return
+
+  if (tileChanged(lastTile, tilePosition)) {
+    gameplayObserveTileEnter(session, world, lastTile, tilePosition)
     lastTile = { ...tilePosition }
-    gameplayPublish({
-      kind: "player.tile.enter",
-      tile: tilePosition,
-    })
-    const floor = gameplayFloorBlockAt(world, tilePosition)
-    if (gameplayHasCapability("gravity-zones"))
-      gameplayApplyGravityZoneForFloor(floor)
-    if (gameplayIsHazard(floor)) gameplayApplyHazardDamage("hazard-tile")
-    if (gameplayIsCheckpoint(floor)) {
-      useGameplayRuntime.setState({ checkpointTile: { ...tilePosition } })
-      gameplayPublish({ kind: "checkpoint.activate", tile: tilePosition })
-    }
-    const destination = gameplayIsDestination(floor)
-    gameplayObjectivesOnTile(
-      tilePosition,
-      gameplayIsCheckpoint(floor) || destination
-    )
   }
 
   if (gameplayHasCapability("chunk-streaming")) {
@@ -66,6 +48,16 @@ export function gameplayObservePlayerFrame(
   }
 }
 
+function tileChanged(
+  previous: VoxelTileCoord | null,
+  next: VoxelTileCoord
+): boolean {
+  return (
+    !previous || previous.tileX !== next.tileX || previous.tileZ !== next.tileZ
+  )
+}
+
 export function gameplayResetTileProbe(): void {
   lastTile = null
+  gameplayResetMotionProbe()
 }

@@ -1,3 +1,5 @@
+import { entitiesApplyStructuralCollapse } from "@modules/entities"
+import { gameplayHasCapability } from "@modules/gameplay/utils/gameplay-capabilities"
 import { INTERACTIONS_PROTECTED_BLOCKS } from "@modules/interactions/interactions.constants"
 import { interactionsFacingTile } from "@modules/interactions/utils/interactions-facing-tile"
 import type { PlayerFrame } from "@modules/player/player.types"
@@ -12,6 +14,7 @@ import {
 import { worldTileIsInsidePlayableBounds } from "@modules/world"
 import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
+import { worldEditRecord } from "@modules/world-editor"
 
 export type InteractionResult =
   { ok: true; detail: string } | { ok: false; reason: string }
@@ -63,6 +66,7 @@ export function interactionsTryPlaceBlock(
     face.tileZ === frame.tilePosition.tileZ
   )
     return { ok: false, reason: "player-occupancy" }
+  worldEditRecord(stack, existing, blockId)
   volume.placeBlock(stack, blockId)
   return { ok: true, detail: `placed-${blockId}` }
 }
@@ -81,7 +85,10 @@ export function interactionsTryRemoveBlock(
   if (isProtected(blockId)) return { ok: false, reason: "protected" }
   const def = voxelGetBlockDefinition(blockId)
   if (!def.gameplay.breakable) return { ok: false, reason: "not-breakable" }
+  worldEditRecord(cell, blockId, VOXEL_BLOCK.AIR)
   volume.removeBlock(cell)
+  if (gameplayHasCapability("structural-collapse"))
+    entitiesApplyStructuralCollapse(session, cell)
   return { ok: true, detail: `removed-${blockId}` }
 }
 

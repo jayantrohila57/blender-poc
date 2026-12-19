@@ -1,6 +1,10 @@
 "use client"
 
-import { interactionsHandleKey } from "@modules/interactions/utils/interactions-handle-key"
+import {
+  interactionsDispatchKey,
+  interactionsIsEditUndoKey,
+  interactionsIsGameplayKey,
+} from "@modules/interactions/utils/interactions-keyboard-handler"
 import { labPeekScenarioCapabilities } from "@modules/lab/utils/lab-scenario-session"
 import { usePlayerStore } from "@modules/player/stores/player-store"
 import { playerHeldDirection } from "@modules/player/utils/player-directional-input"
@@ -13,18 +17,18 @@ export function InteractionsKeyboardListener() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.code !== "KeyE" && event.code !== "KeyF") return
+      const caps = labPeekScenarioCapabilities()
+      const editUndo = interactionsIsEditUndoKey(caps, event)
+      if (!interactionsIsGameplayKey(event, editUndo)) return
       if (playerIsGameplayInputBlockedFromDocument()) return
       const session = worldPeekGameSession()
-      const direction = playerHeldDirection()
-      if (!session || !direction) return
-      event.preventDefault()
-      interactionsHandleKey(
+      if (!session) return
+      interactionsDispatchKey(
         session,
         frame,
-        direction,
-        labPeekScenarioCapabilities(),
-        event.code
+        caps,
+        event,
+        editUndo ? "up" : playerHeldDirection()
       )
     }
     window.addEventListener("keydown", onKeyDown)

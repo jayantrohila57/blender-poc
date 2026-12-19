@@ -1,3 +1,4 @@
+import { entitiesRuntimeReset } from "@modules/entities"
 import { gameplayInstallObjectives } from "@modules/gameplay"
 import {
   type GameplayEntityDefinition,
@@ -22,6 +23,7 @@ import {
   WORLD_DEFAULT_SPAWN_TILE,
   WORLD_FLOOR_CELL_Y,
 } from "@modules/world/world.constants"
+import { worldEditClearHistory } from "@modules/world-editor"
 
 const SPAWN = WORLD_DEFAULT_SPAWN_TILE
 
@@ -218,13 +220,10 @@ function objectsMovingPlatforms(): LabVolumeLayout {
   volume.batch(() => {
     labFillRect(volume, labBoundsFromTiles(-1, 0, -1, 1), VOXEL_BLOCK.STONE)
     labFillRect(volume, labBoundsFromTiles(8, 10, -1, 1), VOXEL_BLOCK.STONE)
-    const path = [3, 5, 7]
-    for (const dx of path) {
-      volume.placeBlock(
-        labFloorCell(labTileOffset(spawn, dx, 0)),
-        VOXEL_BLOCK.PLATFORM
-      )
-    }
+    volume.placeBlock(
+      labFloorCell(labTileOffset(spawn, 3, 0)),
+      VOXEL_BLOCK.PLATFORM
+    )
     volume.placeBlock(
       labFloorCell(labTileOffset(spawn, 10, 0)),
       VOXEL_BLOCK.DESTINATION
@@ -250,18 +249,19 @@ function objectsElevator(): LabVolumeLayout {
         }
       }
     }
-    const floors = [0, 2, 4]
-    for (const rise of floors) {
-      volume.placeBlock(
-        labFloorCell({ tileX: 0, tileZ: 0 }, rise),
-        VOXEL_BLOCK.PLATFORM
-      )
-      volume.placeBlock(
-        labFloorCell({ tileX: 1, tileZ: 0 }, rise),
-        VOXEL_BLOCK.WOOD
-      )
+    const shaft = spawn
+    volume.placeBlock(labFloorCell(shaft), VOXEL_BLOCK.PLATFORM)
+    volume.placeBlock(
+      labFloorCell(labTileOffset(spawn, 1, 0)),
+      VOXEL_BLOCK.SWITCH
+    )
+    for (let rise = 2; rise <= 4; rise += 2) {
+      volume.placeBlock(labFloorCell(shaft, rise), VOXEL_BLOCK.WOOD)
     }
-    volume.placeBlock(labFloorCell(spawn), VOXEL_BLOCK.GRASS)
+    volume.placeBlock(
+      labFloorCell(labTileOffset(spawn, -1, 0)),
+      VOXEL_BLOCK.GRASS
+    )
   })
   return { volume, spawn, bounds }
 }
@@ -405,7 +405,11 @@ function physicsFallingHazards(): LabVolumeLayout {
         VOXEL_BLOCK.HAZARD
       )
       volume.placeBlock(
-        { cellX: spawn.tileX + dx, cellY: WORLD_FLOOR_CELL_Y + 3, cellZ: 0 },
+        {
+          cellX: spawn.tileX + dx,
+          cellY: WORLD_FLOOR_CELL_Y + 3,
+          cellZ: spawn.tileZ,
+        },
         VOXEL_BLOCK.HAZARD
       )
     }
@@ -574,6 +578,7 @@ function entityInstall(
   entities: readonly GameplayEntityDefinition[]
 ): void {
   gameplayInstallEntities(generation, entities)
+  entitiesRuntimeReset(generation, entities)
 }
 
 export function labInstallExtScenarioGameplay(
@@ -584,6 +589,8 @@ export function labInstallExtScenarioGameplay(
   const { spawn } = layout
   resourcesRuntimeReset(generation)
   gameplayResetEntities()
+  entitiesRuntimeReset(generation, [])
+  worldEditClearHistory()
   gameplayInstallObjectives([])
 
   switch (id) {
@@ -597,7 +604,6 @@ export function labInstallExtScenarioGameplay(
     case "physics-surface-friction":
     case "physics-gravity-zones":
     case "physics-destructible-support":
-    case "physics-falling-hazards":
     case "interaction-bridge-build":
       gameplayInstallObjectives([
         {
@@ -629,6 +635,18 @@ export function labInstallExtScenarioGameplay(
       ])
       break
     case "entities-pathfinding":
+      entityInstall(generation, [
+        {
+          id: "lab-wanderer",
+          kind: "wanderer",
+          tiles: [labTileOffset(spawn, 1, 1)],
+          goal: labTileOffset(spawn, 10, 10),
+        },
+      ])
+      layout.volume.placeBlock(
+        labFloorCell(labTileOffset(spawn, 1, 1)),
+        VOXEL_BLOCK.COLLECTIBLE
+      )
       gameplayInstallObjectives([
         {
           id: "reach-destination",
@@ -674,12 +692,35 @@ export function labInstallExtScenarioGameplay(
         },
       ])
       break
+    case "physics-falling-hazards":
+      entityInstall(generation, [
+        {
+          id: "lab-hazard-spawner",
+          kind: "hazard_spawner",
+          tiles: [
+            labTileOffset(spawn, 2, 0),
+            labTileOffset(spawn, 4, 0),
+            labTileOffset(spawn, 6, 0),
+          ],
+          periodMs: 2_200,
+        },
+      ])
+      gameplayInstallObjectives([
+        {
+          id: "reach-destination",
+          kind: "reach_tile",
+          title: "Reach destination",
+          tile: labTileOffset(spawn, 12, 0),
+        },
+      ])
+      break
     case "objects-moving-platforms":
       entityInstall(generation, [
         {
           id: "lab-platform-a",
           kind: "moving_platform",
-          tiles: [
+          tiles: [labTileOffset(spawn, 3, 0)],
+          waypoints: [
             labTileOffset(spawn, 3, 0),
             labTileOffset(spawn, 5, 0),
             labTileOffset(spawn, 7, 0),
@@ -700,7 +741,9 @@ export function labInstallExtScenarioGameplay(
         {
           id: "lab-elevator-a",
           kind: "elevator",
-          tiles: [{ tileX: 0, tileZ: 0 }],
+          tiles: [{ ...spawn }],
+          targets: [labTileOffset(spawn, 1, 0)],
+          floorCellY: [0, 2, 4],
         },
       ])
       break
