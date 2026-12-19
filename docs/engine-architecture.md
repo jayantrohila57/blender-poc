@@ -12,7 +12,7 @@
 | `modules/scene` | Rendering, camera, metrics, gameplay observation hook |
 | `modules/gameplay` | Events, objectives, hazards (no direct pose writes) |
 | `modules/lab` | Scenario registry and shell |
-| `apps/web` | Routes and thin composition |
+| `apps/game`, `apps/lab`, `apps/library` | Routes and thin composition per app |
 
 ## Physics ownership
 

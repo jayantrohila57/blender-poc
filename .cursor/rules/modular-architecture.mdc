@@ -10,15 +10,18 @@ alwaysApply: true
 | Layer | Path | Owns |
 | ----- | ---- | ---- |
 | **Packages** | `packages/*` | Third-party adapters and generic wrappers only (e.g. `@workspace/ui`, `@workspace/three`). No application or game logic. |
+| **Features** | `features/<name>/` | Reusable UI compositions (`@features/*`): shell chrome, inspector, property-editor. No game stores or routes. |
+| **Assets** | `assets/<name>/` | Shared visual asset definitions (`@assets/*`); behaviour stays in modules. |
 | **Modules** | `modules/<module-name>/` | Domain logic: components, hooks, state, types, constants, utilities for this app/game. |
-| **Apps** | `apps/*` | Routing, layouts, app config, and **thin composition** of modules. |
+| **Apps** | `apps/{game,lab,library}` | Routing, layouts, app config, and **thin composition** of features + modules. |
 
 ### Dependency rules (strict)
 
-- **Packages** must **never** depend on `modules/` or `apps/`.
+- **Packages** must **never** depend on `modules/`, `features/`, `assets/`, or `apps/`.
+- **Features** must **never** depend on `modules/`, `assets/`, or `apps/`.
 - **Modules** must **never** depend on `apps/`.
-- **Apps** compose modules; they do not own domain logic.
-- Cross-workspace imports use **declared public exports** only (`@workspace/*` package entrypoints, `@modules/<module>` facades).
+- **Apps** compose features, modules, and assets; they do not own domain logic.
+- Cross-workspace imports use **declared public exports** only (`@workspace/*`, `@features/*`, `@modules/<module>`, `@assets/*`).
 - Avoid circular dependencies, duplicate implementations, and unnecessary abstractions.
 
 ## `packages/`
@@ -36,7 +39,7 @@ alwaysApply: true
 ## `apps/`
 
 - Pages and layouts import **`@modules/*`** facades — not deep private paths across modules.
-- Keep `apps/web` thin: wire providers, shell, and routes only.
+- Keep each app thin: wire providers, `@features/*` shell, and routes only. **Game** must not import Lab/Library-only code.
 
 ## Naming (strict)
 

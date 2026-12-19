@@ -1,31 +1,43 @@
-# shadcn/ui monorepo template
+# Cube
 
-This is a Next.js monorepo template with shadcn/ui.
+Voxel sandbox monorepo: **game** (playable), **lab** (developer scenarios), **library** (asset catalogue).
 
 ## Package manager
 
-Use **[pnpm](https://pnpm.io/)** (see `packageManager` in root `package.json`). From the repo root:
+Use **[pnpm](https://pnpm.io/)** (see `packageManager` in root `package.json`).
 
 ```bash
 corepack enable
 pnpm install
-pnpm dev
+pnpm dev:game    # http://localhost:3000
+pnpm dev:lab     # http://localhost:3001
+pnpm dev:library # http://localhost:3002
 ```
 
-## Adding components
+See **`docs/monorepo-architecture.md`** for layers, imports, and commands.
 
-To add components to your app, run the following command at the root of your `web` app:
+## Validation (no app builds)
 
 ```bash
-pnpm dlx shadcn@latest add button -c apps/web
+pnpm run typecheck
+pnpm run lint
+pnpm run validate   # typecheck + biome check
 ```
 
-This will place the ui components in the `packages/ui/src/components` directory.
+Build one app at a time when ready: `pnpm run build:game`, `build:lab`, `build:library`.
 
-## Using components
+## Adding UI components
 
-To use the components in your app, import them from the `ui` package.
+```bash
+pnpm dlx shadcn@latest add button -c apps/game
+```
+
+Components land in `packages/ui/src/components`.
+
+## Imports
 
 ```tsx
 import { Button } from "@workspace/ui/components/button"
+import { LabShell } from "@modules/lab"
+import { ShellPageClient } from "@features/app-shell"
 ```

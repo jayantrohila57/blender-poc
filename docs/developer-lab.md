@@ -1,6 +1,6 @@
 # Developer Lab
 
-Route: `/lab` (linked from the app sidebar).
+Application: **`apps/lab`** (port **3001**). Routes: `/` engine dashboard, `/playground` scenario runner, `/map` map lab, `/w/[systemId]/[view]` system workspaces. Legacy `/lab` redirects to `/playground`.
 
 The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier, chunk volumes, player controller). Scenario switching calls `worldAttemptAtomicSessionReplacement` or terrain/gameplay loaders — never a parallel physics stack.
 

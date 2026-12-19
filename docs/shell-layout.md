@@ -22,7 +22,7 @@ Sidebars use the **default** shadcn `sidebar` variant (full-height, square — n
 | `ShellInsetLayout` | Header, **children**, footer |
 | `children` | One main view at a time (game canvas, settings, tutorial, …) |
 
-**Apps** (`apps/web`) choose inset children — e.g. `HomePageClient` mounts `ShellSceneInset` for the game. Future routes or client state can pass a settings or tutorial panel without changing sidebar/header structure.
+**Apps** compose `@features/app-shell` and choose inset children — e.g. `apps/game` mounts `ShellSceneInset` from `modules/shell`. Settings orchestration stays in `modules/shell`; chrome lives in `features/`.
 
 ## Types
 

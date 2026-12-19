@@ -70,7 +70,7 @@ Configuration defaults: `MAP_CONFIGURATION_DEFAULT` (coverage 20×20, grid opaci
 
 ## Map Lab
 
-Route: **`/lab/map`** (`apps/web/app/lab/map/`). Does not modify `modules/lab/lab-scenario-registry.ts`.
+Route: **`/map`** in **`apps/lab`** (`apps/lab/app/map/`). Does not modify `modules/lab/lab-scenario-registry.ts`.
 
 Scenarios exercise flat terrain, stairs, gaps/bridge, water/materials, negative coordinates + partial chunk load, dynamic voxel edits, marker types, coverage sizes, pan/zoom/recenter, and session reset.
 
