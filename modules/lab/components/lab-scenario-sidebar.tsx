@@ -74,7 +74,6 @@ function LabScenarioSidebarRail({
       grouped,
       searchQuery: query,
       selectedCategory: selected?.category,
-      selectedId,
     })
 
   const footerCountLabel = useMemo(() => {

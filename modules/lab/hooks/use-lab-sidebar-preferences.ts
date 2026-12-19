@@ -26,7 +26,6 @@ function categoriesFromSet(
 }
 
 type UseLabScenarioNavExpansionOptions = Readonly<{
-  selectedId: string
   selectedCategory: LabScenarioCategory | undefined
   grouped: ReadonlyMap<LabScenarioCategory, readonly LabScenario[]>
   searchQuery: string
