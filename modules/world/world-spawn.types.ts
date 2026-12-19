@@ -22,4 +22,9 @@ export type WorldSessionSpawnState = {
 }
 
 export type PlayerSpawnRecoveryStatus =
-  "none" | "applied" | "no-valid-tile" | "skipped-active-roll"
+  | "none"
+  | "applied"
+  | "no-valid-tile"
+  | "skipped-active-roll"
+  | "deferred-fall"
+  | "out-of-world"

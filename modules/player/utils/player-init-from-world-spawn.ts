@@ -30,6 +30,11 @@ export function playerInitFromWorldSpawn(session: WorldGameSession): boolean {
     position,
     orientationQuaternion: { ...identityOrientation },
     movementState: "idle",
+    groundSupportState: "grounded",
+    supportTopYMeters:
+      derived.kind === "supported" ? derived.supportTopYMeters : null,
+    verticalVelocityMetersPerSecond: 0,
+    fallStartCenterYMeters: null,
     speedMetersPerSecond: 0,
     isRolling: false,
   })

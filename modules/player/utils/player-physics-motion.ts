@@ -17,7 +17,7 @@ export type PlayerPhysicsPose = {
 export function playerPhysicsHasGroundContact(
   pose: PlayerPhysicsPose,
   halfSizeMeters: number,
-  groundY = 0
+  supportTopYMeters = 0
 ): boolean {
   const minY = playerComputeCubeCornerMinY(
     new Vector3(pose.x, pose.y, pose.z),
@@ -31,8 +31,8 @@ export function playerPhysicsHasGroundContact(
   )
 
   return (
-    minY >= groundY - PLAYER_PHYSICS.groundContactToleranceMeters &&
-    minY <= groundY + PLAYER_PHYSICS.groundContactMaxLiftMeters
+    minY >= supportTopYMeters - PLAYER_PHYSICS.groundContactToleranceMeters &&
+    minY <= supportTopYMeters + PLAYER_PHYSICS.groundContactMaxLiftMeters
   )
 }
 

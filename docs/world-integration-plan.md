@@ -517,6 +517,35 @@ sequenceDiagram
 
 ---
 
+### Phase P1 — Gravity and ground support stabilization
+
+**Scope:** Rapier-authoritative vertical physics, voxel-aware support, fall/land without instant spawn teleport on support loss.
+
+**Tasks**
+
+- `PlayerGroundSupportState` + `landing` movement phase coordinated with idle / roll / settle.
+- `playerPhysicsAdvanceVerticalSupportStep` after Rapier steps (logical support, Rapier floor normals, fall constraints, landing handoff).
+- Idle kinematic hold aligned to `supportTopYMeters` from volume queries (non-collidable blocks excluded).
+- Spawn recovery defers to fall when idle over invalid rest; `force` recovery for out-of-world threshold.
+- Player inspector: gravity, ground support, support Y, vertical velocity, fall distance, last landing.
+
+**Affected files**
+
+- `modules/player/player.types.ts`, `player-physics.constants.ts`, `player-store.ts`
+- `modules/player/utils/player-physics-vertical-step.ts`, `player-physics-rapier-ground-contact.ts`, `player-physics-logical-support.ts`, `player-physics-fall-mode.ts`
+- `modules/player/hooks/player-use-physics-simulation.ts`, `player-apply-spawn-recovery.ts`
+- `modules/player/components/player-inspector.tsx`, `docs/player-gravity-support.md`
+
+**Acceptance criteria**
+
+- [x] Support loss while idle transitions to dynamic fall instead of spawn teleport.
+- [x] Landing uses Rapier floor normals + voxel support height.
+- [x] Controlled rolls unchanged on flat seeded world.
+- [x] Out-of-world respawn via configurable Y threshold.
+- [x] Inspector surfaces gravity/support diagnostics.
+
+---
+
 ### Phase 07.8 — Performance and manual QA
 
 **Scope:** Measure before optimizing.

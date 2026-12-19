@@ -24,4 +24,19 @@ export const PLAYER_PHYSICS = {
   fallingVerticalSpeedMetersPerSecond: 0.12,
   /** Kinematic hold after each roll before dynamic handoff. */
   postRollSettlingPhysicsSteps: 4,
+  /**
+   * Contact normal Y component required to treat Rapier contact as floor support
+   * (filters walls and ceilings).
+   */
+  groundContactNormalMinUpComponent: 0.55,
+  /** Horizontal speed damping per second while falling (exponential-ish clamp). */
+  fallHorizontalSpeedDampMetersPerSecondSquared: 48,
+  /** |vy| below this at floor contact begins landing handoff. */
+  landingVerticalSpeedThresholdMetersPerSecond: 0.35,
+  /** Kinematic landing settle steps before idle grounded. */
+  landingSettlingPhysicsSteps: 3,
+  /** World Y below this triggers out-of-world spawn recovery. */
+  outOfWorldMinCenterYMeters: -24,
+  /** Ignore idle kinematic Y correction below this error. */
+  idleSupportSnapEpsilonMeters: 0.0005,
 } as const

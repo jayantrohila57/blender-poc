@@ -19,10 +19,13 @@ const identityOrientation: PlayerOrientationQuaternion = {
 }
 
 export type PlayerApplySpawnRecoveryResult =
-  | { applied: false; status: "skipped-active-roll" | "unchanged" }
+  | {
+      applied: false
+      status: "skipped-active-roll" | "unchanged" | "deferred-fall"
+    }
   | {
       applied: true
-      status: "applied" | "no-valid-tile"
+      status: "applied" | "no-valid-tile" | "out-of-world"
       tile: PlayerTilePosition | null
     }
 
@@ -58,25 +61,44 @@ export function playerResetSpawnRecoveryDedupe(): void {
 }
 
 export function playerApplySpawnRecovery(
-  session: WorldGameSession
+  session: WorldGameSession,
+  options: { force?: boolean } = {}
 ): PlayerApplySpawnRecoveryResult {
   const state = usePlayerStore.getState()
-  if (state.movementState === "rolling" || state.movementState === "settling") {
-    playerMaybeRecordSpawnRecoveryDiagnostic({
-      status: "skipped-active-roll",
-      worldRevision: session.getRevision(),
-      fromTile: { ...state.tilePosition },
-      toTile: null,
-    })
-    return { applied: false, status: "skipped-active-roll" }
+
+  if (!options.force) {
+    if (
+      state.movementState === "rolling" ||
+      state.movementState === "settling" ||
+      state.movementState === "falling" ||
+      state.movementState === "landing"
+    ) {
+      playerMaybeRecordSpawnRecoveryDiagnostic({
+        status: "skipped-active-roll",
+        worldRevision: session.getRevision(),
+        fromTile: { ...state.tilePosition },
+        toTile: null,
+      })
+      return { applied: false, status: "skipped-active-roll" }
+    }
   }
 
   const currentValidity = playerEvaluateTileRestingValidity(
     state.tilePosition,
     session
   )
-  if (currentValidity.supported) {
+  if (!options.force && currentValidity.supported) {
     return { applied: false, status: "unchanged" }
+  }
+
+  if (state.movementState === "idle" && !options.force) {
+    playerMaybeRecordSpawnRecoveryDiagnostic({
+      status: "deferred-fall",
+      worldRevision: session.getRevision(),
+      fromTile: { ...state.tilePosition },
+      toTile: null,
+    })
+    return { applied: false, status: "deferred-fall" }
   }
 
   const resolvedTile = session.getSpawnState().resolvedTile
@@ -96,22 +118,32 @@ export function playerApplySpawnRecovery(
   )
   const position =
     derived.kind === "supported" ? derived.position : derived.nominalPosition
+  const recoveryStatus = options.force ? "out-of-world" : "applied"
   usePlayerStore.setState({
     tilePosition: { ...resolvedTile },
     position,
     orientationQuaternion: { ...identityOrientation },
     movementState: "idle",
+    groundSupportState: "grounded",
+    supportTopYMeters:
+      derived.kind === "supported" ? derived.supportTopYMeters : null,
+    verticalVelocityMetersPerSecond: 0,
+    fallStartCenterYMeters: null,
     speedMetersPerSecond: 0,
     isRolling: false,
   })
   playerMaybeRecordSpawnRecoveryDiagnostic({
-    status: "applied",
+    status: recoveryStatus,
     worldRevision: session.getRevision(),
     fromTile: { ...state.tilePosition },
     toTile: { ...resolvedTile },
   })
 
-  return { applied: true, status: "applied", tile: resolvedTile }
+  return {
+    applied: true,
+    status: recoveryStatus,
+    tile: resolvedTile,
+  }
 }
 
 export function playerApplySpawnRecoveryIfNeeded(

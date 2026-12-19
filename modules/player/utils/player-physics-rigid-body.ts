@@ -1,5 +1,6 @@
 import type { PlayerPosition } from "@modules/player/player.types"
 import { PLAYER_PHYSICS } from "@modules/player/player-physics.constants"
+import { usePlayerStore } from "@modules/player/stores/player-store"
 import {
   playerPhysicsCanStartControlledRoll,
   playerPhysicsHasGroundContact,
@@ -66,6 +67,43 @@ export function playerPhysicsCanBeginControlledRoll(
     ),
     linearSpeedMetersPerSecond: speeds.linearSpeedMetersPerSecond,
     angularSpeedRadiansPerSecond: speeds.angularSpeedRadiansPerSecond,
+  })
+}
+
+/**
+ * Roll input gate while scripted idle: use store pose and treat speeds as zero.
+ * Rapier often reports non-zero velocity on kinematic bodies after a scripted roll step.
+ */
+export function playerPhysicsCanBeginControlledRollFromLogicalState(
+  body: RapierRigidBody
+): boolean {
+  const { movementState, orientationQuaternion, position } =
+    usePlayerStore.getState()
+
+  const { groundSupportState } = usePlayerStore.getState()
+
+  if (movementState !== "idle" || groundSupportState !== "grounded") {
+    return playerPhysicsCanBeginControlledRoll(body)
+  }
+
+  const supportTopYMeters = usePlayerStore.getState().supportTopYMeters ?? 0
+
+  return playerPhysicsCanStartControlledRoll({
+    hasGroundContact: playerPhysicsHasGroundContact(
+      {
+        x: position.x,
+        y: position.y,
+        z: position.z,
+        quaternionX: orientationQuaternion.x,
+        quaternionY: orientationQuaternion.y,
+        quaternionZ: orientationQuaternion.z,
+        quaternionW: orientationQuaternion.w,
+      },
+      VOXEL_CUBE_BODY.cubeHalfExtentMeters,
+      supportTopYMeters
+    ),
+    linearSpeedMetersPerSecond: 0,
+    angularSpeedRadiansPerSecond: 0,
   })
 }
 

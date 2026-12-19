@@ -1,5 +1,6 @@
 import { PLAYER_WORLD } from "@modules/player/player.constants"
 import type {
+  PlayerGroundSupportState,
   PlayerMovementState,
   PlayerOrientationQuaternion,
   PlayerPosition,
@@ -28,6 +29,10 @@ type PlayerStoreState = {
   isRolling: boolean
   speedMetersPerSecond: number
   movementState: PlayerMovementState
+  groundSupportState: PlayerGroundSupportState
+  supportTopYMeters: number | null
+  verticalVelocityMetersPerSecond: number
+  fallStartCenterYMeters: number | null
 }
 
 type PlayerStoreActions = {
@@ -66,6 +71,10 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
   isRolling: false,
   speedMetersPerSecond: 0,
   movementState: "idle",
+  groundSupportState: "grounded",
+  supportTopYMeters: null,
+  verticalVelocityMetersPerSecond: 0,
+  fallStartCenterYMeters: null,
 
   setRolling: (isRolling) => {
     set({ isRolling })
@@ -79,13 +88,18 @@ export const usePlayerStore = create<PlayerStore>((set) => ({
       isRolling: false,
       speedMetersPerSecond: 0,
       movementState: "settling",
+      groundSupportState: "landing",
+      verticalVelocityMetersPerSecond: 0,
+      fallStartCenterYMeters: null,
     })
   },
 
   finishPostRollSettling: () => {
     set({
       movementState: "idle",
+      groundSupportState: "grounded",
       speedMetersPerSecond: 0,
+      verticalVelocityMetersPerSecond: 0,
     })
   },
 

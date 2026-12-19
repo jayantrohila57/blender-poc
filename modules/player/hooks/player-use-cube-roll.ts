@@ -19,7 +19,7 @@ import { playerKinematicsResetSample } from "@modules/player/utils/player-kinema
 import { playerMovementAcceptsBufferedRoll } from "@modules/player/utils/player-movement-gate"
 import {
   playerPhysicsApplyKinematicPose,
-  playerPhysicsCanBeginControlledRoll,
+  playerPhysicsCanBeginControlledRollFromLogicalState,
   playerPhysicsEnterGroundedIdleMode,
   playerPhysicsEnterRollingMode,
 } from "@modules/player/utils/player-physics-rigid-body"
@@ -155,19 +155,7 @@ export function usePlayerCubeRoll(
       settlingStepsRef.current -= 1
 
       if (settlingStepsRef.current === 0) {
-        const { position, orientationQuaternion } = usePlayerStore.getState()
-        playerPhysicsEnterGroundedIdleMode(
-          body,
-          position,
-          new Quaternion(
-            orientationQuaternion.x,
-            orientationQuaternion.y,
-            orientationQuaternion.z,
-            orientationQuaternion.w
-          )
-        )
-        playerKinematicsResetSample(position)
-        finishPostRollSettling()
+        finishSettlingGroundPose(body)
       }
     }
   }
@@ -228,76 +216,97 @@ export function usePlayerCubeRoll(
     )
   }
 
+  function finishSettlingGroundPose(body: RapierRigidBody): void {
+    const { position, orientationQuaternion } = usePlayerStore.getState()
+    playerPhysicsEnterGroundedIdleMode(
+      body,
+      position,
+      new Quaternion(
+        orientationQuaternion.x,
+        orientationQuaternion.y,
+        orientationQuaternion.z,
+        orientationQuaternion.w
+      )
+    )
+    playerKinematicsResetSample(position)
+    finishPostRollSettling()
+  }
+
+  function drainPostRollSettlingBeforeStep(body: RapierRigidBody): boolean {
+    if (usePlayerStore.getState().movementState !== "settling") {
+      return false
+    }
+
+    if (settlingStepsRef.current > 0) {
+      holdSettlingPose(body)
+      settlingStepsRef.current -= 1
+      if (settlingStepsRef.current === 0) {
+        finishSettlingGroundPose(body)
+      }
+      return true
+    }
+
+    finishPostRollSettling()
+    return true
+  }
+
+  function advanceControlledRollFrame(body: RapierRigidBody): boolean {
+    if (!isRollingRef.current) {
+      return false
+    }
+
+    rollAngleRef.current = Math.min(
+      HALF_PI,
+      rollAngleRef.current + rollAngularSpeed * fixedDeltaSeconds
+    )
+
+    const transform = playerComputeCubeRollTransform({
+      anchor: rollAnchorRef.current,
+      accumulatedQuaternion: accumulatedQuaternionRef.current,
+      halfSizeMeters: halfSize,
+      moveWorld,
+      rollAngleRadians: rollAngleRef.current,
+    })
+
+    playerPhysicsApplyKinematicPose(
+      body,
+      transform.position,
+      transform.quaternion
+    )
+
+    applyRollFramePose(
+      {
+        x: transform.position.x,
+        y: transform.position.y,
+        z: transform.position.z,
+      },
+      {
+        x: transform.quaternion.x,
+        y: transform.quaternion.y,
+        z: transform.quaternion.z,
+        w: transform.quaternion.w,
+      },
+      PLAYER_WORLD.moveSpeedMetersPerSecond
+    )
+
+    if (rollAngleRef.current >= HALF_PI - 1e-5) {
+      completeRoll(body)
+    }
+
+    return true
+  }
+
   useBeforePhysicsStep(() => {
     const body = bodyRef.current
     if (!body) {
       return
     }
 
-    const movementState = usePlayerStore.getState().movementState
-
-    if (movementState === "settling" && settlingStepsRef.current > 0) {
-      holdSettlingPose(body)
-      settlingStepsRef.current -= 1
-
-      if (settlingStepsRef.current === 0) {
-        const { position, orientationQuaternion } = usePlayerStore.getState()
-        playerPhysicsEnterGroundedIdleMode(
-          body,
-          position,
-          new Quaternion(
-            orientationQuaternion.x,
-            orientationQuaternion.y,
-            orientationQuaternion.z,
-            orientationQuaternion.w
-          )
-        )
-        playerKinematicsResetSample(position)
-        finishPostRollSettling()
-      }
-
+    if (drainPostRollSettlingBeforeStep(body)) {
       return
     }
 
-    if (isRollingRef.current) {
-      rollAngleRef.current = Math.min(
-        HALF_PI,
-        rollAngleRef.current + rollAngularSpeed * fixedDeltaSeconds
-      )
-
-      const transform = playerComputeCubeRollTransform({
-        anchor: rollAnchorRef.current,
-        accumulatedQuaternion: accumulatedQuaternionRef.current,
-        halfSizeMeters: halfSize,
-        moveWorld,
-        rollAngleRadians: rollAngleRef.current,
-      })
-
-      playerPhysicsApplyKinematicPose(
-        body,
-        transform.position,
-        transform.quaternion
-      )
-
-      applyRollFramePose(
-        {
-          x: transform.position.x,
-          y: transform.position.y,
-          z: transform.position.z,
-        },
-        {
-          x: transform.quaternion.x,
-          y: transform.quaternion.y,
-          z: transform.quaternion.z,
-          w: transform.quaternion.w,
-        },
-        PLAYER_WORLD.moveSpeedMetersPerSecond
-      )
-
-      if (rollAngleRef.current >= HALF_PI - 1e-5) {
-        completeRoll(body)
-      }
-
+    if (advanceControlledRollFrame(body)) {
       return
     }
 
@@ -305,7 +314,7 @@ export function usePlayerCubeRoll(
       () =>
         playerMovementAcceptsBufferedRoll(
           usePlayerStore.getState().movementState
-        ) && playerPhysicsCanBeginControlledRoll(body),
+        ) && playerPhysicsCanBeginControlledRollFromLogicalState(body),
       (direction) => playerCanRollCardinal(direction)
     )
 

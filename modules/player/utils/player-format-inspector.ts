@@ -1,4 +1,8 @@
-import type { PlayerMovementState } from "@modules/player/player.types"
+import { PHYSICS_WORLD } from "@modules/physics"
+import type {
+  PlayerGroundSupportState,
+  PlayerMovementState,
+} from "@modules/player/player.types"
 
 export function playerFormatAxisMeters(value: number): string {
   return value.toFixed(2)
@@ -17,12 +21,57 @@ export function playerFormatTileCoordinate(tile: number): string {
 const MOVEMENT_STATE_LABELS: Record<PlayerMovementState, string> = {
   falling: "Falling",
   idle: "Idle",
+  landing: "Landing",
   rolling: "Rolling",
   settling: "Settling",
 }
 
+const GROUND_SUPPORT_LABELS: Record<PlayerGroundSupportState, string> = {
+  falling: "Falling",
+  grounded: "Grounded",
+  landing: "Landing",
+  unsupported: "Unsupported",
+}
+
 export function playerFormatMovementState(state: PlayerMovementState): string {
   return MOVEMENT_STATE_LABELS[state]
+}
+
+export function playerFormatGroundSupportState(
+  state: PlayerGroundSupportState
+): string {
+  return GROUND_SUPPORT_LABELS[state]
+}
+
+export function playerFormatGravityMetersPerSecondSquared(): string {
+  return `${PHYSICS_WORLD.gravityMetersPerSecondSquared.toFixed(2)} m/s² (Rapier)`
+}
+
+export function playerFormatVerticalVelocity(metersPerSecond: number): string {
+  return `${metersPerSecond.toFixed(2)} m/s`
+}
+
+export function playerFormatFallDistanceMeters(
+  fallStartCenterYMeters: number | null,
+  positionY: number
+): string {
+  if (fallStartCenterYMeters === null) {
+    return "—"
+  }
+  return `${Math.max(0, fallStartCenterYMeters - positionY).toFixed(2)} m`
+}
+
+export function playerFormatLandingDiagnostic(
+  diagnostic: {
+    supportTopYMeters: number
+    verticalSpeedMetersPerSecond: number
+    fallDistanceMeters: number
+  } | null
+): string {
+  if (!diagnostic) {
+    return "—"
+  }
+  return `Y ${diagnostic.supportTopYMeters.toFixed(2)} m · vy ${diagnostic.verticalSpeedMetersPerSecond.toFixed(2)} m/s · drop ${diagnostic.fallDistanceMeters.toFixed(2)} m`
 }
 
 export function playerFormatRollValidationAccepted(accepted: boolean): string {
@@ -78,7 +127,9 @@ export function playerFormatSpawnRecoveryStatus(status: string | null): string {
   }
   const labels: Record<string, string> = {
     applied: "Recovered to spawn",
+    "deferred-fall": "Falling (no teleport)",
     "no-valid-tile": "No valid spawn",
+    "out-of-world": "Out-of-world respawn",
     "skipped-active-roll": "Skipped (rolling)",
   }
   return labels[status] ?? status

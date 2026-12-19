@@ -13,6 +13,8 @@ export { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch
 export { usePlayerWorldSessionInit } from "@modules/player/hooks/player-use-world-session-init"
 export { PLAYER_WORLD } from "@modules/player/player.constants"
 export type {
+  PlayerGroundSupportState,
+  PlayerLandingDiagnostic,
   PlayerMovementState,
   PlayerOrientationQuaternion,
   PlayerPosition,

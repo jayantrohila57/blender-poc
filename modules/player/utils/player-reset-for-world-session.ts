@@ -4,7 +4,9 @@ import { playerResetSpawnRecoveryDedupe } from "@modules/player/utils/player-app
 import { playerDirectionalInputClear } from "@modules/player/utils/player-directional-input"
 import { playerGamepadInputClear } from "@modules/player/utils/player-gamepad-input"
 import { playerKinematicsResetSample } from "@modules/player/utils/player-kinematics-sampler"
+import { playerClearLandingDiagnostic } from "@modules/player/utils/player-landing-diagnostics"
 import { playerResetIdleHoldSignature } from "@modules/player/utils/player-physics-idle-hold"
+import { playerPhysicsResetLandingSteps } from "@modules/player/utils/player-physics-vertical-step"
 import { playerClearRollValidationDiagnostics } from "@modules/player/utils/player-roll-validation-diagnostics"
 import { playerClearSpawnRecoveryDiagnostic } from "@modules/player/utils/player-spawn-recovery-diagnostics"
 import { playerTouchInputClear } from "@modules/player/utils/player-touch-input"
@@ -18,6 +20,10 @@ export function playerResetForWorldSession(): void {
     isRolling: false,
     speedMetersPerSecond: 0,
     movementState: "idle",
+    groundSupportState: "grounded",
+    supportTopYMeters: null,
+    verticalVelocityMetersPerSecond: 0,
+    fallStartCenterYMeters: null,
   })
   playerDirectionalInputClear()
   playerTouchInputClear()
@@ -26,5 +32,7 @@ export function playerResetForWorldSession(): void {
   playerResetIdleHoldSignature()
   playerClearRollValidationDiagnostics()
   playerClearSpawnRecoveryDiagnostic()
+  playerClearLandingDiagnostic()
+  playerPhysicsResetLandingSteps()
   playerResetSpawnRecoveryDedupe()
 }

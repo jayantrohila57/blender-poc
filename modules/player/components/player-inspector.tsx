@@ -14,6 +14,10 @@ import { usePlayerStore } from "@modules/player/stores/player-store"
 import {
   playerFormatAxisMeters,
   playerFormatDurationMs,
+  playerFormatFallDistanceMeters,
+  playerFormatGravityMetersPerSecondSquared,
+  playerFormatGroundSupportState,
+  playerFormatLandingDiagnostic,
   playerFormatMovementState,
   playerFormatRollValidationAccepted,
   playerFormatRollValidationReason,
@@ -23,7 +27,12 @@ import {
   playerFormatTileCoordinate,
   playerFormatTileRestingSupported,
   playerFormatTraversalEligible,
+  playerFormatVerticalVelocity,
 } from "@modules/player/utils/player-format-inspector"
+import {
+  playerPeekLandingDiagnostic,
+  playerSubscribeLandingDiagnostics,
+} from "@modules/player/utils/player-landing-diagnostics"
 import { playerReadIsometricWasdMapping } from "@modules/player/utils/player-read-isometric-wasd-mapping"
 import { playerReadTraversalInspectorSnapshot } from "@modules/player/utils/player-read-traversal-inspector-snapshot"
 import {
@@ -44,6 +53,7 @@ const PLAYER_INSPECTOR_SECTIONS = [
   "tile",
   "position",
   "movement",
+  "gravity",
   "traversal",
   "roll-validation",
   "spawn-recovery",
@@ -60,6 +70,14 @@ export function PlayerInspector() {
     (state) => state.speedMetersPerSecond
   )
   const movementState = usePlayerStore((state) => state.movementState)
+  const groundSupportState = usePlayerStore((state) => state.groundSupportState)
+  const supportTopYMeters = usePlayerStore((state) => state.supportTopYMeters)
+  const verticalVelocityMetersPerSecond = usePlayerStore(
+    (state) => state.verticalVelocityMetersPerSecond
+  )
+  const fallStartCenterYMeters = usePlayerStore(
+    (state) => state.fallStartCenterYMeters
+  )
   const wasd = playerReadIsometricWasdMapping()
 
   useSyncExternalStore(
@@ -78,6 +96,12 @@ export function PlayerInspector() {
     playerSubscribeSpawnRecoveryDiagnostics,
     playerPeekSpawnRecoveryDiagnostic,
     playerPeekSpawnRecoveryDiagnostic
+  )
+
+  const landingDiagnostic = useSyncExternalStore(
+    playerSubscribeLandingDiagnostics,
+    playerPeekLandingDiagnostic,
+    playerPeekLandingDiagnostic
   )
 
   const traversal = playerReadTraversalInspectorSnapshot({
@@ -147,6 +171,42 @@ export function PlayerInspector() {
               {
                 label: "State",
                 value: playerFormatMovementState(movementState),
+              },
+            ]}
+          />
+        </InspectorAccordionSection>
+
+        <InspectorAccordionSection title="Gravity / support" value="gravity">
+          <InspectorPropertyGrid
+            items={[
+              {
+                label: "Gravity",
+                value: playerFormatGravityMetersPerSecondSquared(),
+              },
+              {
+                label: "Ground support",
+                value: playerFormatGroundSupportState(groundSupportState),
+              },
+              {
+                label: "Support top Y",
+                value: playerFormatSupportTopYMeters(supportTopYMeters),
+              },
+              {
+                label: "Vertical velocity",
+                value: playerFormatVerticalVelocity(
+                  verticalVelocityMetersPerSecond
+                ),
+              },
+              {
+                label: "Fall distance",
+                value: playerFormatFallDistanceMeters(
+                  fallStartCenterYMeters,
+                  position.y
+                ),
+              },
+              {
+                label: "Last landing",
+                value: playerFormatLandingDiagnostic(landingDiagnostic),
               },
             ]}
           />
