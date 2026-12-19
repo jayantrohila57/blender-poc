@@ -1,9 +1,13 @@
+import { useGameplayPlayerAttributes } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import {
   gameplayApplyDoorState,
   gameplayPeekEntities,
 } from "@modules/gameplay/utils/gameplay-entity-session"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
 import { gameplayInteractSwitchTile } from "@modules/gameplay/utils/gameplay-interact-switch"
+import { gameplayObjectivesOnCollectiblesChanged } from "@modules/gameplay/utils/gameplay-objectives"
+import { gameplayAttributesModifyElement } from "@modules/gameplay/utils/gameplay-player-attributes-api"
+import { gameplayPeekActiveScenarioId } from "@modules/gameplay/utils/gameplay-scenario-attribute-session"
 import { gameplayFloorBlockAt } from "@modules/gameplay/utils/gameplay-tile-blocks"
 import { interactionsFacingTile } from "@modules/interactions/utils/interactions-facing-tile"
 import type { PlayerFrame } from "@modules/player/player.types"
@@ -36,7 +40,15 @@ function gameplayInteractCollectible(
   }
   session.volume.removeBlock(cell)
   resourcesAdjust({ collectibles: 1 })
-  gameplayPublish({ kind: "objective.completed", detail: "collectible" })
+  if (gameplayPeekActiveScenarioId() === "objects-collectibles") {
+    const fire = useGameplayPlayerAttributes.getState().elements.fire
+    gameplayAttributesModifyElement(
+      "fire",
+      { points: fire.points + 1 },
+      "collectible"
+    )
+  }
+  gameplayObjectivesOnCollectiblesChanged()
 }
 
 export function gameplayHandleInteractAt(

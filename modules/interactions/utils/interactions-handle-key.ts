@@ -1,4 +1,8 @@
 import { gameplayHandleInteractAt } from "@modules/gameplay/utils/gameplay-interact"
+import {
+  gameplayInteractionWithEnergyCost,
+  gameplayPlaceBlockEnergyActionId,
+} from "@modules/gameplay/utils/gameplay-interaction-energy"
 import { interactionsTryPullCrate } from "@modules/interactions/utils/interactions-pull-crate"
 import { interactionsTryPushCrate } from "@modules/interactions/utils/interactions-push-crate"
 import {
@@ -33,10 +37,19 @@ function interactionsTryBreakOrPush(
   caps: ReadonlySet<string>,
   shiftKey: boolean
 ): void {
-  const broke = interactionsTryRemoveBlock(session, frame, direction)
+  const broke = gameplayInteractionWithEnergyCost("breakBlock", () =>
+    interactionsTryRemoveBlock(session, frame, direction)
+  )
   if (broke.ok || !caps.has("interaction-push")) return
-  if (shiftKey) interactionsTryPullCrate(session, frame, direction)
-  else interactionsTryPushCrate(session, frame, direction)
+  if (shiftKey) {
+    gameplayInteractionWithEnergyCost("pullCrate", () =>
+      interactionsTryPullCrate(session, frame, direction)
+    )
+  } else {
+    gameplayInteractionWithEnergyCost("pushCrate", () =>
+      interactionsTryPushCrate(session, frame, direction)
+    )
+  }
 }
 
 export function interactionsHandleKey(
@@ -54,7 +67,9 @@ export function interactionsHandleKey(
     if (use.ok) gameplayHandleInteractAt(session, frame, direction, use.detail)
   }
   if (caps.has("interaction-place") && code === "KeyF") {
-    interactionsTryPlaceBlock(session, frame, direction, VOXEL_BLOCK.WOOD)
+    gameplayInteractionWithEnergyCost(gameplayPlaceBlockEnergyActionId(), () =>
+      interactionsTryPlaceBlock(session, frame, direction, VOXEL_BLOCK.WOOD)
+    )
   }
   if (caps.has("interaction-break") && code === "KeyE") {
     interactionsTryBreakOrPush(session, frame, direction, caps, shiftKey)

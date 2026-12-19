@@ -33,7 +33,8 @@ Configuration defaults: `MAP_CONFIGURATION_DEFAULT` (coverage 20×20, grid opaci
 
 ## Rendering
 
-- Coverage presets: **20×20** or **40×40** tiles centered on the player (or panned centre on the expanded map).
+- **Coverage mode**: **20×20** or **40×40** tiles centered on the player (minimap uses map UI prefs; expanded map can pan).
+- **Fit mode**: world-centered viewport from `WorldPlayableTileBounds` via `mapViewportFitFromPlayableBounds` (odd tile span, padding, adaptive `pixelsPerTile`); recomputed each render when session/bounds/volume revision change.
 - Terrain colours from `worldResolveBlockInstanceAppearance` / voxel material `surfaceColor`.
 - Kinds: `solid`, `water`, `path` (wood), `void`, `unloaded` (chunk not loaded), `gap` (stacked surfaces).
 - Elevation shading darkens/lightens relative to the player tile height.

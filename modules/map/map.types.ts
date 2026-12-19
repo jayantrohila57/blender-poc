@@ -1,7 +1,8 @@
 import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 
-export type MapCoverageSize = 20 | 40
+/** Tile span along one edge (odd); presets 20 and 40 for player-centered modes. */
+export type MapCoverageSize = number
 
 export type MapTerrainKind =
   | "solid"

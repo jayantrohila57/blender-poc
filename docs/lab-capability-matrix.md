@@ -1,20 +1,20 @@
 # Lab capability matrix (36 scenarios)
 
-Baseline: `4101b69`. Player attributes: `5ba3c4a+`; scenario profiles + map visuals: latest `main`.
+Baseline: `685d468`. Integration pass: reward dedup, collect objectives, interaction EP, swim policy, map fit, terrain edges, elemental profile demos.
 
 | Capability | Scenarios | Module(s) | Runnable | Manual | Limitations |
 |------------|-----------|-----------|----------|--------|-------------|
 | Player roll / endurance | flat rolling, rapid turns, friction strips | `player` | yes | partial | Rapid-input pending no longer dropped during blocked rolls |
 | Jump / gaps / stairs | gap, jumping-steps | `player`, `voxel` | yes | prior pass | — |
 | Gravity / void | ledge, void-recovery, gravity zones | `player`, `gameplay` | yes | pending ext | Tile-based gravity zones |
-| Swim / currents | water-swim, water currents | `player`, `voxel` | yes | pending ext | Current from block `gameplay.current` |
+| Swim / currents | water-swim, water currents | `player`, `voxel`, `gameplay` | yes | partial | Upstroke requires paid `swimBurst`; hold-jump alone does not bypass EP |
 | Hazards / death | hazards course, falling hazards | `gameplay` | yes | pending | Lethal health → `player.death` + respawn |
-| Objectives | destination, challenge | `gameplay` | yes | pending | — |
+| Objectives | destination, collectibles, challenge | `gameplay` | yes | partial | Collect-all tied to resource counter; destination/checkpoint manual spot-check |
 | Session lifecycle | lifecycle-session-replace | `world`, `lab` | yes | pending | Install after publish |
-| Block place / break | place platform, excavation, bridge, trail, edit | `interactions`, `world` | yes | pending | E break/use, F place wood |
-| Push crates | push-pull | `interactions` | yes | pending | One tile per push |
+| Block place / break | place platform, excavation, bridge, trail, edit | `interactions`, `gameplay` | yes | partial | EP on successful E/F; bridge uses `constructBlock` cost |
+| Push crates | push-pull | `interactions`, `gameplay` | yes | partial | EP on successful push/pull |
 | Switches / doors / plates | switches-doors, pressure plates | `gameplay` entities | yes | pending | Voxel door toggle |
-| Collectibles / resources | collectibles, challenge | `resources`, `gameplay` | yes | pending | Minimal counter store |
+| Collectibles / resources | collectibles, challenge | `resources`, `gameplay` | yes | partial | 5 pickups → objective + scenario XP; fire points on pickup |
 | Moving surfaces | platforms, elevator | `gameplay` entities | yes | pending | Kinematic approx |
 | Chunk streaming | chunk streaming, million storage | `world` chunk window | yes | pending | Horizontal radius |
 | World persist | edit persistence | `world` serialize API | yes | pending | JSON session document |
@@ -30,7 +30,7 @@ Baseline: `4101b69`. Player attributes: `5ba3c4a+`; scenario profiles + map visu
 
 ## Map Manager boundary
 
-Minimap fills its square container via `ResizeObserver` + `mapPixelsPerTileForBoxSize`. **Terrain-edge** styling (not empty-space grid), hazard/water/gap tints, shaped markers, compact **N/E/S/W** cardinals. **Fit** mode frames small playfields (`viewportMode: fit` in map UI prefs). Debug grid/camera/labels off by default (`showDebugOverlays`). Coverage **20²** / **40²** when not in fit mode.
+Minimap fills its square container via `ResizeObserver` + `mapPixelsPerTileForBoxSize`. **Terrain-edge** styling uses kind/material/elevation boundaries; hazard/water/gap tints; shaped markers; compact **N/E/S/W** cardinals. **Fit** mode (`viewportMode: fit`) world-centers on playable bounds with adaptive odd tile span + padding (`mapViewportFitFromPlayableBounds`). **Coverage** mode keeps player-centered **20²** / **40²** presets. Debug grid/camera/labels off by default (`showDebugOverlays`).
 
 ## Scenario attribute profiles (36/36)
 
@@ -70,11 +70,13 @@ Applied on each scenario load via `labScenarioAttributeProfile` → `gameplayApp
 
 | Capability | Module(s) | Runnable | Manual | Notes |
 |------------|-----------|----------|--------|-------|
-| HP / EP / MP pools + HUD | `gameplay` | yes | verified | `GameplayPlayerHud` + inspector |
-| Jump EP gate | `player`, `gameplay` | yes | verified | Commit on jump start; scenario cost overrides |
-| Swim upstroke EP | `player`, `gameplay` | yes | partial | `swimBurst` on vy≤0 upstroke only |
-| Exhaustion recovery | `gameplay` | yes | partial | EP regen at 40% while exhausted (not hard zero) |
-| Status effects (core) | `gameplay` | yes | partial | Registry: exhausted, slowed, regen ticks |
-| Secondary properties → tuning | `gameplay`, `player` | yes | partial | `gameplayApplyPlayerTuningFromAttributes` |
-| Session reset policies | `gameplay`, `lab` | yes | partial | Lab full reset; world replace keeps XP/SP/elements |
+| HP / EP / MP pools + HUD | `gameplay` | yes | partial | Bars render; full mobile layout not re-checked this pass |
+| Jump EP gate | `player`, `gameplay` | yes | partial | Implemented; gap scenario smoke only |
+| Swim upstroke EP | `player`, `gameplay` | yes | partial | Paid burst + `upstrokeAuthorized`; no free hold-jump climb |
+| Interaction EP | `interactions`, `gameplay` | yes | partial | place/break/push/pull/construct on success only |
+| Exhaustion recovery | `gameplay` | yes | pending | 40% EP regen while exhausted — needs deliberate drain test |
+| Status effects (core) | `gameplay` | yes | pending | slowed on hazards scenario; exhaustive ticks not exercised |
+| Secondary properties → tuning | `gameplay`, `player` | yes | partial | Sync path exists; not A/B verified per scenario |
+| Elemental points / affinity | `gameplay`, `lab` | yes | partial | Profile patches on swim/water/gravity/collectibles |
+| Session reset policies | `gameplay`, `lab` | yes | partial | API wired; lifecycle scenario not fully walked |
 | Player state document v1 | `gameplay` | yes | not persisted | Serialize/restore API only (no cloud) |

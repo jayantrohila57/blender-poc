@@ -116,14 +116,24 @@ function mapPaintTerrain(
   }
 }
 
+function edgeElevation(cell: MapCellSample): number {
+  return cell.elevationYMeters ?? 0
+}
+
 function shouldDrawTerrainEdge(
-  cellKind: MapTerrainKind,
-  neighborKind: MapTerrainKind
+  cell: MapCellSample,
+  neighbor: MapCellSample
 ): boolean {
-  return (
-    neighborKind !== cellKind ||
-    (walkableKind(cellKind) && !walkableKind(neighborKind))
+  if (cell.kind === "void" || cell.kind === "unloaded") return false
+  if (neighbor.kind === "void" || neighbor.kind === "unloaded") return true
+  if (cell.kind !== neighbor.kind) return true
+  if (cell.topBlockId !== neighbor.topBlockId) return true
+  if (
+    Math.abs(edgeElevation(cell) - edgeElevation(neighbor)) >
+    VOXEL_UNIT.cubeFootprintMeters * 0.2
   )
+    return true
+  return walkableKind(cell.kind) !== walkableKind(neighbor.kind)
 }
 
 function strokeVerticalEdge(
@@ -174,10 +184,10 @@ function mapPaintTerrainEdges(
       const east = getCell(tile.tileX + 1, tile.tileZ)
       const south = getCell(tile.tileX, tile.tileZ + 1)
 
-      if (shouldDrawTerrainEdge(cell.kind, east.kind)) {
+      if (shouldDrawTerrainEdge(cell, east)) {
         strokeVerticalEdge(ctx, x, y, tilePx)
       }
-      if (shouldDrawTerrainEdge(cell.kind, south.kind)) {
+      if (shouldDrawTerrainEdge(cell, south)) {
         strokeHorizontalEdge(ctx, x, y, tilePx)
       }
     }

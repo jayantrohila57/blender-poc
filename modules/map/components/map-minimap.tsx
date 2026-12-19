@@ -8,8 +8,8 @@ import { MAP_CONFIGURATION_DEFAULT } from "@modules/map/map.constants"
 import type { MapCoverageSize } from "@modules/map/map.types"
 import { useMapManager } from "@modules/map/stores/map-manager-context"
 import {
-  mapCoverageForPlayableBounds,
   mapPixelsPerTileForBoxSize,
+  mapViewportFitFromPlayableBounds,
 } from "@modules/map/utils/map-coordinates"
 import { worldPeekGameSession } from "@modules/world"
 import { cn } from "@workspace/ui/lib/utils"
@@ -39,11 +39,16 @@ export function MapMinimap({
   const prefs = useMapUiPreferences()
 
   const effectiveCoverage = useMemo(() => {
-    if (prefs.viewportMode !== "fit") return coverage
-    const session = worldPeekGameSession()
-    if (!session) return coverage
-    return mapCoverageForPlayableBounds(session.bounds)
-  }, [coverage, prefs.viewportMode])
+    if (prefs.viewportMode === "fit") {
+      const session = worldPeekGameSession()
+      if (session)
+        return mapViewportFitFromPlayableBounds(
+          session.bounds,
+          boxPx > 0 ? boxPx : 168
+        ).coverage
+    }
+    return prefs.viewportMode === "coverage" ? prefs.coverage : coverage
+  }, [boxPx, coverage, prefs.coverage, prefs.viewportMode])
 
   useEffect(() => {
     manager.patchConfiguration({
@@ -82,22 +87,49 @@ export function MapMinimap({
 
   const viewport = useMemo(() => {
     const current = manager.getViewport()
-    return {
+    const base = {
       ...current,
       coverage: effectiveCoverage,
-      followPlayer: true,
       pixelsPerTile,
     }
-  }, [effectiveCoverage, manager, pixelsPerTile])
+    if (prefs.viewportMode === "fit") {
+      const session = worldPeekGameSession()
+      if (session) {
+        return {
+          ...base,
+          ...mapViewportFitFromPlayableBounds(
+            session.bounds,
+            boxPx > 0 ? boxPx : 168
+          ),
+        }
+      }
+    }
+    return { ...base, followPlayer: true as const }
+  }, [boxPx, effectiveCoverage, manager, pixelsPerTile, prefs.viewportMode])
 
   const diagnostics = useMapRenderLoop({
     canvasRef,
-    buildRequest: () => ({
-      viewport,
-      player,
-      cameraViewport,
-      selectedMarkerId: null,
-    }),
+    buildRequest: () => {
+      let vp = viewport
+      if (prefs.viewportMode === "fit") {
+        const session = worldPeekGameSession()
+        if (session) {
+          vp = {
+            ...viewport,
+            ...mapViewportFitFromPlayableBounds(
+              session.bounds,
+              boxPx > 0 ? boxPx : 168
+            ),
+          }
+        }
+      }
+      return {
+        viewport: vp,
+        player,
+        cameraViewport,
+        selectedMarkerId: null,
+      }
+    },
   })
 
   return (

@@ -38,13 +38,15 @@ export type GameplayEvent = Readonly<{
   amount?: number
 }>
 
-export type GameplayObjectiveKind = "reach_tile" | "visit_checkpoint"
+export type GameplayObjectiveKind =
+  "reach_tile" | "visit_checkpoint" | "collect_resources"
 
 export type GameplayObjectiveDefinition = Readonly<{
   id: string
   kind: GameplayObjectiveKind
   title: string
-  tile: VoxelTileCoord
+  tile?: VoxelTileCoord
+  collectTarget?: number
 }>
 
 export type GameplayObjectiveState = Readonly<{

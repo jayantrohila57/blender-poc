@@ -31,6 +31,7 @@ const BY_SCENARIO_ID: Readonly<
     energyCosts: { swimBurst: 4 },
     propertiesBase: { movementSpeed: 0.95 },
     regen: { epPerSecond: 10 },
+    elementPatches: [{ elementId: "water", points: 6, affinity: 0.12 }],
   },
   "terrain-hills": DEFAULT,
   "performance-metrics-hud": DEFAULT,
@@ -48,18 +49,21 @@ const BY_SCENARIO_ID: Readonly<
   "interaction-place-platform": {
     ep: { max: 60, current: 60 },
     propertiesBase: { interactionRange: 1.2 },
+    energyCosts: { placeBlock: 3 },
   },
   "interaction-excavation": {
     ep: { max: 55, current: 55 },
     propertiesBase: { strength: 1.15 },
+    energyCosts: { breakBlock: 2 },
   },
   "interaction-push-pull": {
     propertiesBase: { pushCapacity: 1.25, pullCapacity: 1.1, strength: 1.2 },
-    energyCosts: { jump: 0 },
+    energyCosts: { jump: 0, pushCrate: 4, pullCrate: 4 },
   },
   "interaction-bridge-build": {
     ep: { max: 65, current: 65 },
     propertiesBase: { carryCapacity: 1.1 },
+    energyCosts: { constructBlock: 5 },
   },
   "interaction-trail-clear": DEFAULT,
   "objects-switches-doors": DEFAULT,
@@ -68,15 +72,18 @@ const BY_SCENARIO_ID: Readonly<
   "objects-elevator": DEFAULT,
   "objects-collectibles": {
     completionRewards: [{ rewardId: "collect-all", xp: 25 }],
+    elementPatches: [{ elementId: "fire", points: 2, affinity: 0.08 }],
   },
   "physics-surface-friction": DEFAULT,
   "physics-gravity-zones": {
     propertiesBase: { mass: 1.05 },
     hp: { max: 10, current: 10 },
+    elementPatches: [{ elementId: "earth", points: 10, affinity: 0.1 }],
   },
   "physics-water-currents": {
     ep: { max: 75, current: 40 },
     energyCosts: { swimBurst: 5 },
+    elementPatches: [{ elementId: "water", points: 4, affinity: 0.15 }],
   },
   "physics-destructible-support": {
     hp: { max: 10, current: 10 },

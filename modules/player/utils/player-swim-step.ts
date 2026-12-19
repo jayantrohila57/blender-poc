@@ -47,6 +47,7 @@ export function playerBeginSwim(
       phase: "swimming",
       tuning,
       vy,
+      upstrokeAuthorized: false,
       direction: null,
       segment: null,
     },
@@ -213,12 +214,17 @@ export function playerAdvanceSwim(
   if (!playerShouldSwim(immersion)) return exitSwim(world, frame, swim.tuning)
 
   let swimState = swim
+  if (!input.jump && swim.upstrokeAuthorized) {
+    swimState = { ...swim, upstrokeAuthorized: false }
+  }
   if (input.jump && swim.vy <= 0) {
     if (playerTryCommitResourceAction("swimBurst")) {
-      swimState = { ...swim, vy: swim.tuning.swimUpSpeed }
+      swimState = {
+        ...swimState,
+        vy: swim.tuning.swimUpSpeed,
+        upstrokeAuthorized: true,
+      }
     }
-  } else if (input.jump) {
-    swimState = { ...swim, vy: swim.tuning.swimUpSpeed }
   }
   let next: PlayerFrame = { ...frame, motion: swimState }
 
@@ -227,9 +233,10 @@ export function playerAdvanceSwim(
     next = planSwimEdge(world, next, swimState, immersion, steer)
 
   swimState = next.motion as PlayerSwim
+  const rising = Boolean(input.jump && swimState.upstrokeAuthorized)
   next = swimState.segment
-    ? advanceSwimEdge(world, next, swimState, immersion, input.rising ?? false)
-    : clampVertical(world, next, swimState, immersion, input.rising ?? false)
+    ? advanceSwimEdge(world, next, swimState, immersion, rising)
+    : clampVertical(world, next, swimState, immersion, rising)
   next = applyCurrent(next, swim.tuning, immersion)
 
   const feet = next.position.y - half

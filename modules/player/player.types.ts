@@ -27,6 +27,8 @@ export type PlayerSwim = {
   phase: "swimming"
   tuning: PlayerTuning
   vy: number
+  /** True after a paid swimBurst upstroke until jump is released. */
+  upstrokeAuthorized?: boolean
   direction: PlayerInputDirection | null
   segment: PlayerEdge | null
 }

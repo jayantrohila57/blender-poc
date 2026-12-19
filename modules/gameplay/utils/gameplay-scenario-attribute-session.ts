@@ -97,19 +97,20 @@ export function gameplayScenarioOnObjectiveCompleted(
   objectiveId: string
 ): void {
   if (!completionRewards?.length) return
+  const prefix = `${activeScenarioId ?? "lab"}:${objectiveId}`
   for (const reward of completionRewards) {
     if (reward.rewardId !== objectiveId) continue
     if (reward.xp) {
       gameplayAttributesGrantXp(
         reward.xp,
-        `${activeScenarioId ?? "lab"}:${reward.rewardId}`,
+        `${prefix}:xp`,
         `scenario:${objectiveId}`
       )
     }
     if (reward.soulPoints) {
       gameplayAttributesGrantSoulPoints(
         reward.soulPoints,
-        `${activeScenarioId ?? "lab"}:${reward.rewardId}`,
+        `${prefix}:soul`,
         `scenario:${objectiveId}`
       )
     }

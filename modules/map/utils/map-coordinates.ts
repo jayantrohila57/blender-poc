@@ -57,13 +57,52 @@ export function mapPixelsPerTileForBoxSize(
   return Math.max(4, Math.floor(boxPx / span))
 }
 
-/** Pick 20² or 40² to frame small lab playfields when fit mode is on. */
+export const MAP_FIT_PADDING_TILES = 1
+
+export function mapCenterTileForPlayableBounds(
+  bounds: WorldPlayableTileBounds
+): VoxelTileCoord {
+  return {
+    tileX: Math.floor((bounds.minTileX + bounds.maxTileX) / 2),
+    tileZ: Math.floor((bounds.minTileZ + bounds.maxTileZ) / 2),
+  }
+}
+
+/** Odd tile span that fits playable bounds with padding (world-centered fit mode). */
+export function mapCoverageSpanForPlayableBounds(
+  bounds: WorldPlayableTileBounds,
+  paddingTiles = MAP_FIT_PADDING_TILES
+): number {
+  const spanX = bounds.maxTileX - bounds.minTileX + 1
+  const spanZ = bounds.maxTileZ - bounds.minTileZ + 1
+  let span = Math.max(spanX, spanZ) + paddingTiles * 2
+  if (span % 2 === 0) span += 1
+  return Math.max(3, span)
+}
+
+export function mapViewportFitFromPlayableBounds(
+  bounds: WorldPlayableTileBounds,
+  boxPx: number
+): Readonly<{
+  centerTile: VoxelTileCoord
+  coverage: number
+  pixelsPerTile: number
+  followPlayer: false
+}> {
+  const coverage = mapCoverageSpanForPlayableBounds(bounds)
+  return {
+    centerTile: mapCenterTileForPlayableBounds(bounds),
+    coverage,
+    pixelsPerTile: mapPixelsPerTileForBoxSize(boxPx, coverage),
+    followPlayer: false,
+  }
+}
+
+/** @deprecated Prefer mapCoverageSpanForPlayableBounds for fit mode. */
 export function mapCoverageForPlayableBounds(
   bounds: WorldPlayableTileBounds
 ): MapCoverageSize {
-  const spanX = bounds.maxTileX - bounds.minTileX + 1
-  const spanZ = bounds.maxTileZ - bounds.minTileZ + 1
-  const span = Math.max(spanX, spanZ) + 2
+  const span = mapCoverageSpanForPlayableBounds(bounds)
   return span > 22 ? 40 : 20
 }
 

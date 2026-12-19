@@ -28,6 +28,11 @@ export const GAMEPLAY_REGEN_DEFAULT: GameplayRegenConfig = {
 export const GAMEPLAY_ENERGY_ACTION_COSTS = {
   jump: 8,
   swimBurst: 5,
+  placeBlock: 3,
+  constructBlock: 5,
+  breakBlock: 2,
+  pushCrate: 4,
+  pullCrate: 4,
 } as const
 
 export type GameplayEnergyActionId = keyof typeof GAMEPLAY_ENERGY_ACTION_COSTS

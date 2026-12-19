@@ -748,6 +748,14 @@ export function labInstallExtScenarioGameplay(
       ])
       break
     case "objects-collectibles":
+      gameplayInstallObjectives([
+        {
+          id: "collect-all",
+          kind: "collect_resources",
+          title: "Collect every pickup",
+          collectTarget: 5,
+        },
+      ])
       break
     case "challenge-environmental-integration":
       entityInstall(generation, [
