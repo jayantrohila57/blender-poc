@@ -1,6 +1,6 @@
 # Lab capability matrix (36 scenarios)
 
-Baseline: `4101b69`. Expansion milestone: see latest `main` commit.
+Baseline: `4101b69`. Player attributes + map sizing: `3a358ac`+ (see latest `main`).
 
 | Capability | Scenarios | Module(s) | Runnable | Manual | Limitations |
 |------------|-----------|-----------|----------|--------|-------------|
@@ -30,4 +30,15 @@ Baseline: `4101b69`. Expansion milestone: see latest `main` commit.
 
 ## Map Manager boundary
 
-No changes under `modules/map` or `/lab/map`. World/player/session public APIs preserved; gameplay markers remain data-only (`DESTINATION`, `CHECKPOINT`, etc.).
+Minimap fills its square container via `ResizeObserver` + `mapPixelsPerTileForBoxSize` (`modules/map`). Coverage **20²** / **40²** toggles in `MapViewportOverlay`. Gameplay markers remain data-only (`DESTINATION`, `CHECKPOINT`, etc.).
+
+## Player attributes (post-`3a358ac`)
+
+| Capability | Module(s) | Runnable | Manual | Notes |
+|------------|-----------|----------|--------|-------|
+| HP / EP / MP pools + HUD | `gameplay` | yes | verified | `GameplayPlayerHud` + inspector |
+| Jump EP gate | `player`, `gameplay` | yes | verified | Commit on jump start; roll free |
+| Status effects (core) | `gameplay` | yes | partial | Registry: exhausted, slowed, regen ticks |
+| Secondary properties → tuning | `gameplay`, `player` | yes | partial | `gameplayApplyPlayerTuningFromAttributes` |
+| Session reset policies | `gameplay`, `lab` | yes | partial | Lab full reset; world replace keeps XP/SP/elements |
+| Player state document v1 | `gameplay` | yes | not persisted | Serialize/restore API only (no cloud) |

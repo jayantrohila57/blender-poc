@@ -1,5 +1,6 @@
 export type LabPublishResult = { ok: true } | { ok: false; reason: string }
 
+import { gameplayQueuePlayerResetPolicy } from "@modules/gameplay"
 import { labBuildMillionSparseLayout } from "@modules/lab/utils/lab-build-million-layout"
 import type { LabVolumeLayout } from "@modules/lab/utils/lab-scenario-helpers"
 import type { LabScenarioVolumeId } from "@modules/lab/utils/lab-scenario-volumes"
@@ -10,6 +11,7 @@ import {
 import { worldAttemptAtomicSessionReplacement } from "@modules/world"
 
 function publishLayout(layout: LabVolumeLayout): LabPublishResult {
+  gameplayQueuePlayerResetPolicy("lab_deterministic")
   const result = worldAttemptAtomicSessionReplacement({
     kind: "volume",
     volume: layout.volume,

@@ -63,6 +63,8 @@ Configuration defaults: `MAP_CONFIGURATION_DEFAULT` (coverage 20×20, grid opaci
 
 `LabViewport` composes `MapManagerProvider`, `MapGameplayViewportShell` (session + world marker sync), and `MapViewportOverlay` (top-right minimap, compass, expand, visibility, 20²/40²). Preferences persist under `cube.map.ui.preferences`.
 
+**Minimap sizing:** `MapMinimap` measures its square container (`aspect-square`, clamp width in overlay) with `ResizeObserver`, then sets `pixelsPerTile` via `mapPixelsPerTileForBoxSize(boxPx, coverage)` so the full coverage footprint fills the canvas at both 20 and 40 tile presets. Canvas backing store is updated in `map-manager` render using device pixel ratio.
+
 ## Map Lab
 
 Route: **`/lab/map`** (`apps/web/app/lab/map/`). Does not modify `modules/lab/lab-scenario-registry.ts`.

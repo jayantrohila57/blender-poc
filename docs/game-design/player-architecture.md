@@ -1,6 +1,6 @@
 # Player Manager architecture
 
-**Status:** **Partially implemented** on `modules/gameplay` (2025-12-19). Central store: `useGameplayPlayerAttributes`; public API: `gameplayAttributes*` in `gameplay-player-attributes-api.ts`. Dedicated `modules/player-progression` / `modules/abilities` remain future extractions.
+**Status:** **Partially implemented** on `modules/gameplay` (2025-12-19+). Central store: `useGameplayPlayerAttributes`; resolved snapshot: `gameplayAttributesPeekSnapshot()`. Resource actions: `gameplayAttributesCanPerformEnergyAction` / `gameplayAttributesCommitEnergyAction` with player bridge `playerTryCommitResourceAction`. Tuning sync: `gameplayApplyPlayerTuningFromAttributes`. Reset policies: `gameplayQueuePlayerResetPolicy`. Persistence contract: `GameplayPlayerStateDocumentV1` (`gameplaySerializePlayerStateDocument`). Dedicated `modules/player-progression` / `modules/abilities` remain future extractions.
 
 ## Principles
 

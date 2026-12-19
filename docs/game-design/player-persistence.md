@@ -1,6 +1,6 @@
 # Persistence and lifecycle
 
-**Status:** **Proposed** contracts; world session JSON exists partially (`world-serialize-session-document.ts`); player progression persistence **not implemented**.
+**Status:** **Partial** — `GameplayPlayerStateDocumentV1` serialize/restore in `modules/gameplay` (`gameplay-player-state-serialize.ts`). World session JSON exists (`world-serialize-session-document.ts`). Cloud / disk persistence **not implemented**.
 
 ## Lifecycle axes
 
@@ -45,9 +45,11 @@
 Mirror existing hooks:
 
 - `gameplayRuntimeReset(sessionGeneration)`
+- `gameplayPlayerAttributesApplyResetPolicy(generation, policy)` — `lab_deterministic` (full defaults) from Lab publish; default `world_session` keeps XP, Soul Points, elements, `propertiesBase`
 - `gameplayEventLogReset`
 - `gameplayResetTileProbe`
-- Future: `statusEffectManagerReset`, `abilityCooldownReset`, `elementalReactionQueueClear`
+- `gameplayResetPlayerStatusTicks`
+- Future: `abilityCooldownReset`, `elementalReactionQueueClear`
 
 ## Baseline behaviour
 

@@ -1,7 +1,5 @@
 import type { GameplayElementId } from "@modules/gameplay/gameplay-element-id.types"
 import type { GameplayElementProgress } from "@modules/gameplay/gameplay-element-registry"
-import type { GameplayEnergyActionId } from "@modules/gameplay/gameplay-player-attributes.constants"
-import { GAMEPLAY_ENERGY_ACTION_COSTS } from "@modules/gameplay/gameplay-player-attributes.constants"
 import type {
   GameplayAttributeModifier,
   GameplayPlayerAttributesSnapshot,
@@ -19,6 +17,7 @@ import {
   gameplayAttributesResolveSnapshot,
   gameplayLevelFromXp,
 } from "@modules/gameplay/utils/gameplay-player-attributes-resolve"
+import { gameplayApplyStatusEffect } from "@modules/gameplay/utils/gameplay-status-effect-apply"
 
 function clampResource(
   pool: GameplayResourcePool,
@@ -98,17 +97,31 @@ export function gameplayAttributesApplyDamage(
   if (amount <= 0) return false
   const state = useGameplayPlayerAttributes.getState()
   if (state.lifecycle === "dead") return false
-  const next = state.hp.current - amount
+  const resistance = Math.min(
+    0.9,
+    Math.max(
+      0,
+      gameplayAttributesResolveSnapshot(state).propertiesResolved
+        .physicalResistance
+    )
+  )
+  const mitigated = Math.max(0.1, amount * (1 - resistance))
+  const dealt = Math.max(1, Math.round(mitigated))
+  const next = state.hp.current - dealt
   useGameplayPlayerAttributes.setState({
     lastDamageAtMs: Date.now(),
     hp: clampResource(state.hp, next),
   })
-  publishResource("health.changed", reason, -amount)
-  gameplayPublish({ kind: "player.damaged", detail: reason, amount })
+  publishResource("health.changed", reason, -dealt)
+  gameplayPublish({ kind: "player.damaged", detail: reason, amount: dealt })
   if (next <= 0) {
     useGameplayPlayerAttributes.setState({
       lifecycle: "dead",
       hp: clampResource(state.hp, 0),
+      modifiers: [],
+      statusEffects: state.statusEffects.filter(
+        (entry) => entry.expiresAtMs === null
+      ),
     })
     gameplayPublish({ kind: "player.died", detail: reason })
     return true
@@ -329,31 +342,13 @@ function gameplayClearExhaustedIfRecovered(): void {
 export function gameplayAttributesAddStatusEffect(
   input: Readonly<{
     effectId: string
-    label: string
-    polarity: GameplayStatusEffectInstance["polarity"]
-    stacks: number
-    durationSeconds: number | null
+    label?: string
+    polarity?: GameplayStatusEffectInstance["polarity"]
+    stacks?: number
+    durationSeconds?: number | null
   }>
 ): void {
-  const state = useGameplayPlayerAttributes.getState()
-  const instanceId = `fx-${state.nextStatusInstanceId}`
-  const expiresAtMs =
-    input.durationSeconds === null
-      ? null
-      : Date.now() + input.durationSeconds * 1000
-  const instance: GameplayStatusEffectInstance = {
-    instanceId,
-    effectId: input.effectId,
-    label: input.label,
-    polarity: input.polarity,
-    stacks: Math.max(1, input.stacks),
-    expiresAtMs,
-  }
-  useGameplayPlayerAttributes.setState({
-    statusEffects: [...state.statusEffects, instance],
-    nextStatusInstanceId: state.nextStatusInstanceId + 1,
-  })
-  gameplayPublish({ kind: "status_effect.applied", detail: input.effectId })
+  gameplayApplyStatusEffect(input)
 }
 
 export function gameplayAttributesRemoveStatusEffect(effectId: string): void {
@@ -368,10 +363,16 @@ export function gameplayAttributesRemoveStatusEffect(effectId: string): void {
 
 export function gameplayAttributesReviveAfterRespawn(): void {
   const state = useGameplayPlayerAttributes.getState()
+  const statusEffects =
+    state.ep.current <= 0
+      ? state.statusEffects.filter((entry) => entry.effectId === "exhausted")
+      : []
   useGameplayPlayerAttributes.setState({
     lifecycle: "alive",
     hp: clampResource(state.hp, state.hp.max),
     lastDamageAtMs: null,
+    modifiers: [],
+    statusEffects,
   })
   gameplayPublish({ kind: "player.respawned", detail: "checkpoint" })
   publishResource("health.changed", "respawn", state.hp.max - state.hp.current)
@@ -386,20 +387,15 @@ export function gameplayAttributesResetToDefaults(): void {
   gameplayPublish({ kind: "session.reset", detail: "attributes-reset" })
 }
 
-export function gameplayTryConsumeEnergyForAction(
-  actionId: GameplayEnergyActionId
-): boolean {
-  const cost = GAMEPLAY_ENERGY_ACTION_COSTS[actionId]
-  if (cost <= 0) return true
-  return gameplayAttributesConsumeEnergy(cost, `action:${actionId}`)
-}
-
 export function gameplayAttributesExpireModifiersAndEffects(
   nowMs: number
 ): void {
   const state = useGameplayPlayerAttributes.getState()
   const modifiers = state.modifiers.filter(
     (entry) => entry.expiresAtMs === null || entry.expiresAtMs > nowMs
+  )
+  const expired = state.statusEffects.filter(
+    (entry) => entry.expiresAtMs !== null && entry.expiresAtMs <= nowMs
   )
   const statusEffects = state.statusEffects.filter(
     (entry) => entry.expiresAtMs === null || entry.expiresAtMs > nowMs
@@ -409,6 +405,12 @@ export function gameplayAttributesExpireModifiersAndEffects(
     statusEffects.length === state.statusEffects.length
   ) {
     return
+  }
+  for (const entry of expired) {
+    gameplayPublish({
+      kind: "status_effect.expired",
+      detail: entry.effectId,
+    })
   }
   useGameplayPlayerAttributes.setState({ modifiers, statusEffects })
 }

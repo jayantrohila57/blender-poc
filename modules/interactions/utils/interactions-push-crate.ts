@@ -1,3 +1,4 @@
+import { gameplayAttributesPeekSnapshot } from "@modules/gameplay/utils/gameplay-player-attributes-api"
 import { interactionsFacingTile } from "@modules/interactions/utils/interactions-facing-tile"
 import type { InteractionResult } from "@modules/interactions/utils/interactions-volume-mutations"
 import type { PlayerFrame } from "@modules/player/player.types"
@@ -26,6 +27,9 @@ export function interactionsTryPushCrate(
   const destCell = cell(beyond)
   if (volume.getBlockId(crateCell) !== VOXEL_BLOCK.CRATE)
     return { ok: false, reason: "no-crate" }
+  if (gameplayAttributesPeekSnapshot().propertiesResolved.pushCapacity < 1) {
+    return { ok: false, reason: "insufficient-strength" }
+  }
   if (volume.getBlockId(destCell) !== VOXEL_BLOCK.AIR)
     return { ok: false, reason: "blocked-destination" }
   if (

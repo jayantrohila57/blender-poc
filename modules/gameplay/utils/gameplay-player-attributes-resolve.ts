@@ -5,7 +5,9 @@ import type {
   GameplayPlayerAttributesState,
   GameplayRegenConfig,
   GameplaySecondaryProperties,
+  GameplayStatusEffectInstance,
 } from "@modules/gameplay/gameplay-player-attributes.types"
+import { GAMEPLAY_STATUS_EFFECT_BY_ID } from "@modules/gameplay/gameplay-status-effect-registry"
 
 export function gameplayLevelFromXp(xpTotal: number): number {
   let level = 1
@@ -42,9 +44,28 @@ function applyPropertyModifiers(
   return merged
 }
 
+function applyStatusPropertyModifiers(
+  base: GameplaySecondaryProperties,
+  effects: readonly GameplayStatusEffectInstance[]
+): GameplaySecondaryProperties {
+  const merged = { ...base }
+  for (const instance of effects) {
+    const definition = GAMEPLAY_STATUS_EFFECT_BY_ID[instance.effectId]
+    if (!definition?.propertyDeltas) continue
+    const stacks = Math.max(1, instance.stacks)
+    for (const [key, value] of Object.entries(definition.propertyDeltas)) {
+      if (value === undefined) continue
+      const propertyKey = key as keyof GameplaySecondaryProperties
+      merged[propertyKey] = (merged[propertyKey] ?? 0) + value * stacks
+    }
+  }
+  return merged
+}
+
 function resolveRegen(
   base: GameplayRegenConfig,
   modifiers: readonly GameplayAttributeModifier[],
+  effects: readonly GameplayStatusEffectInstance[],
   properties: GameplaySecondaryProperties
 ): GameplayRegenConfig {
   let hpMult = properties.hpRegen
@@ -54,6 +75,16 @@ function resolveRegen(
     hpMult *= modifier.hpRegenMultiplier
     epMult *= modifier.epRegenMultiplier
     mpMult *= modifier.mpRegenMultiplier
+  }
+  for (const instance of effects) {
+    const definition = GAMEPLAY_STATUS_EFFECT_BY_ID[instance.effectId]
+    if (!definition) continue
+    if (definition.hpRegenMultiplier)
+      hpMult *= definition.hpRegenMultiplier ** instance.stacks
+    if (definition.epRegenMultiplier)
+      epMult *= definition.epRegenMultiplier ** instance.stacks
+    if (definition.mpRegenMultiplier)
+      mpMult *= definition.mpRegenMultiplier ** instance.stacks
   }
   return {
     hpPerSecond: base.hpPerSecond * hpMult,
@@ -67,13 +98,15 @@ export function gameplayAttributesResolveSnapshot(
   state: GameplayPlayerAttributesState
 ): GameplayPlayerAttributesSnapshot {
   const activeModifiers = state.modifiers
-  const propertiesResolved = applyPropertyModifiers(
-    state.propertiesBase,
-    activeModifiers
+  const activeEffects = state.statusEffects
+  const propertiesResolved = applyStatusPropertyModifiers(
+    applyPropertyModifiers(state.propertiesBase, activeModifiers),
+    activeEffects
   )
   const regenResolved = resolveRegen(
     state.regen,
     activeModifiers,
+    activeEffects,
     propertiesResolved
   )
   const { start, next } = gameplayXpBoundsForLevel(state.level)

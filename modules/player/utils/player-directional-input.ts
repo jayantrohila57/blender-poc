@@ -248,6 +248,13 @@ export function playerReadMotionInput(
   return { jump: false, direction }
 }
 
+/** Drop buffered jump intent without clearing movement keys. */
+export function playerRejectJumpBuffer(): void {
+  if (!jump) return
+  jump = null
+  publishInput()
+}
+
 export function playerDirectionalInputClear(
   source?: PlayerDirectionalInputSource
 ): void {

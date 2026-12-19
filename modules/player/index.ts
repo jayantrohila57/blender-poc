@@ -46,6 +46,10 @@ export {
   PLAYER_PHYSICS,
   type PlayerTuning,
 } from "@modules/player/player-physics.constants"
+export type {
+  PlayerResourceActionHandler,
+  PlayerResourceActionId,
+} from "@modules/player/player-resource-action.types"
 export {
   PLAYER_TOUCH_DIRECTION_LABELS,
   PLAYER_TOUCH_DIRECTION_SLOTS,
@@ -73,6 +77,7 @@ export {
   playerDirectionalInputSubmit,
   playerDirectionalInputTryConsumeWhenReady,
   playerPress,
+  playerRejectJumpBuffer,
   playerRelease,
 } from "@modules/player/utils/player-directional-input"
 export {
@@ -144,6 +149,10 @@ export {
   playerKeyboardBindingsValidate,
 } from "@modules/player/utils/player-keyboard-bindings"
 export { playerRequestRespawn } from "@modules/player/utils/player-recovery"
+export {
+  playerRegisterResourceActionHandler,
+  playerTryCommitResourceAction,
+} from "@modules/player/utils/player-resource-action-bridge"
 export { playerRestingWorldPositionForTile } from "@modules/player/utils/player-resting-world-position"
 export {
   playerTouchInputClear,

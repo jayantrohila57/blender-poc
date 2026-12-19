@@ -38,6 +38,8 @@ export type {
   GameplaySecondaryProperties,
   GameplayStatusEffectInstance,
 } from "@modules/gameplay/gameplay-player-attributes.types"
+export type { GameplayStatusEffectDefinition } from "@modules/gameplay/gameplay-status-effect-registry"
+export { GAMEPLAY_STATUS_EFFECT_BY_ID } from "@modules/gameplay/gameplay-status-effect-registry"
 export {
   gameplayPlayerAttributesReset,
   useGameplayPlayerAttributes,
@@ -80,6 +82,24 @@ export {
   gameplayAttributesSetRegen,
   gameplayAttributesSpendSoulPoints,
   gameplayAttributesSubscribe,
-  gameplayTryConsumeEnergyForAction,
 } from "@modules/gameplay/utils/gameplay-player-attributes-api"
+export type { GameplayPlayerResetPolicy } from "@modules/gameplay/utils/gameplay-player-reset-policy"
+export {
+  gameplayConsumePlayerResetPolicy,
+  gameplayQueuePlayerResetPolicy,
+} from "@modules/gameplay/utils/gameplay-player-reset-policy"
+export {
+  gameplayAttributesCanPerformEnergyAction,
+  gameplayAttributesCommitEnergyAction,
+  gameplayTryConsumeEnergyForAction,
+} from "@modules/gameplay/utils/gameplay-player-resource-actions"
+export {
+  GAMEPLAY_PLAYER_STATE_DOCUMENT_VERSION,
+  type GameplayPlayerStateDocumentV1,
+} from "@modules/gameplay/utils/gameplay-player-state-document.types"
+export {
+  gameplayDeserializePlayerStateDocument,
+  gameplayRestorePlayerStateDocument,
+  gameplaySerializePlayerStateDocument,
+} from "@modules/gameplay/utils/gameplay-player-state-serialize"
 export { gameplayRegisterWorldHooks } from "@modules/gameplay/utils/gameplay-session-hooks"

@@ -9,12 +9,16 @@ import {
   playerCanJump,
   playerGrounded,
 } from "@modules/player/stores/player-store"
-import { playerReadMotionInput } from "@modules/player/utils/player-directional-input"
+import {
+  playerReadMotionInput,
+  playerRejectJumpBuffer,
+} from "@modules/player/utils/player-directional-input"
 import {
   playerAdvanceAir,
   playerBeginFall,
   playerBeginJump,
 } from "@modules/player/utils/player-physics-vertical-step"
+import { playerTryCommitResourceAction } from "@modules/player/utils/player-resource-action-bridge"
 import {
   playerAdvanceRoll,
   playerStartRoll,
@@ -144,8 +148,13 @@ function advance(
   const stepped = immerse(world, tryEnterSwim(frame, tuning))
   const { motion } = stepped
   const input = playerReadMotionInput(motion, playerCanJump(motion), dt)
-  if (input.jump && motion.phase !== "swimming")
+  if (input.jump && motion.phase !== "swimming") {
+    if (!playerTryCommitResourceAction("jump")) {
+      playerRejectJumpBuffer()
+      return stepped
+    }
     return playerBeginJump(stepped, tuning, input.direction)
+  }
   switch (motion.phase) {
     case "rolling":
     case "climbing":

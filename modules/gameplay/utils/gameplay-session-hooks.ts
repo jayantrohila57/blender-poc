@@ -1,4 +1,3 @@
-import { gameplayPlayerAttributesReset } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { gameplayRuntimeReset } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayResetDeathLatch } from "@modules/gameplay/utils/gameplay-death"
 import { gameplayResetEntities } from "@modules/gameplay/utils/gameplay-entity-session"
@@ -6,9 +5,17 @@ import {
   gameplayEventLogReset,
   gameplayPublish,
 } from "@modules/gameplay/utils/gameplay-event-log"
+import { gameplayResetGravityZone } from "@modules/gameplay/utils/gameplay-gravity-zone"
 import { gameplayApplyFallDamage } from "@modules/gameplay/utils/gameplay-hazards"
 import { gameplayResetTileProbe } from "@modules/gameplay/utils/gameplay-observe-player"
 import { gameplayAttributesRegenReset } from "@modules/gameplay/utils/gameplay-player-attributes-regen"
+import {
+  gameplayConsumePlayerResetPolicy,
+  gameplayPlayerAttributesApplyResetPolicy,
+} from "@modules/gameplay/utils/gameplay-player-reset-policy"
+import { gameplayRegisterPlayerResourceActions } from "@modules/gameplay/utils/gameplay-player-resource-actions"
+import { gameplayRegisterPlayerTuningSync } from "@modules/gameplay/utils/gameplay-player-tuning-sync"
+import { gameplayResetPlayerStatusTicks } from "@modules/gameplay/utils/gameplay-status-effect-tick"
 import {
   playerPeekLandingDiagnostic,
   playerSubscribeLandingDiagnostics,
@@ -24,20 +31,26 @@ export function gameplayRegisterWorldHooks(): () => void {
   if (registered) return () => {}
   registered = true
 
+  const unregisterResourceActions = gameplayRegisterPlayerResourceActions()
+  const unregisterTuningSync = gameplayRegisterPlayerTuningSync()
+
   const before = worldRegisterSessionBeforeReplace(() => {
     gameplayResetTileProbe()
     gameplayResetDeathLatch()
     gameplayResetEntities()
     gameplayAttributesRegenReset()
+    gameplayResetPlayerStatusTicks()
+    gameplayResetGravityZone()
   })
   const after = worldRegisterSessionAfterReplace((session) => {
     const generation = session.getSessionGeneration()
+    const resetPolicy = gameplayConsumePlayerResetPolicy()
     gameplayEventLogReset(generation)
     gameplayRuntimeReset(generation)
-    gameplayPlayerAttributesReset(generation)
+    gameplayPlayerAttributesApplyResetPolicy(generation, resetPolicy)
     gameplayPublish({
       kind: "session.reset",
-      detail: String(generation),
+      detail: `${generation}:${resetPolicy}`,
     })
   })
 
@@ -55,6 +68,8 @@ export function gameplayRegisterWorldHooks(): () => void {
     before()
     after()
     landing()
+    unregisterResourceActions()
+    unregisterTuningSync()
     registered = false
   }
 }

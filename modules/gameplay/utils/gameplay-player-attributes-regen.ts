@@ -7,6 +7,7 @@ import {
   gameplayAttributesRestoreMana,
 } from "@modules/gameplay/utils/gameplay-player-attributes-api"
 import { gameplayAttributesResolveSnapshot } from "@modules/gameplay/utils/gameplay-player-attributes-resolve"
+import { gameplayStatusEffectsPeriodicStep } from "@modules/gameplay/utils/gameplay-status-effect-tick"
 
 let regenAccumulatorSeconds = 0
 
@@ -44,6 +45,7 @@ export function gameplayAttributesRegenStep(dtSeconds: number): void {
   if (dtSeconds <= 0) return
   const nowMs = Date.now()
   gameplayAttributesExpireModifiersAndEffects(nowMs)
+  gameplayStatusEffectsPeriodicStep(dtSeconds)
 
   const state = useGameplayPlayerAttributes.getState()
   if (state.lifecycle === "dead") return
