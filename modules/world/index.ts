@@ -4,6 +4,7 @@ export { WorldSessionControls } from "@modules/world/components/world-session-co
 export { worldAcquireRollValidationContext } from "@modules/world/utils/world-acquire-roll-validation-context"
 export { worldBuildVoxelColliderDescriptors } from "@modules/world/utils/world-build-voxel-collider-descriptors"
 export { worldBuildVoxelInstanceBatches } from "@modules/world/utils/world-build-voxel-instance-batches"
+export { worldUpdateChunkLoadWindow } from "@modules/world/utils/world-chunk-window"
 export { worldCreateRollValidationContext } from "@modules/world/utils/world-create-roll-validation-context"
 export { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 export { worldDeriveBoundaryColliderLayout } from "@modules/world/utils/world-derive-boundary-collider-layout"

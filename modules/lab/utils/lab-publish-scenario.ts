@@ -35,8 +35,9 @@ export function labPublishBuiltScenario(
   if (!layout) {
     return { ok: false, reason: "unknown-scenario-layout" }
   }
-  labInstallScenarioGameplay(id)
-  return publishLayout(layout)
+  const result = publishLayout(layout)
+  if (result.ok) labInstallScenarioGameplay(id, layout)
+  return result
 }
 
 export async function labPublishBuiltScenarioAsync(
@@ -47,6 +48,7 @@ export async function labPublishBuiltScenarioAsync(
     return labPublishBuiltScenario(id)
   }
   const layout = await labBuildMillionSparseLayout(onProgress)
-  labInstallScenarioGameplay(id)
-  return publishLayout(layout)
+  const result = publishLayout(layout)
+  if (result.ok) labInstallScenarioGameplay(id, layout)
+  return result
 }

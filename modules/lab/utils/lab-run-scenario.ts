@@ -1,4 +1,5 @@
 import type { LabScenario } from "@modules/lab/lab-scenario.types"
+import { LAB_SCENARIOS } from "@modules/lab/lab-scenario-registry"
 import {
   type LabPublishResult,
   labPublishBuiltScenario,
@@ -9,23 +10,9 @@ import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
 
 export type LabScenarioRunResult = LabPublishResult
 
-const VOLUME_SCENARIOS = new Set<string>([
-  "movement-flat-rolling",
-  "movement-rapid-turns",
-  "movement-bridge",
-  "movement-gap",
-  "jumping-steps",
-  "gravity-ledge",
-  "gravity-void-recovery",
-  "input-keyboard",
-  "input-gamepad",
-  "water-swim",
-  "terrain-hills",
-  "performance-metrics-hud",
-  "voxel-million-storage",
-  "objectives-reach-destination",
-  "hazards-floor-tile",
-])
+const VOLUME_SCENARIOS = new Set(
+  LAB_SCENARIOS.filter((entry) => entry.runnable).map((entry) => entry.id)
+)
 
 function finish(result: LabScenarioRunResult): LabScenarioRunResult {
   if (result.ok) playerRequestRespawn()

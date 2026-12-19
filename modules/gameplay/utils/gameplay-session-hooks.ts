@@ -1,4 +1,6 @@
 import { gameplayRuntimeReset } from "@modules/gameplay/stores/gameplay-runtime-store"
+import { gameplayResetDeathLatch } from "@modules/gameplay/utils/gameplay-death"
+import { gameplayResetEntities } from "@modules/gameplay/utils/gameplay-entity-session"
 import {
   gameplayEventLogReset,
   gameplayPublish,
@@ -22,6 +24,8 @@ export function gameplayRegisterWorldHooks(): () => void {
 
   const before = worldRegisterSessionBeforeReplace(() => {
     gameplayResetTileProbe()
+    gameplayResetDeathLatch()
+    gameplayResetEntities()
   })
   const after = worldRegisterSessionAfterReplace((session) => {
     const generation = session.getSessionGeneration()

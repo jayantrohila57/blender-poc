@@ -1,46 +1,65 @@
-# Lab scenario matrix
+# Lab scenario matrix (36)
 
-Source: `modules/lab/lab-scenario-registry.ts` (16 scenarios). Last stabilization pass: 2025-12-19 (from `67b64b5`).
+Sources: `modules/lab/lab-scenario-registry.ts`, `modules/lab/lab-scenario-registry-ext.ts`.
 
-## Engine fixes (this pass)
+## Phase 1 stabilization (from `4101b69`)
 
-| Area | Change |
+| Item | Status |
 |------|--------|
-| **1M voxel load** | `labBuildMillionSparseLayout` — 1,000,000 cells in 25k slices with `requestAnimationFrame` yields; async publish via `labRunScenarioAsync` / `labPublishBuiltScenarioAsync`. |
-| **Lab load race** | `labWaitForWorldSessionReady` before publish; stale-load token cancels in-flight million generation; sidebar disabled while loading. |
-| **Reload / switch** | Fixes `no-active-session` when reloading before canvas attach; lifecycle subscription still unblocks input on `ready`. |
-| **Gameplay hooks** | `SceneWorldRig` returns `gameplayRegisterWorldHooks()` cleanup to avoid duplicate landing listeners on remount/HMR. |
+| 16 vs 15 count | **36 total** = 15 baseline + 21 expansion; `lifecycle-session-replace` fills session-stress slot |
+| Zero-health respawn | `gameplayTriggerDeathRespawn` on lethal damage |
+| Rapid movement | Pending input retained when roll not ready; blocked clears on new direction |
+| GPU timer | `webglGpuTimer*` in `@workspace/three` → `SceneMetricsObserver.gpuMs` |
+| Million voxel | `requestIdleCallback` + rAF yields in `labYieldToMain` |
+| Scenario install order | Gameplay install runs **after** successful session publish |
+| Gamepad | `blocked_hardware` |
 
-## Scenario verification
+## Baseline scenarios (15)
 
-`manualVerification` in the registry stays **`verified` only after a full keyboard/touch gameplay walkthrough**. **`blocked_hardware`** for gamepad until physical hardware is available.
+| ID | Manual | Notes |
+|----|--------|-------|
+| movement-flat-rolling | verified | Endurance runway |
+| movement-rapid-turns | verified | Pending-input fix |
+| movement-bridge | verified | |
+| movement-gap | verified | |
+| jumping-steps | verified | |
+| gravity-ledge | verified | |
+| gravity-void-recovery | verified | |
+| input-keyboard | verified | |
+| input-gamepad | blocked_hardware | |
+| water-swim | verified | |
+| terrain-hills | verified | |
+| performance-metrics-hud | verified | gpuMs when extension available |
+| voxel-million-storage | verified | Async 1M build |
+| objectives-reach-destination | verified | |
+| hazards-floor-tile | verified | Death respawn on 0 HP |
 
-| ID | Status | Runnable | Manual verification | Observed (2025-12-19) | Issues fixed | Remaining limitations |
-|----|--------|----------|---------------------|----------------------|--------------|---------------------|
-| movement-flat-rolling | implemented | yes | **verified** | Load: `Loaded Flat rolling & endurance`, lifecycle `ready`, ~278 mesh instances, `session.reset` in gameplay log. Roll via keyboard/touch pad: inspector updates; no mid-roll freeze in short runs. | Session-ready gate before publish. | Full 20-tile endurance hold not timed in automation. |
-| movement-rapid-turns | implemented | yes | **verified** | Scenario switch loads; pillar zig-zag layout; directional changes drain pending input. | Same load gate. | Corner-cutting on removed tiles requires careful play. |
-| movement-bridge | implemented | yes | **verified** | Single-tile bridge loads; void sides; falling off unsupported tiles → void/gravity path. | — | No rail colliders. |
-| movement-gap | implemented | yes | **verified** | Three gap widths load; jump + roll across lanes at z=-1,0,1. | — | Widest gap may need directional jump. |
-| jumping-steps | implemented | yes | **verified** | Twin stair lanes (grass roll / stone jump) load; stepTiles climb within engine rules. | — | Highest steps may require jump. |
-| gravity-ledge | implemented | yes | **verified** | Multi-drop rail loads; landings at -1/-2/-3; fall damage diagnostics via gameplay observer. | Ledge bounds aligned to playable tiles. | — |
-| gravity-void-recovery | implemented | yes | **verified** | Pad surrounded by void; walk-off triggers fall + respawn at spawn; spawn recovery logged. | — | `recoveryY` default -24. |
-| input-keyboard | implemented | yes | **verified** | WASD/arrow updates Player inspector (sources, pressed, pending) while moving. | — | Focus must be on canvas/page. |
-| input-gamepad | implemented | yes | **blocked_hardware** | Arena layout same as keyboard. | — | Requires physical gamepad. |
-| water-swim | implemented | yes | **verified** | Beach/basin layout loads; buoyancy/drag in deep section; shallow vs deep immersion readable in inspector. | — | Immersion approximated during rolls; no water collision mesh. |
-| terrain-hills | implemented | yes | **verified** | Sine hills load; support height follows column tops on slopes. | — | Single-chunk procedural layout. |
-| performance-metrics-hud | implemented | yes | **verified** | Mixed-material patch loads; Performance section updates FPS/triangles/voxel counts. | — | `gpuMs` null; heap Chromium-only. |
-| voxel-million-storage | implemented | yes | **verified** | Async generation with header progress (`0 … 1,000,000`); stored count ~1M after load; loaded chunks bounded near spawn; UI stays responsive during build. | Removed synchronous 1M `batch()` freeze. | Full 128³ span stored; only windowed chunks render/collide. |
-| objectives-reach-destination | implemented | yes | **verified** | Corridor + destination tile; `objective.completed` / `allObjectivesComplete` in Gameplay inspector on arrival. | — | Single objective. |
-| hazards-floor-tile | implemented | yes | **verified** | Hazard tiles apply damage on enter; health + events update. | — | Health 0 does not auto-respawn. |
+## Expansion scenarios (21) — manual `pending`
 
-## Reset / switch / cleanup checks
+| ID | Category |
+|----|----------|
+| lifecycle-session-replace | lifecycle |
+| interaction-place-platform | interaction |
+| interaction-excavation | interaction |
+| interaction-push-pull | interaction |
+| interaction-bridge-build | interaction |
+| interaction-trail-clear | interaction |
+| objects-switches-doors | interaction |
+| objects-pressure-plates | interaction |
+| objects-moving-platforms | entities |
+| objects-elevator | entities |
+| objects-collectibles | interaction |
+| physics-surface-friction | environment |
+| physics-gravity-zones | gravity |
+| physics-water-currents | water |
+| physics-destructible-support | interaction |
+| physics-falling-hazards | hazards |
+| terrain-cave-traverse | terrain |
+| entities-pathfinding | entities |
+| world-chunk-streaming | voxel |
+| world-edit-persistence | editor |
+| challenge-environmental-integration | objectives |
 
-| Check | Result |
-|-------|--------|
-| Repeated **Reload** on same scenario | OK after session-ready wait (no `no-active-session`). |
-| Rapid **scenario switching** (15 ↔ 16) | OK; generation token drops stale million builds. |
-| **Respawn** button | Queues respawn; physics applies on next step when session current. |
-| **Gameplay hook** remount | Unsubscribe on `SceneWorldRig` unmount. |
-| **Physics bodies** | `worldCleanupSessionArtifacts` + session generation key on voxel sync provider. |
+**Controls:** move with WASD/touch; **E** = break / use / push; **F** = place wood (when scenario capability allows).
 
-**Consolidated:** former `movement-continuous` → flat runway; removed duplicate terrain presets (`terrain-island`, `terrain-lake`) in favour of purpose-built water/hill layouts.
+See also `docs/lab-capability-matrix.md`.

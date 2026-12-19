@@ -32,6 +32,7 @@
     "./package.json": "./package.json",
     ".": "./src/index.ts",
     "./rapier": "./src/rapier.ts",
-    "./utils/three-resolve-css-color": "./src/utils/three-resolve-css-color.ts"
+    "./utils/three-resolve-css-color": "./src/utils/three-resolve-css-color.ts",
+    "./webgl-gpu-timer": "./src/webgl-gpu-timer.ts"
   }
 }

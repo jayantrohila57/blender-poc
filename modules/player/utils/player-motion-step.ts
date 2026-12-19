@@ -117,11 +117,18 @@ function advanceGrounded(
     return frame
   if (
     motion.phase === "blocked" &&
-    motion.direction === input.direction &&
+    input.direction === null &&
     motion.tuning === tuning &&
     frame.revision === world.revision
   )
     return frame
+  if (
+    motion.phase === "blocked" &&
+    input.direction !== null &&
+    input.direction !== motion.direction
+  ) {
+    return playerStartRoll(world, frame, input.direction, tuning)
+  }
   if (input.direction)
     return playerStartRoll(world, frame, input.direction, tuning)
   if (motion.phase === "landing")

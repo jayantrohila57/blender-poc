@@ -14,6 +14,14 @@ const SceneGameCanvas = dynamic(
   }
 )
 
+const InteractionsKeyboardListener = dynamic(
+  () =>
+    import("@modules/interactions").then((module) => ({
+      default: module.InteractionsKeyboardListener,
+    })),
+  { ssr: false }
+)
+
 const PlayerTouchDirectionalPad = dynamic(
   () =>
     import("@modules/player").then((module) => ({
@@ -26,6 +34,7 @@ export function LabViewport() {
   return (
     <div className="relative h-full min-h-0 w-full flex-1">
       <SceneGameCanvas placement="inset" />
+      <InteractionsKeyboardListener />
       <PlayerTouchDirectionalPad />
     </div>
   )

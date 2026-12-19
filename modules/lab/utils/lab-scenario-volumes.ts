@@ -1,4 +1,5 @@
 import { gameplayInstallObjectives } from "@modules/gameplay/utils/gameplay-objectives"
+import { labScenarioById } from "@modules/lab/lab-scenario-registry"
 import type { LabVolumeLayout } from "@modules/lab/utils/lab-scenario-helpers"
 import {
   labBoundsFromTiles,
@@ -9,6 +10,12 @@ import {
   labTileOffset,
   labWallPerimeter,
 } from "@modules/lab/utils/lab-scenario-helpers"
+import { labSetScenarioCapabilities } from "@modules/lab/utils/lab-scenario-session"
+import {
+  type LabExtScenarioVolumeId,
+  labBuildExtScenarioVolume,
+  labInstallExtScenarioGameplay,
+} from "@modules/lab/utils/lab-scenario-volumes-ext"
 import {
   VOXEL_BLOCK,
   VOXEL_FACE_POSITIVE_X,
@@ -275,6 +282,7 @@ function hazardCourse(): LabVolumeLayout {
 }
 
 export type LabScenarioVolumeId =
+  | LabExtScenarioVolumeId
   | "movement-flat-rolling"
   | "movement-rapid-turns"
   | "movement-bridge"
@@ -291,12 +299,12 @@ export type LabScenarioVolumeId =
   | "objectives-reach-destination"
   | "hazards-floor-tile"
 
-type LabSyncScenarioVolumeId = Exclude<
+type LabCoreScenarioVolumeId = Exclude<
   LabScenarioVolumeId,
-  "voxel-million-storage"
+  LabExtScenarioVolumeId | "voxel-million-storage"
 >
 
-const BUILDERS: Record<LabSyncScenarioVolumeId, () => LabVolumeLayout> = {
+const BUILDERS: Record<LabCoreScenarioVolumeId, () => LabVolumeLayout> = {
   "movement-flat-rolling": flatEndurance,
   "movement-rapid-turns": rapidTurnObstacle,
   "movement-bridge": narrowBridge,
@@ -313,14 +321,37 @@ const BUILDERS: Record<LabSyncScenarioVolumeId, () => LabVolumeLayout> = {
   "hazards-floor-tile": hazardCourse,
 }
 
+function isExtScenarioId(id: string): id is LabExtScenarioVolumeId {
+  return (
+    id.startsWith("lifecycle-") ||
+    id.startsWith("interaction-") ||
+    id.startsWith("objects-") ||
+    id.startsWith("physics-") ||
+    id.startsWith("terrain-cave") ||
+    id.startsWith("entities-") ||
+    id.startsWith("world-") ||
+    id.startsWith("challenge-")
+  )
+}
+
 export function labBuildScenarioVolume(
   id: LabScenarioVolumeId
 ): LabVolumeLayout | null {
   if (id === "voxel-million-storage") return null
+  if (isExtScenarioId(id)) return labBuildExtScenarioVolume(id)
   return BUILDERS[id]()
 }
 
-export function labInstallScenarioGameplay(id: LabScenarioVolumeId): void {
+export function labInstallScenarioGameplay(
+  id: LabScenarioVolumeId,
+  layout: LabVolumeLayout
+): void {
+  const scenario = labScenarioById(id)
+  labSetScenarioCapabilities(scenario?.requiredCapabilities ?? [])
+  if (isExtScenarioId(id)) {
+    labInstallExtScenarioGameplay(id, layout)
+    return
+  }
   gameplayInstallObjectives([])
   if (id === "objectives-reach-destination") {
     const dest = labTileOffset(SPAWN, 7, 0)

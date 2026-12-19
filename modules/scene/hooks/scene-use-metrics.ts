@@ -13,6 +13,9 @@ import {
   useFrame,
   useRapier,
   useThree,
+  webglGpuTimerBegin,
+  webglGpuTimerConsume,
+  webglGpuTimerEnd,
 } from "@workspace/three"
 import { useLayoutEffect, useMemo, useRef } from "react"
 
@@ -68,6 +71,7 @@ export function SceneMetricsObserver({
   const published = useRef(false)
 
   useLayoutEffect(() => {
+    webglGpuTimerBegin(gl)
     const canvas = gl.domElement
     function reset() {
       timing.current = newWindow()
@@ -98,6 +102,7 @@ export function SceneMetricsObserver({
   })
 
   useFrame(() => {
+    webglGpuTimerEnd(gl)
     if (document.hidden) return
     const sample = timing.current
     const now = performance.now()
@@ -124,11 +129,12 @@ export function SceneMetricsObserver({
       programs: programs?.length ?? null,
       ...voxels,
       heapUsedBytes: heapUsedBytes(),
-      gpuMs: null,
+      gpuMs: webglGpuTimerConsume(gl),
     }
     timing.current = { ...newWindow(), start: now }
     published.current = true
     useSceneMetrics.setState(metrics, true)
+    webglGpuTimerBegin(gl)
   })
 
   return null

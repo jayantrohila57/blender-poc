@@ -4,8 +4,9 @@ function scenario(partial: LabScenario): LabScenario {
   return partial
 }
 
-/** Sixteen purpose-built Lab scenarios (consolidated 2025-12-19). */
-export const LAB_SCENARIOS: readonly LabScenario[] = [
+import { LAB_SCENARIOS_EXT } from "@modules/lab/lab-scenario-registry-ext"
+
+const LAB_SCENARIOS_BASE: readonly LabScenario[] = [
   scenario({
     id: "movement-flat-rolling",
     title: "Flat rolling & endurance",
@@ -227,11 +228,17 @@ export const LAB_SCENARIOS: readonly LabScenario[] = [
     expectedBehaviour:
       "Each hazard tile deals damage once on enter; events list grows.",
     requiredCapabilities: ["gameplay-hazards"],
-    limitations: "Zero health does not auto-respawn yet.",
+    limitations: "Lethal damage triggers gameplay death respawn.",
     status: "implemented",
     runnable: true,
     manualVerification: "verified",
   }),
+]
+
+/** Fifteen baseline + twenty-one expansion scenarios (36 total). */
+export const LAB_SCENARIOS: readonly LabScenario[] = [
+  ...LAB_SCENARIOS_BASE,
+  ...LAB_SCENARIOS_EXT,
 ]
 
 /** @deprecated Use movement-flat-rolling; kept for matrix compatibility. */

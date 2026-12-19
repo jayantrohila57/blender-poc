@@ -72,8 +72,6 @@ export function playerCreateDirectionalInputPending(): PlayerDirectionalInputPen
 
       const direction = pending
       if (!canApplyDirection(direction)) {
-        pending = null
-        pendingSource = null
         return null
       }
 

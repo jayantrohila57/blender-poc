@@ -25,6 +25,12 @@ export {
   useBeforePhysicsStep,
   useRapier,
 } from "@workspace/three/rapier"
+export {
+  webglGpuTimerBegin,
+  webglGpuTimerConsume,
+  webglGpuTimerEnd,
+  webglGpuTimerIsSupported,
+} from "@workspace/three/webgl-gpu-timer"
 export type {
   Camera,
   InstancedMesh,

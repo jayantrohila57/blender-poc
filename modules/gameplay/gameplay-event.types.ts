@@ -6,6 +6,7 @@ export type GameplayEventKind =
   | "player.landed"
   | "player.void"
   | "player.hazard"
+  | "player.death"
   | "checkpoint.activate"
   | "objective.completed"
   | "objective.failed"

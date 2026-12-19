@@ -1,5 +1,7 @@
 import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
+import { gameplayHasCapability } from "@modules/gameplay/utils/gameplay-capabilities"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
+import { gameplayApplyGravityZoneForFloor } from "@modules/gameplay/utils/gameplay-gravity-zone-tile"
 import { gameplayApplyHazardDamage } from "@modules/gameplay/utils/gameplay-hazards"
 import { gameplayObjectivesOnTile } from "@modules/gameplay/utils/gameplay-objectives"
 import {
@@ -13,6 +15,7 @@ import type { VoxelTileCoord } from "@modules/voxel"
 import {
   type WorldGameSession,
   worldAcquireRollValidationContext,
+  worldUpdateChunkLoadWindow,
 } from "@modules/world"
 
 let lastTile: VoxelTileCoord | null = null
@@ -39,6 +42,8 @@ export function gameplayObservePlayerFrame(
       tile: tilePosition,
     })
     const floor = gameplayFloorBlockAt(world, tilePosition)
+    if (gameplayHasCapability("gravity-zones"))
+      gameplayApplyGravityZoneForFloor(floor)
     if (gameplayIsHazard(floor)) gameplayApplyHazardDamage("hazard-tile")
     if (gameplayIsCheckpoint(floor)) {
       useGameplayRuntime.setState({ checkpointTile: { ...tilePosition } })
@@ -49,6 +54,10 @@ export function gameplayObservePlayerFrame(
       tilePosition,
       gameplayIsCheckpoint(floor) || destination
     )
+  }
+
+  if (gameplayHasCapability("chunk-streaming")) {
+    worldUpdateChunkLoadWindow(session, tilePosition, 2)
   }
 
   if (frame.collision === "void") {
