@@ -25,3 +25,7 @@ Packed 16³ chunks with `setChunkLoaded` gate gameplay and meshing. Revisions in
 ## Session lifecycle
 
 `worldAttachGameSession` (canvas mount) → `initializing` → player spawn → `ready`. Lab blocks input until lifecycle is `ready`.
+
+## Gameplay design (documentation)
+
+Planned player resources, elemental systems, and ability managers are specified in [game-design/player-architecture.md](./game-design/player-architecture.md) (proposed; not yet implemented as separate modules).
