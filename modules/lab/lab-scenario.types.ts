@@ -2,9 +2,12 @@ export type LabScenarioStatus =
   | "pending"
   | "in_progress"
   | "implemented"
-  | "manually_verified"
+  | "incomplete"
   | "blocked"
   | "deferred"
+
+export type LabManualVerification =
+  "pending" | "verified" | "blocked_hardware" | "not_run"
 
 export type LabScenarioCategory =
   | "movement"
@@ -34,6 +37,8 @@ export type LabScenario = Readonly<{
   expectedBehaviour: string
   requiredCapabilities: readonly string[]
   limitations: string
+  /** Engine + layout complete and loadable in Lab. */
   status: LabScenarioStatus
   runnable: boolean
+  manualVerification: LabManualVerification
 }>

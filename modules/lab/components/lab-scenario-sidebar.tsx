@@ -77,8 +77,10 @@ export function LabScenarioSidebar({
                     onClick={() => onSelect(scenario.id)}
                   >
                     <span className="truncate">{scenario.title}</span>
-                    <span className="text-muted-foreground ml-auto shrink-0 text-xs capitalize">
-                      {scenario.status}
+                    <span className="text-muted-foreground ml-auto shrink-0 text-xs">
+                      {scenario.manualVerification === "blocked_hardware"
+                        ? "hw"
+                        : scenario.status}
                     </span>
                   </button>
                 </li>

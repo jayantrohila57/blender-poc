@@ -4,266 +4,242 @@ function scenario(partial: LabScenario): LabScenario {
   return partial
 }
 
-const movement: LabScenario[] = [
+/** Sixteen purpose-built Lab scenarios (consolidated 2025-12-19). */
+export const LAB_SCENARIOS: readonly LabScenario[] = [
   scenario({
     id: "movement-flat-rolling",
-    title: "Flat surface rolling",
+    title: "Flat rolling & endurance",
     category: "movement",
-    description: "Roll on the default seeded 20×20 playfield.",
-    instructions: "Use WASD or touch pad to roll across flat grass.",
-    expectedBehaviour: "Each turn completes; cube never freezes mid-roll.",
-    requiredCapabilities: ["player-roll", "voxel-floor"],
-    limitations: "Default bounds only.",
-    status: "implemented",
-    runnable: true,
-  }),
-  scenario({
-    id: "movement-continuous",
-    title: "Continuous rolling",
-    category: "movement",
-    description: "Hold a direction through many tiles.",
-    instructions: "Hold one direction from corner to corner.",
-    expectedBehaviour: "Movement chains without deadlock.",
+    description: "Walled 20-tile grass runway with wood strip markers.",
+    instructions:
+      "Roll the full length; hold one direction for the endurance check; verify every turn completes.",
+    expectedBehaviour:
+      "No frozen mid-roll poses; wood markers every four tiles for distance reference.",
     requiredCapabilities: ["player-roll"],
-    limitations: "",
+    limitations: "Merged former flat + continuous layouts.",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
   scenario({
     id: "movement-rapid-turns",
     title: "Rapid directional changes",
     category: "movement",
-    description: "Alternate directions quickly.",
-    instructions: "Tap alternating keys rapidly.",
-    expectedBehaviour: "Pending inputs resolve; no stale locks.",
+    description: "12×12 stone pad with pillar zig-zag and two removed tiles.",
+    instructions:
+      "Alternate directions quickly through the obstacle zig-zag; cut corners where gaps allow.",
+    expectedBehaviour:
+      "Pending inputs drain without stale movement locks; pillars block illegal shortcuts.",
     requiredCapabilities: ["player-input", "player-roll"],
     limitations: "",
     status: "implemented",
     runnable: true,
-  }),
-  scenario({
-    id: "movement-gap",
-    title: "Gap crossing",
-    category: "jumping",
-    description: "Terrain preset with a missing column.",
-    instructions: "Jump or roll across the gap.",
-    expectedBehaviour:
-      "Fall when unsupported; jump clears gap at tuning defaults.",
-    requiredCapabilities: ["terrain-preset", "player-jump"],
-    limitations: "Fixed corridor layout.",
-    status: "implemented",
-    runnable: true,
+    manualVerification: "pending",
   }),
   scenario({
     id: "movement-bridge",
-    title: "Sparse bridge",
+    title: "Narrow bridge over void",
     category: "movement",
-    description: "Narrow bridge without side floor.",
-    instructions: "Roll along the bridge without drifting off.",
-    expectedBehaviour: "Falls when leaving support.",
-    requiredCapabilities: ["terrain-preset"],
+    description: "Single-tile wooden bridge 15 tiles long; void on both sides.",
+    instructions: "Roll end-to-end without leaving the bridge centre line.",
+    expectedBehaviour: "Falling off unsupported tiles triggers gravity/void.",
+    requiredCapabilities: ["player-gravity", "player-roll"],
+    limitations: "No rail colliders — precision rolling only.",
+    status: "implemented",
+    runnable: true,
+    manualVerification: "pending",
+  }),
+  scenario({
+    id: "movement-gap",
+    title: "Progressive gap crossing",
+    category: "jumping",
+    description:
+      "Three gaps (1, 2, 3 tiles) with sand markers before each jump.",
+    instructions:
+      "Jump or roll across increasing gaps; fail case: fall into void between platforms.",
+    expectedBehaviour:
+      "Default jump clears early gaps; widest gap needs directional jump or fails.",
+    requiredCapabilities: ["player-jump", "player-gravity"],
+    limitations: "Lanes at z=-1,0,1 share the same spacing.",
+    status: "implemented",
+    runnable: true,
+    manualVerification: "pending",
+  }),
+  scenario({
+    id: "jumping-steps",
+    title: "Stair ascent variants",
+    category: "jumping",
+    description: "Twin stair lanes with rise 1–4 along +X.",
+    instructions:
+      "Climb grass lane (roll) and stone lane (jump); compare stepTiles behaviour.",
+    expectedBehaviour:
+      "Roll climbs within stepTiles; higher steps may require jumping.",
+    requiredCapabilities: ["player-climb", "player-jump"],
     limitations: "",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
-]
-
-const gravity: LabScenario[] = [
   scenario({
     id: "gravity-ledge",
-    title: "Ledge fall",
+    title: "Multi-height ledge drops",
     category: "gravity",
-    description: "Step off a height drop preset.",
-    instructions: "Roll off the ledge.",
-    expectedBehaviour: "Fall, land upright on lower surface.",
-    requiredCapabilities: ["player-gravity", "terrain-preset"],
+    description:
+      "Continuous rail with landings at -1, -2, -3 block elevations.",
+    instructions:
+      "Roll off each ledge in sequence; observe landing diagnostics.",
+    expectedBehaviour:
+      "Falls land on lower dirt pads; gameplay fall damage after 3 m.",
+    requiredCapabilities: ["player-gravity", "gameplay-hazards"],
     limitations: "",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
   scenario({
     id: "gravity-void-recovery",
     title: "Out-of-world recovery",
     category: "gravity",
-    description: "Recovery below recoveryY.",
-    instructions: "Fall past recovery height (inspector tuning).",
-    expectedBehaviour: "Respawn at valid spawn.",
+    description: "Small 5×5 stone pad surrounded by void inside wider bounds.",
+    instructions:
+      "Walk off any edge; fall until recoveryY triggers respawn at grass spawn.",
+    expectedBehaviour:
+      "Respawn at valid centre tile without permanent locks; collision void logged.",
     requiredCapabilities: ["player-recovery"],
-    limitations: "Manual verification.",
-    status: "implemented",
-    runnable: false,
-  }),
-]
-
-const jumping: LabScenario[] = [
-  scenario({
-    id: "jumping-steps",
-    title: "Stair ascent",
-    category: "jumping",
-    description: "Stepped columns preset.",
-    instructions: "Climb steps via roll or jump.",
-    expectedBehaviour: "stepTiles respected.",
-    requiredCapabilities: ["player-climb", "terrain-preset"],
-    limitations: "",
+    limitations: "Uses default recoveryY (-24).",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
-]
-
-const inputLab: LabScenario[] = [
   scenario({
     id: "input-keyboard",
     title: "Keyboard bindings",
     category: "input",
-    description: "Default playfield with inspector input section.",
-    instructions: "Press movement and jump keys; watch inspector.",
-    expectedBehaviour: "Sources and pending commands update live.",
+    description: "9×9 arena with coloured corner tiles for orientation.",
+    instructions:
+      "Press WASD and jump; watch Player inspector input section while moving.",
+    expectedBehaviour:
+      "Sources, pressed actions, and pending commands update live.",
     requiredCapabilities: ["player-input"],
     limitations: "",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
   scenario({
     id: "input-gamepad",
     title: "Gamepad",
     category: "input",
-    description: "Gamepad polling on default field.",
-    instructions: "Connect a standard gamepad.",
-    expectedBehaviour: "Device switches to gamepad when used.",
+    description: "Same arena as keyboard; tuned for stick/D-pad testing.",
+    instructions:
+      "Connect a standard gamepad; move and jump; verify active device switches.",
+    expectedBehaviour:
+      "Gamepad becomes active source when sticks/buttons used; disconnect handled gracefully.",
     requiredCapabilities: ["player-gamepad"],
-    limitations: "Requires hardware.",
-    status: "pending",
-    runnable: false,
+    limitations: "Manual verification requires physical gamepad hardware.",
+    status: "implemented",
+    runnable: true,
+    manualVerification: "blocked_hardware",
   }),
-]
-
-const terrainLab: LabScenario[] = [
+  scenario({
+    id: "water-swim",
+    title: "Swimming depths & entry",
+    category: "water",
+    description:
+      "Beach spawn, shallow bay, 3-block deep basin, grass exit ramp.",
+    instructions:
+      "Enter water from wood dock; swim deep section; exit north ramp; jump to surface.",
+    expectedBehaviour:
+      "Buoyancy/drag in basin; distinct shallow vs deep immersion fractions.",
+    requiredCapabilities: ["player-swim", "water-blocks"],
+    limitations: "Immersion approximated during rolls.",
+    status: "implemented",
+    runnable: true,
+    manualVerification: "pending",
+  }),
   scenario({
     id: "terrain-hills",
-    title: "Hills",
+    title: "Rolling hills (custom)",
     category: "terrain",
-    description: "Seeded heightmap hills.",
-    instructions: "Traverse uneven elevation.",
-    expectedBehaviour: "Support and rolls follow voxel columns.",
-    requiredCapabilities: ["terrain-generation", "chunk-streaming"],
-    limitations: "48×48 bounded window loaded.",
+    description:
+      "17×17 sine hills up to four blocks — not a terrain profile preset.",
+    instructions: "Traverse peaks and valleys; test support on slopes.",
+    expectedBehaviour: "Support height follows highest solid column per tile.",
+    requiredCapabilities: ["voxel-floor", "player-gravity"],
+    limitations: "Procedural single chunk layout.",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
-  scenario({
-    id: "terrain-island",
-    title: "Island",
-    category: "terrain",
-    description: "Island surrounded by water.",
-    instructions: "Stay on land; fall in water at edges.",
-    expectedBehaviour: "Water cells are non-solid.",
-    requiredCapabilities: ["terrain-generation", "water-blocks"],
-    limitations: "Swim mechanics pending.",
-    status: "implemented",
-    runnable: true,
-  }),
-  scenario({
-    id: "terrain-lake",
-    title: "Lake",
-    category: "terrain",
-    description: "Depression filled with water.",
-    instructions: "Walk around or into the lake.",
-    expectedBehaviour: "Visible water meshes; no solid water collision.",
-    requiredCapabilities: ["terrain-generation"],
-    limitations: "",
-    status: "implemented",
-    runnable: true,
-  }),
-]
-
-const performanceLab: LabScenario[] = [
   scenario({
     id: "performance-metrics-hud",
-    title: "Runtime metrics",
+    title: "Runtime metrics garden",
     category: "performance",
-    description: "Live FPS, physics, mesh, and voxel counts.",
-    instructions: "Open performance inspector while moving.",
-    expectedBehaviour: "Numbers update ~3 Hz; GPU null if unsupported.",
+    description: "11×11 mixed-material patch for draw calls and mesh stats.",
+    instructions:
+      "Open Performance inspector; roll around; note FPS, triangles, voxel counts.",
+    expectedBehaviour:
+      "Metrics update ~3 Hz; gpuMs shows — until GPU timers ship.",
     requiredCapabilities: ["scene-metrics"],
-    limitations: "Heap only on Chromium.",
+    limitations: "Heap metric Chromium-only.",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
-]
-
-const objectivesLab: LabScenario[] = [
+  scenario({
+    id: "voxel-million-storage",
+    title: "1M stored voxels (windowed)",
+    category: "performance",
+    description:
+      "1,000,000 sparse stone cells across 128³ span; 5×5 chunks loaded.",
+    instructions:
+      "Reload scenario; watch load pause; verify metrics stored vs loaded counts.",
+    expectedBehaviour:
+      "Stored count ~1M; loaded voxels/chunks bounded near spawn; playable on grass pad.",
+    requiredCapabilities: ["chunk-storage"],
+    limitations:
+      "First load may take several seconds; only nearby chunks collide/render.",
+    status: "implemented",
+    runnable: true,
+    manualVerification: "pending",
+  }),
   scenario({
     id: "objectives-reach-destination",
     title: "Reach destination",
     category: "objectives",
-    description: "Corridor ending in a destination tile.",
-    instructions: "Roll east five tiles onto the teal destination.",
+    description: "Grass corridor with teal destination tile seven steps east.",
+    instructions:
+      "Roll onto destination; check Gameplay inspector objectives/events.",
     expectedBehaviour:
-      "Objective completes; event logged in gameplay inspector.",
-    requiredCapabilities: ["gameplay-objectives", "destination-blocks"],
-    limitations: "Single objective only.",
+      "objective.completed logged; allObjectivesComplete becomes true.",
+    requiredCapabilities: ["gameplay-objectives"],
+    limitations: "Single objective.",
     status: "implemented",
     runnable: true,
+    manualVerification: "pending",
   }),
-]
-
-const hazardsLab: LabScenario[] = [
   scenario({
     id: "hazards-floor-tile",
-    title: "Hazard tile damage",
+    title: "Hazard course",
     category: "hazards",
-    description: "One hazard cell east of spawn.",
-    instructions: "Roll onto the hazard tile.",
-    expectedBehaviour: "Health decreases; hazard event logged.",
-    requiredCapabilities: ["gameplay-hazards", "hazard-blocks"],
-    limitations: "No death respawn flow yet.",
-    status: "implemented",
-    runnable: true,
-  }),
-]
-
-const pendingMatrix: LabScenario[] = [
-  scenario({
-    id: "water-swim",
-    title: "Swimming",
-    category: "water",
-    description: "Lake terrain with water cells (non-solid).",
-    instructions:
-      "Roll into the lake; hold directions and jump to surface swim.",
+    description: "Hazard cells at +1,+3,+5 and a branch at +2 north.",
+    instructions: "Step each hazard; monitor health and hazard events.",
     expectedBehaviour:
-      "Buoyancy and drag while submerged; cardinal swim; jump upstroke at surface.",
-    requiredCapabilities: ["terrain-generation", "water-blocks", "player-swim"],
-    limitations:
-      "Immersion approximated during rolls; water has no separate collision mesh.",
+      "Each hazard tile deals damage once on enter; events list grows.",
+    requiredCapabilities: ["gameplay-hazards"],
+    limitations: "Zero health does not auto-respawn yet.",
     status: "implemented",
     runnable: true,
-  }),
-  scenario({
-    id: "voxel-million-storage",
-    title: "1M stored voxels",
-    category: "performance",
-    description: "Sparse million-cell storage, bounded load.",
-    instructions: "Load performance preset.",
-    expectedBehaviour: "Stable FPS with chunk window.",
-    requiredCapabilities: ["chunk-storage"],
-    limitations: "Preset not wired.",
-    status: "deferred",
-    runnable: false,
+    manualVerification: "pending",
   }),
 ]
 
-export const LAB_SCENARIOS: readonly LabScenario[] = [
-  ...movement,
-  ...gravity,
-  ...jumping,
-  ...inputLab,
-  ...terrainLab,
-  ...performanceLab,
-  ...objectivesLab,
-  ...hazardsLab,
-  ...pendingMatrix,
-]
+/** @deprecated Use movement-flat-rolling; kept for matrix compatibility. */
+export const LAB_SCENARIO_COUNT = LAB_SCENARIOS.length
 
 export function labScenarioById(id: string): LabScenario | undefined {
+  if (id === "movement-continuous") {
+    return LAB_SCENARIOS.find((entry) => entry.id === "movement-flat-rolling")
+  }
   return LAB_SCENARIOS.find((entry) => entry.id === id)
 }

@@ -12,9 +12,15 @@ The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier
 
 ## Registry
 
-`modules/lab/lab-scenario-registry.ts` is the source of scenario metadata (id, category, status, capabilities, instructions). Status vocabulary: `pending`, `in_progress`, `implemented`, `manually_verified`, `blocked`, `deferred`.
+`modules/lab/lab-scenario-registry.ts` — **16** purpose-built scenarios. Layouts live in `modules/lab/utils/lab-scenario-volumes.ts` (not generic `worldLoadTerrainScenario` / terrain presets).
 
-Runnable scenarios dispatch through `labRunScenario` in `modules/lab/utils/lab-run-scenario.ts`.
+Progress matrix: `docs/lab-scenario-matrix.md`.
+
+Fields:
+- `status` — engine/layout (`implemented`, `incomplete`, …)
+- `manualVerification` — `pending`, `verified`, `blocked_hardware` (gamepad)
+
+Runnable scenarios dispatch through `labPublishBuiltScenario` → `labRunScenario`.
 
 ## Manual verification
 

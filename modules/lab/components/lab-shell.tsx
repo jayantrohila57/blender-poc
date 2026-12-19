@@ -56,6 +56,9 @@ export function LabShell() {
     }
     pendingScenarioId.current = id
     playerSetInputBlocked(true)
+    if (scenario.id === "voxel-million-storage") {
+      setMessage("Generating 1M voxels…")
+    }
     const result = labRunScenario(scenario)
     if (result.ok) {
       setMessage(`Loaded ${scenario.title}`)
