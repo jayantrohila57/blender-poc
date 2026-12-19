@@ -1,0 +1,10 @@
+export type GameplayElementId =
+  | "fire"
+  | "water"
+  | "earth"
+  | "air"
+  | "ice"
+  | "lightning"
+  | "nature"
+  | "light"
+  | "darkness"

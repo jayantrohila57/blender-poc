@@ -6,4 +6,4 @@ export const GAMEPLAY_FALL_DAMAGE_PER_METER = 1
 
 export const GAMEPLAY_EVENT_LOG_CAPACITY = 64
 
-export const GAMEPLAY_HEALTH_DEFAULT = 3
+export { GAMEPLAY_HEALTH_DEFAULT } from "@modules/gameplay/gameplay-player-attributes.constants"

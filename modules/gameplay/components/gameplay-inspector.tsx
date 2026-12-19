@@ -6,6 +6,7 @@ import {
 } from "@modules/_shared/components/inspector-accordion"
 import { InspectorPropertyGrid } from "@modules/_shared/components/inspector-property-row"
 import type { GameplayEvent } from "@modules/gameplay/gameplay-event.types"
+import { useGameplayPlayerAttributes } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
 import {
   gameplayPeekEvents,
@@ -26,6 +27,7 @@ function formatEvent(event: GameplayEvent): string {
 
 export function GameplayInspector() {
   const runtime = useGameplayRuntime()
+  const hp = useGameplayPlayerAttributes((state) => state.hp)
   const events = useSyncExternalStore(
     gameplaySubscribeEvents,
     gameplayPeekEvents,
@@ -37,7 +39,10 @@ export function GameplayInspector() {
       <InspectorAccordionSection title="Rules" value="rules">
         <InspectorPropertyGrid
           items={[
-            { label: "Health", value: String(runtime.health) },
+            {
+              label: "HP",
+              value: `${Math.round(hp.current * 10) / 10}/${hp.max}`,
+            },
             {
               label: "Checkpoint",
               value: runtime.checkpointTile

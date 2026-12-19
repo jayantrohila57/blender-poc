@@ -15,12 +15,17 @@ Maps design capabilities to **implementation status**, **owning module**, and **
 
 | Capability | Status | Module | Lab / notes |
 |------------|--------|--------|-------------|
-| Health (scalar) | Implemented | `gameplay` | hazards-floor-tile, gravity-ledge |
-| Health max / heal / regen | Proposed | `gameplay` | — |
-| Energy EP | Proposed | `player-progression` | attr-energy-exhaustion (future) |
-| Mana MP | Proposed | `player-progression` | attr-mana-regen (future) |
-| Experience XP | Proposed | `player-progression` | attr-xp-level (future) |
-| Soul Points | Proposed | `player-progression` | attr-soul-points (future) |
+| Health (HP current/max) | Implemented | `gameplay` | hazards-floor-tile, HUD, attributes inspector |
+| Heal / regen / death respawn | Implemented | `gameplay` | attributes inspector, gravity-ledge |
+| Energy EP | Implemented | `gameplay` | jump cost, HUD, attributes inspector |
+| Mana MP | Implemented | `gameplay` | HUD, attributes inspector |
+| Experience XP + level | Implemented | `gameplay` | HUD, attributes inspector |
+| Soul Points | Implemented | `gameplay` | HUD, attributes inspector |
+| Elemental registry (9) | Implemented (data) | `gameplay` | HUD details panel; no powers |
+| Secondary properties + modifiers | Partial | `gameplay` | data + inspector; not synced to `PlayerTuning` yet |
+| Status effects | Partial | `gameplay` | HUD icons; minimal catalog |
+| Gameplay HUD | Implemented | `gameplay` | Lab viewport top-left |
+| Player attributes inspector | Implemented | `gameplay` | Lab sidebar section |
 
 ## Movement & physical
 

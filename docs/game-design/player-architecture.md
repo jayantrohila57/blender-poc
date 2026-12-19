@@ -1,6 +1,6 @@
 # Player Manager architecture
 
-**Status:** **Proposed** modular layout extending existing `modules/player` and `modules/gameplay`. **Do not** create these runtime modules in documentation-only work.
+**Status:** **Partially implemented** on `modules/gameplay` (2025-12-19). Central store: `useGameplayPlayerAttributes`; public API: `gameplayAttributes*` in `gameplay-player-attributes-api.ts`. Dedicated `modules/player-progression` / `modules/abilities` remain future extractions.
 
 ## Principles
 

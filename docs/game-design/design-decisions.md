@@ -20,7 +20,10 @@ Baseline commit: `4101b69` (`origin/main`, 2025-12-19).
 
 | ID | Capability | Status | Evidence |
 |----|------------|--------|----------|
-| DD-IMP-01 | Scalar **health** with fall and hazard damage | **Implemented** | `modules/gameplay/stores/gameplay-runtime-store.ts`, `gameplay-hazards.ts`, `GAMEPLAY_HEALTH_DEFAULT` |
+| DD-IMP-01 | **HP/EP/MP/XP/Soul** centralized attributes | **Implemented** | `gameplay-player-attributes-store.ts`, `gameplay-player-attributes-api.ts` |
+| DD-IMP-01b | Fall and hazard damage via attributes | **Implemented** | `gameplay-hazards.ts` → `gameplayAttributesApplyDamage` |
+| DD-IMP-09 | Nine-element **registry** (no powers) | **Implemented** | `gameplay-element-registry.ts` |
+| DD-IMP-10 | Gameplay **HUD** + attributes inspector | **Implemented** | `GameplayPlayerHud`, `GameplayPlayerAttributesInspector` |
 | DD-IMP-02 | **Gameplay event log** with session generation | **Implemented** | `gameplay-event-log.ts`, `gameplay-event.types.ts` |
 | DD-IMP-03 | **Objectives** (reach tile, visit checkpoint) | **Implemented** | `gameplay-objectives.ts` |
 | DD-IMP-04 | **Checkpoint** tile activation | **Implemented** | `gameplay-observe-player.ts`, `VOXEL_BLOCK.CHECKPOINT` |
@@ -33,8 +36,8 @@ Baseline commit: `4101b69` (`origin/main`, 2025-12-19).
 
 | ID | Capability | Status | Gap |
 |----|------------|--------|-----|
-| DD-PART-01 | **Death and recovery** | **Partially implemented** | Health `0` publishes `objective.failed` only; no `player.death` pipeline or health-based respawn on baseline. Void recovery uses `recoveryY` + respawn motion (`player` store). |
-| DD-PART-02 | **Healing / regen** | **Partially implemented** | No HP max, regen, or healing effects. |
+| DD-PART-01 | **Death and recovery** | **Partially implemented** | HP 0 triggers `player.died`, respawn to checkpoint/spawn, full HP on idle after respawn. Void recovery unchanged. |
+| DD-PART-02 | **Property → tuning sync** | **Partially implemented** | Secondary properties stored and resolved; not yet applied to `usePlayerTuning` each frame. |
 | DD-PART-03 | **Environmental damage** | **Partially implemented** | Fall + hazard tile + void damage; no lava, drowning HP drain, temperature. |
 | DD-PART-04 | **Material reactions** | **Partially implemented** | `flammability` on blocks; no burn/melt simulation. |
 | DD-PART-05 | **Interactions** (place/remove/push) | **Partially implemented** | Not on `origin/main` baseline; volume layouts exist in concurrent Lab expansion work (`lab-scenario-volumes-ext.ts` on other branches). |

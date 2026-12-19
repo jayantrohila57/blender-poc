@@ -2,9 +2,9 @@ import {
   GAMEPLAY_FALL_DAMAGE_MIN_METERS,
   GAMEPLAY_FALL_DAMAGE_PER_METER,
 } from "@modules/gameplay/gameplay.constants"
-import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayTriggerDeathRespawn } from "@modules/gameplay/utils/gameplay-death"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
+import { gameplayAttributesApplyDamage } from "@modules/gameplay/utils/gameplay-player-attributes-api"
 
 export function gameplayApplyFallDamage(fallDistanceMeters: number): void {
   if (fallDistanceMeters < GAMEPLAY_FALL_DAMAGE_MIN_METERS) return
@@ -19,10 +19,8 @@ export function gameplayApplyHazardDamage(reason: string): void {
 }
 
 function gameplayApplyDamage(amount: number, reason: string): void {
-  const { health } = useGameplayRuntime.getState()
-  const next = Math.max(0, health - amount)
-  useGameplayRuntime.setState({ health: next })
-  if (next === 0) {
+  const died = gameplayAttributesApplyDamage(amount, reason)
+  if (died) {
     gameplayPublish({ kind: "objective.failed", detail: reason })
     gameplayTriggerDeathRespawn(reason)
   }

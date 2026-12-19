@@ -7,9 +7,26 @@ export type GameplayEventKind =
   | "player.void"
   | "player.hazard"
   | "player.death"
+  | "player.died"
+  | "player.damaged"
+  | "player.healed"
+  | "player.exhausted"
+  | "player.respawned"
   | "checkpoint.activate"
   | "objective.completed"
   | "objective.failed"
+  | "health.changed"
+  | "energy.changed"
+  | "mana.changed"
+  | "experience.gained"
+  | "soul_points.gained"
+  | "soul_points.spent"
+  | "elemental.points.gained"
+  | "player.level.increased"
+  | "ability.failed"
+  | "status_effect.applied"
+  | "status_effect.removed"
+  | "status_effect.expired"
 
 export type GameplayEvent = Readonly<{
   id: number
@@ -18,6 +35,7 @@ export type GameplayEvent = Readonly<{
   kind: GameplayEventKind
   tile?: VoxelTileCoord
   detail?: string
+  amount?: number
 }>
 
 export type GameplayObjectiveKind = "reach_tile" | "visit_checkpoint"

@@ -39,8 +39,17 @@ const GameplayInspector = dynamic(
   { ssr: false }
 )
 
+const GameplayPlayerAttributesInspector = dynamic(
+  () =>
+    import("@modules/gameplay").then((module) => ({
+      default: module.GameplayPlayerAttributesInspector,
+    })),
+  { ssr: false }
+)
+
 const LAB_INSPECTOR_SECTIONS = [
   "player",
+  "attributes",
   "world",
   "gameplay",
   "performance",
@@ -57,6 +66,15 @@ export function LabInspectorPanel() {
         >
           <Suspense fallback={null}>
             <PlayerInspector lab />
+          </Suspense>
+        </InspectorAccordionSection>
+        <InspectorAccordionSection
+          title="Player attributes"
+          value="attributes"
+          triggerClassName="text-base font-semibold"
+        >
+          <Suspense fallback={null}>
+            <GameplayPlayerAttributesInspector />
           </Suspense>
         </InspectorAccordionSection>
         <InspectorAccordionSection

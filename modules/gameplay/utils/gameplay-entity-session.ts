@@ -9,6 +9,7 @@ export type GameplayEntityKind =
   | "moving_platform"
   | "elevator"
   | "hazard_spawner"
+  | "wanderer"
 
 export type GameplayEntityDefinition = Readonly<{
   id: string
@@ -17,6 +18,14 @@ export type GameplayEntityDefinition = Readonly<{
   /** Door / platform cells toggled by this entity. */
   targets?: readonly VoxelTileCoord[]
   active?: boolean
+  /** Horizontal path for moving platforms. */
+  waypoints?: readonly VoxelTileCoord[]
+  /** Elevator stop heights in cell-Y offsets above floor layer. */
+  floorCellY?: readonly number[]
+  /** Pathfinding goal tile. */
+  goal?: VoxelTileCoord
+  /** Hazard spawn period (ms). */
+  periodMs?: number
 }>
 
 type SessionEntities = {

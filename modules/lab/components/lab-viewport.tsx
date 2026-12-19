@@ -39,12 +39,21 @@ const MapViewportOverlay = dynamic(
   { ssr: false }
 )
 
+const GameplayPlayerHud = dynamic(
+  () =>
+    import("@modules/gameplay").then((module) => ({
+      default: module.GameplayPlayerHud,
+    })),
+  { ssr: false }
+)
+
 export function LabViewport() {
   return (
     <MapManagerProvider>
       <MapGameplayViewportShell>
         <div className="relative h-full min-h-0 w-full flex-1">
           <SceneGameCanvas placement="inset" />
+          <GameplayPlayerHud />
           <InteractionsKeyboardListener />
           <MapViewportOverlay />
           <PlayerTouchDirectionalPad />
