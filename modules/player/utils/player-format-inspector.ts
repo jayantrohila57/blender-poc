@@ -1,4 +1,7 @@
-import type { PlayerMovementState } from "@modules/player/player.types"
+import type {
+  PlayerImmersion,
+  PlayerMovementState,
+} from "@modules/player/player.types"
 
 export function playerFormatAxisMeters(value: number): string {
   return value.toFixed(2)
@@ -21,8 +24,28 @@ const MOVEMENT_STATE_LABELS: Record<PlayerMovementState, string> = {
   rolling: "Rolling",
   jumping: "Jumping",
   climbing: "Climbing",
+  swimming: "Swimming",
+  sliding: "Sliding",
   respawning: "Respawning",
   blocked: "Blocked",
+}
+
+export function playerFormatImmersionFraction(fraction: number): string {
+  return `${Math.round(fraction * 100)}%`
+}
+
+export function playerFormatImmersion(immersion: PlayerImmersion): string {
+  if (immersion.fraction <= 0) return "Dry"
+  const parts = [
+    playerFormatImmersionFraction(immersion.fraction),
+    `buoy ${immersion.buoyancy.toFixed(2)}`,
+    `×${immersion.speedFactor.toFixed(2)}`,
+  ]
+  if (immersion.currentX !== 0 || immersion.currentZ !== 0)
+    parts.push(`flow ${immersion.currentX},${immersion.currentZ}`)
+  if (immersion.surfaceY !== null)
+    parts.push(`surface ${immersion.surfaceY.toFixed(2)} m`)
+  return parts.join(" · ")
 }
 
 export function playerFormatMovementState(state: PlayerMovementState): string {

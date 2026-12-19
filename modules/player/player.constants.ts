@@ -19,3 +19,6 @@ export const PLAYER_WORLD = {
     WORLD_DEFAULT_SPAWN_TILE
   ) satisfies PlayerPosition,
 } as const
+
+/** Passive ice rolls after a slippery landing, without extra tuning. */
+export const PLAYER_ICE_COAST_TILES = 2

@@ -5,6 +5,7 @@ import type {
   PlayerPosition,
 } from "@modules/player/player.types"
 import {
+  PLAYER_DRY,
   PLAYER_MOTION_DEFAULTS,
   type PlayerTuning,
 } from "@modules/player/player-physics.constants"
@@ -20,6 +21,7 @@ export const PLAYER_INITIAL_FRAME: PlayerStore = {
   position: PLAYER_WORLD.initialPosition,
   orientationQuaternion: { x: 0, y: 0, z: 0, w: 1 },
   motion: { phase: "respawning" },
+  immersion: PLAYER_DRY,
   velocity: { x: 0, y: 0, z: 0 },
   supportTopYMeters: null,
   collision: null,
@@ -39,6 +41,7 @@ export function playerAwaitSpawn(frame: PlayerFrame): PlayerStore {
     },
     orientationQuaternion: roll?.orientation ?? frame.orientationQuaternion,
     motion: { phase: "respawning" },
+    immersion: PLAYER_DRY,
     velocity: PLAYER_INITIAL_FRAME.velocity,
     supportTopYMeters: null,
   }
@@ -48,13 +51,16 @@ export function playerGrounded(motion: PlayerMotion) {
   return (
     motion.phase === "idle" ||
     motion.phase === "landing" ||
-    motion.phase === "blocked"
+    motion.phase === "blocked" ||
+    motion.phase === "sliding"
   )
 }
 
 export function playerCanJump(motion: PlayerMotion) {
   return (
-    playerGrounded(motion) || (motion.phase === "falling" && motion.coyote > 0)
+    playerGrounded(motion) ||
+    motion.phase === "swimming" ||
+    (motion.phase === "falling" && motion.coyote > 0)
   )
 }
 

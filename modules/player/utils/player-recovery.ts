@@ -8,6 +8,7 @@ import {
   playerAwaitSpawn,
 } from "@modules/player/stores/player-store"
 import { playerRecordSpawnRecoveryDiagnostic } from "@modules/player/utils/player-spawn-recovery-diagnostics"
+import { playerSampleImmersion } from "@modules/player/utils/player-terrain"
 import {
   VOXEL_CUBE_BODY,
   type VoxelTileCoord,
@@ -113,12 +114,17 @@ function spawnAt(
     worldQueryTileCeilingYMeters(world, tile, feet) < centerY + half
   )
     return null
+  const position = { ...voxelTileToWorldPosition(tile), y: centerY }
+  const pose = {
+    tilePosition: tile,
+    position,
+    motion: { phase: "idle" } as const,
+  }
   return {
     ...PLAYER_INITIAL_FRAME,
     revision: world.revision,
-    motion: { phase: "idle" },
-    tilePosition: tile,
-    position: { ...voxelTileToWorldPosition(tile), y: centerY },
+    ...pose,
+    immersion: playerSampleImmersion(world, pose),
     orientationQuaternion,
     supportTopYMeters: feet,
   }

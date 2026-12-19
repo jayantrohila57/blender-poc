@@ -1,3 +1,4 @@
+import { PLAYER_ICE_COAST_TILES } from "@modules/player/player.constants"
 import type {
   PlayerFrame,
   PlayerRoll,
@@ -13,6 +14,10 @@ import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player
 import { playerBeginFall } from "@modules/player/utils/player-physics-vertical-step"
 import { playerRecordRollValidationDiagnostic } from "@modules/player/utils/player-roll-validation-diagnostics"
 import type { PlayerRollValidationRejectReason } from "@modules/player/utils/player-roll-validation-diagnostics.types"
+import {
+  playerCoast,
+  playerSurface,
+} from "@modules/player/utils/player-terrain"
 import {
   VOXEL_CUBE_BODY,
   VOXEL_UNIT,
@@ -67,7 +72,8 @@ export function playerStartRoll(
   world: WorldVoxelRollValidationContext,
   frame: PlayerFrame,
   direction: PlayerInputDirection,
-  tuning: PlayerTuning
+  tuning: PlayerTuning,
+  coastTiles?: number
 ): PlayerFrame {
   const startedAt = performance.now()
   const startTile = frame.tilePosition
@@ -76,7 +82,8 @@ export function playerStartRoll(
     playerIsometricCardinalToTileDelta(direction)
   )
   const base = frame.position.y - half
-  const rise = stepRise(world, target, base, tuning)
+  const rise =
+    coastTiles === undefined ? stepRise(world, target, base, tuning) : 0
   let reason = worldTileIsInsidePlayableBounds(target)
     ? rollClearance(world, startTile, target, base, rise)
     : ("boundary" as const)
@@ -101,8 +108,9 @@ export function playerStartRoll(
       collision: reason,
       motion: { phase: "blocked", direction, tuning },
     }
+  const speedFactor = playerSurface(world, startTile, base).speedFactor
   const rollTicks = Math.ceil(
-    VOXEL_CUBE_BODY.rollDistanceMeters / (tuning.rollSpeed * dt)
+    VOXEL_CUBE_BODY.rollDistanceMeters / (tuning.rollSpeed * speedFactor * dt)
   )
   const roll: PlayerRoll = {
     phase: rise ? "climbing" : "rolling",
@@ -112,8 +120,11 @@ export function playerStartRoll(
     direction,
     rise,
     tick: 0,
-    ticks: rise ? Math.ceil(rise / (tuning.climbSpeed * dt)) : rollTicks,
+    ticks: rise
+      ? Math.ceil(rise / (tuning.climbSpeed * speedFactor * dt))
+      : rollTicks,
     rollTicks,
+    coastTiles: coastTiles ?? PLAYER_ICE_COAST_TILES,
   }
   return playerAdvanceRoll(world, { ...frame, collision: null }, roll, tuning)
 }
@@ -138,9 +149,19 @@ function finishRoll(
     supportTopYMeters: support,
     motion: { phase: "idle" },
   }
-  return support === position.y - half
-    ? landed
-    : playerBeginFall(landed, tuning)
+  if (support !== position.y - half) return playerBeginFall(landed, tuning)
+  const next = roll.coastTiles - 1
+  const coast = playerCoast(world, roll.target, support, roll.direction, next)
+  return coast
+    ? {
+        ...landed,
+        motion: {
+          phase: "sliding",
+          direction: roll.direction,
+          remaining: next,
+        },
+      }
+    : landed
 }
 
 export function playerAdvanceRoll(

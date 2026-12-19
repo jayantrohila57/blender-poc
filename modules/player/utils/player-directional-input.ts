@@ -10,6 +10,12 @@ import {
 export type PlayerInputDirection = "up" | "down" | "left" | "right"
 export type PlayerAction = PlayerInputDirection | "jump"
 
+export type PlayerMotionInput = {
+  direction: PlayerInputDirection | null
+  jump: boolean
+  rising?: boolean
+}
+
 export type PlayerDirectionalInputSource = "keyboard" | "touch" | "gamepad"
 
 export type PlayerDirectionalInputPending = {
@@ -171,7 +177,7 @@ export function playerRelease(
   if (held.delete(`${source}:${id}`)) publishInput()
 }
 
-const noInput = { jump: false, direction: null }
+const noInput: PlayerMotionInput = { jump: false, direction: null }
 
 function consumeJump(eligible: boolean, dt: number) {
   if (!jump) return null
@@ -185,12 +191,43 @@ function consumeJump(eligible: boolean, dt: number) {
   return null
 }
 
+function playerPeekDirectionInput(
+  motion: PlayerMotion,
+  locked: boolean,
+  swimming: boolean
+) {
+  const crossing =
+    swimming && motion.phase === "swimming" && motion.segment !== null
+  const edge = locked || crossing ? null : directionalInputPending.peekPending()
+  if (edge) directionalInputPending.clear()
+  return { edge, direction: edge ?? playerHeldDirection() }
+}
+
+function playerReadSwimInput(
+  launch: ReturnType<typeof consumeJump>,
+  rising: boolean,
+  direction: PlayerInputDirection | null
+): PlayerMotionInput {
+  return {
+    jump: launch !== null,
+    rising,
+    direction: direction ?? launch?.heading?.action ?? null,
+  }
+}
+
 export function playerReadMotionInput(
   motion: PlayerMotion,
   eligible: boolean,
   dt: number
-) {
-  if (!snapshot.heading && !jump && !directionalInputPending.hasPending())
+): PlayerMotionInput {
+  const swimming = motion.phase === "swimming"
+  const rising = swimming && snapshot.pressed.includes("jump")
+  if (
+    !snapshot.heading &&
+    !jump &&
+    !directionalInputPending.hasPending() &&
+    !rising
+  )
     return noInput
   if (playerIsGameplayInputBlockedFromDocument()) {
     playerDirectionalInputClear()
@@ -199,11 +236,10 @@ export function playerReadMotionInput(
   const locked = motion.phase === "rolling" || motion.phase === "climbing"
   const buffered = jump
   const launch = consumeJump(eligible, dt)
-  const edge = locked ? null : directionalInputPending.peekPending()
-  if (edge) directionalInputPending.clear()
+  const { edge, direction } = playerPeekDirectionInput(motion, locked, swimming)
   if (edge || buffered !== jump) publishInput()
   if (locked) return noInput
-  const direction = edge ?? playerHeldDirection()
+  if (swimming) return playerReadSwimInput(launch, rising, direction)
   if (launch)
     return {
       jump: true,

@@ -19,6 +19,12 @@ import {
   playerAdvanceRoll,
   playerStartRoll,
 } from "@modules/player/utils/player-roll-step"
+import {
+  playerAdvanceSwim,
+  playerBeginSwim,
+  playerShouldSwim,
+} from "@modules/player/utils/player-swim-step"
+import { playerSampleImmersion } from "@modules/player/utils/player-terrain"
 import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import {
   type WorldVoxelRollValidationContext,
@@ -28,6 +34,13 @@ import {
 
 const half = VOXEL_CUBE_BODY.cubeHalfExtentMeters
 const { dt } = PLAYER_PHYSICS
+
+function immerse(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame
+): PlayerFrame {
+  return { ...frame, immersion: playerSampleImmersion(world, frame) }
+}
 
 function reconcile(
   world: WorldVoxelRollValidationContext,
@@ -44,10 +57,76 @@ function reconcile(
     return playerAwaitSpawn({ ...frame, collision: "world edit" })
   }
   const support = worldQueryTileSupportTopYMeters(world, tilePosition, feet)
-  const current = { ...frame, supportTopYMeters: support }
-  if (playerGrounded(motion) && support !== feet)
+  const current = immerse(world, { ...frame, supportTopYMeters: support })
+  const buoyant = playerShouldSwim(current.immersion)
+  if (playerGrounded(motion) && support !== feet && buoyant)
+    return playerBeginSwim(current, tuning)
+  if (playerGrounded(motion) && support !== feet && !buoyant)
     return playerBeginFall(current, tuning)
   return current
+}
+
+function tryEnterSwim(frame: PlayerFrame, tuning: PlayerTuning): PlayerFrame {
+  const { motion, immersion } = frame
+  if (!playerShouldSwim(immersion) || motion.phase === "swimming") return frame
+  if (
+    motion.phase === "rolling" ||
+    motion.phase === "climbing" ||
+    motion.phase === "respawning"
+  )
+    return frame
+  const vy =
+    motion.phase === "jumping" || motion.phase === "falling" ? motion.vy : 0
+  return playerBeginSwim(frame, tuning, vy)
+}
+
+function advanceSliding(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame,
+  motion: Extract<PlayerFrame["motion"], { phase: "sliding" }>,
+  input: ReturnType<typeof playerReadMotionInput>,
+  tuning: PlayerTuning
+) {
+  const idle = { ...frame, motion: { phase: "idle" as const } }
+  if (!input.direction || input.direction !== motion.direction)
+    return input.direction
+      ? playerStartRoll(world, frame, input.direction, tuning)
+      : idle
+  if (motion.remaining <= 0) return idle
+  return playerStartRoll(
+    world,
+    frame,
+    motion.direction,
+    tuning,
+    motion.remaining
+  )
+}
+
+function advanceGrounded(
+  world: WorldVoxelRollValidationContext,
+  frame: PlayerFrame,
+  input: ReturnType<typeof playerReadMotionInput>,
+  tuning: PlayerTuning
+) {
+  const { motion } = frame
+  if (
+    motion.phase !== "idle" &&
+    motion.phase !== "landing" &&
+    motion.phase !== "blocked"
+  )
+    return frame
+  if (
+    motion.phase === "blocked" &&
+    motion.direction === input.direction &&
+    motion.tuning === tuning &&
+    frame.revision === world.revision
+  )
+    return frame
+  if (input.direction)
+    return playerStartRoll(world, frame, input.direction, tuning)
+  if (motion.phase === "landing")
+    return { ...frame, motion: { phase: "idle" as const } }
+  return frame
 }
 
 function advance(
@@ -55,33 +134,34 @@ function advance(
   frame: PlayerFrame,
   tuning: PlayerTuning
 ): PlayerFrame {
-  const { motion } = frame
+  const stepped = immerse(world, tryEnterSwim(frame, tuning))
+  const { motion } = stepped
   const input = playerReadMotionInput(motion, playerCanJump(motion), dt)
-  if (input.jump) return playerBeginJump(frame, tuning, input.direction)
+  if (input.jump && motion.phase !== "swimming")
+    return playerBeginJump(stepped, tuning, input.direction)
   switch (motion.phase) {
     case "rolling":
     case "climbing":
-      return playerAdvanceRoll(world, frame, motion, tuning)
+      return playerAdvanceRoll(world, stepped, motion, tuning)
     case "jumping":
     case "falling":
-      return playerAdvanceAir(world, frame, motion, input.direction)
+      return immerse(
+        world,
+        playerAdvanceAir(world, stepped, motion, input.direction)
+      )
+    case "swimming":
+      return immerse(
+        world,
+        playerAdvanceSwim(world, stepped, motion, input, stepped.immersion)
+      )
+    case "sliding":
+      return advanceSliding(world, stepped, motion, input, tuning)
     case "idle":
     case "landing":
     case "blocked":
-      if (
-        motion.phase === "blocked" &&
-        motion.direction === input.direction &&
-        motion.tuning === tuning &&
-        frame.revision === world.revision
-      )
-        return frame
-      if (input.direction)
-        return playerStartRoll(world, frame, input.direction, tuning)
-      return motion.phase === "idle"
-        ? frame
-        : { ...frame, motion: { phase: "idle" } }
+      return advanceGrounded(world, stepped, input, tuning)
     case "respawning":
-      return frame
+      return stepped
   }
 }
 
@@ -91,12 +171,14 @@ function stepVelocity(previous: PlayerFrame, next: PlayerFrame) {
     return { x: 0, y: 0, z: 0 }
   const air =
     motion.phase === "jumping" || motion.phase === "falling" ? motion : null
-  // Snapping an interrupted edge back to its column isn't lateral travel.
+  const swim = motion.phase === "swimming" ? motion : null
   if (air && !air.segment && next.tilePosition === previous.tilePosition)
     return { x: 0, y: air.vy, z: 0 }
+  if (swim && !swim.segment && next.tilePosition === previous.tilePosition)
+    return { x: 0, y: swim.vy, z: 0 }
   return {
     x: (position.x - previous.position.x) / dt,
-    y: air?.vy ?? (position.y - previous.position.y) / dt,
+    y: air?.vy ?? swim?.vy ?? (position.y - previous.position.y) / dt,
     z: (position.z - previous.position.z) / dt,
   }
 }
@@ -107,7 +189,9 @@ export function playerMotionStep(
   tuning: PlayerTuning
 ): PlayerStore {
   const changed = previous.revision !== world.revision
-  const frame = changed ? reconcile(world, previous, tuning) : previous
+  const frame = changed
+    ? reconcile(world, previous, tuning)
+    : immerse(world, previous)
   const next = advance(world, frame, tuning)
   if (next === previous) return previous
   return {

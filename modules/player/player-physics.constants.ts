@@ -1,5 +1,17 @@
 import { PHYSICS_WORLD } from "@modules/physics"
+import type { PlayerImmersion } from "@modules/player/player.types"
 import { VOXEL_BOUNDARY_PHYSICS, VOXEL_CUBE_BODY } from "@modules/voxel"
+
+export const PLAYER_SWIM_ENTER_FRACTION = 0.35
+
+export const PLAYER_DRY: PlayerImmersion = {
+  fraction: 0,
+  surfaceY: null,
+  buoyancy: 0,
+  speedFactor: 1,
+  currentX: 0,
+  currentZ: 0,
+}
 
 const half = VOXEL_CUBE_BODY.cubeHalfExtentMeters
 export const PLAYER_PHYSICS = {
@@ -22,6 +34,10 @@ export const PLAYER_MOTION_DEFAULTS = {
   climbSpeed: 5,
   allowDrops: true,
   recoveryY: -24,
+  buoyancy: 1.5,
+  waterDrag: 5,
+  swimSpeed: 4,
+  swimUpSpeed: 4.5,
 }
 
 export type PlayerTuning = typeof PLAYER_MOTION_DEFAULTS
@@ -39,6 +55,10 @@ export const PLAYER_TUNING_FIELDS = {
   stepTiles: ["Max step tiles", 0, 3, 1],
   climbSpeed: ["Climb m/s", 1, 12, 0.5],
   recoveryY: ["Recovery Y", -100, -1, 1],
+  buoyancy: ["Buoyancy ×", 0, 3, 0.05],
+  waterDrag: ["Water drag /s", 0, 15, 0.25],
+  swimSpeed: ["Swim m/s", 1, 10, 0.25],
+  swimUpSpeed: ["Upstroke m/s", 1, 10, 0.25],
 } as const satisfies Record<
   Exclude<keyof PlayerTuning, "allowDrops">,
   readonly [string, number, number, number]

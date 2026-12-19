@@ -27,6 +27,7 @@ import {
   playerFormatAxisMeters,
   playerFormatDurationMs,
   playerFormatFallDistanceMeters,
+  playerFormatImmersion,
   playerFormatLandingDiagnostic,
   playerFormatMovementState,
   playerFormatRollValidationAccepted,
@@ -79,6 +80,8 @@ function describeMotion(motion: PlayerMotion) {
   if (roll) lock = `${roll.phase} ${roll.tick}/${roll.ticks}`
   if (air) lock = "Airborne"
   if (motion.phase === "respawning") lock = "Spawn"
+  if (motion.phase === "swimming") lock = "Swimming"
+  if (motion.phase === "sliding") lock = `Slide ${motion.remaining}`
   return { air, roll, lock, targetTile: roll?.target ?? air?.segment?.target }
 }
 
@@ -99,7 +102,9 @@ function useInputProperties(motion: PlayerMotion) {
     () => true
   )
   const canMove =
-    !blocked && playerGrounded(motion) && motion.phase !== "blocked"
+    !blocked &&
+    (playerGrounded(motion) || motion.phase === "swimming") &&
+    motion.phase !== "blocked"
   const canJump = !blocked && playerCanJump(motion)
   return useMemo(
     () => [
@@ -137,6 +142,7 @@ export function PlayerInspector({ lab = false }: Readonly<{ lab?: boolean }>) {
     supportTopYMeters,
     collision,
     revision,
+    immersion,
   } = usePlayerStore()
   const gravity = usePlayerTuning((state) => state.gravity)
   const inputProperties = useInputProperties(motion)
@@ -279,6 +285,10 @@ export function PlayerInspector({ lab = false }: Readonly<{ lab?: boolean }>) {
               {
                 label: "Support top Y",
                 value: playerFormatSupportTopYMeters(supportTopYMeters),
+              },
+              {
+                label: "Immersion",
+                value: playerFormatImmersion(immersion),
               },
               {
                 label: "Vertical velocity",

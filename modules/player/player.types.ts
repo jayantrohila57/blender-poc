@@ -3,6 +3,34 @@ import type { PlayerInputDirection } from "@modules/player/utils/player-directio
 import type { PlayerRollValidationRejectReason } from "@modules/player/utils/player-roll-validation-diagnostics.types"
 import type { VoxelTileCoord, VoxelWorldPosition } from "@modules/voxel"
 
+export type PlayerPosition = VoxelWorldPosition
+
+export type PlayerTilePosition = VoxelTileCoord
+
+/** Water properties weighted by the fraction of the body in each cell. */
+export type PlayerImmersion = Readonly<{
+  fraction: number
+  surfaceY: number | null
+  buoyancy: number
+  speedFactor: number
+  currentX: number
+  currentZ: number
+}>
+
+export type PlayerEdge = {
+  target: PlayerTilePosition
+  tick: number
+  ticks: number
+}
+
+export type PlayerSwim = {
+  phase: "swimming"
+  tuning: PlayerTuning
+  vy: number
+  direction: PlayerInputDirection | null
+  segment: PlayerEdge | null
+}
+
 export type PlayerRoll = {
   phase: "climbing" | "rolling"
   origin: PlayerPosition
@@ -13,6 +41,7 @@ export type PlayerRoll = {
   tick: number
   ticks: number
   rollTicks: number
+  coastTiles: number
 }
 
 export type PlayerAir = {
@@ -29,6 +58,8 @@ export type PlayerAir = {
 export type PlayerMotion =
   | PlayerRoll
   | PlayerAir
+  | PlayerSwim
+  | { phase: "sliding"; direction: PlayerInputDirection; remaining: number }
   | {
       phase: "idle" | "landing" | "respawning"
     }
@@ -42,6 +73,7 @@ export type PlayerFrame = {
   tilePosition: PlayerTilePosition
   position: PlayerPosition
   orientationQuaternion: PlayerOrientationQuaternion
+  immersion: PlayerImmersion
   supportTopYMeters: number | null
   collision: PlayerCollision
   revision: number
@@ -54,10 +86,6 @@ export type PlayerLandingDiagnostic = Readonly<{
   worldRevision: number
   recordedAtMs: number
 }>
-
-export type PlayerPosition = VoxelWorldPosition
-
-export type PlayerTilePosition = VoxelTileCoord
 
 export type PlayerOrientationQuaternion = {
   x: number
