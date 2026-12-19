@@ -41,7 +41,9 @@ const WORLD_INSPECTOR_SECTIONS = [
   "grid",
 ] as const
 
-export function WorldInspector() {
+export function WorldInspector({
+  lab = false,
+}: Readonly<{ lab?: boolean }> = {}) {
   const lifecycle = useSyncExternalStore(
     worldSubscribeSessionLifecycle,
     worldPeekSessionLifecycle,
@@ -137,7 +139,7 @@ export function WorldInspector() {
               },
             ]}
           />
-          <WorldSessionControls />
+          {lab ? null : <WorldSessionControls />}
         </InspectorAccordionSection>
 
         <InspectorAccordionSection title="Voxels" value="voxels">

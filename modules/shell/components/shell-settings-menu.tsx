@@ -1,24 +1,36 @@
 "use client"
 
+import { SHELL_LAB_PATH } from "@modules/shell/shell-lab.constants"
 import { SHELL_SETTINGS_PATH } from "@modules/shell/shell-settings.constants"
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@workspace/ui/components/sidebar"
-import { Settings2Icon } from "lucide-react"
+import { FlaskConicalIcon, Settings2Icon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 export function ShellSettingsMenu() {
   const pathname = usePathname()
-  const isActive = pathname === SHELL_SETTINGS_PATH
+  const settingsActive = pathname === SHELL_SETTINGS_PATH
+  const labActive = pathname === SHELL_LAB_PATH
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <SidebarMenuButton
-          isActive={isActive}
+          isActive={labActive}
+          render={<Link href={SHELL_LAB_PATH} />}
+          tooltip="Developer Lab"
+        >
+          <FlaskConicalIcon />
+          <span>Developer Lab</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          isActive={settingsActive}
           render={<Link href={SHELL_SETTINGS_PATH} />}
           tooltip="Settings"
         >

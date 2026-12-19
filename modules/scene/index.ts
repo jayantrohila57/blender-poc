@@ -16,6 +16,7 @@ export {
   IsometricCamera,
   SceneIsometricCamera,
 } from "@modules/scene/components/scene-isometric-camera"
+export { SceneMetricsInspector } from "@modules/scene/components/scene-metrics-inspector"
 export { ScenePageClient } from "@modules/scene/components/scene-page-client"
 export { ScenePageSkeleton } from "@modules/scene/components/scene-page-skeleton"
 export { Player, ScenePlayer } from "@modules/scene/components/scene-player"
@@ -41,6 +42,10 @@ export {
   type SceneCanvasStore,
   useSceneCanvasStore,
 } from "@modules/scene/stores/scene-canvas-store"
+export {
+  type SceneMetrics,
+  useSceneMetrics,
+} from "@modules/scene/stores/scene-metrics"
 export { sceneDeriveCanvasViewState } from "@modules/scene/utils/scene-derive-canvas-view-state"
 export {
   sceneComputeIsometricCameraPosition,

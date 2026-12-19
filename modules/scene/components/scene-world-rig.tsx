@@ -10,11 +10,19 @@ import {
 } from "@modules/world"
 import {
   createContext,
+  lazy,
   type ReactNode,
+  Suspense,
   useContext,
   useEffect,
   useState,
 } from "react"
+
+const SceneMetricsObserver = lazy(() =>
+  import("@modules/scene/hooks/scene-use-metrics").then((module) => ({
+    default: module.SceneMetricsObserver,
+  }))
+)
 
 const SceneWorldSessionContext = createContext<WorldGameSession | null>(null)
 
@@ -61,6 +69,9 @@ export function SceneWorldRig({ children }: SceneWorldRigProps) {
         session={session}
       >
         {children}
+        <Suspense fallback={null}>
+          <SceneMetricsObserver session={session} />
+        </Suspense>
       </SceneWorldVoxelSyncProvider>
     </SceneWorldSessionContext.Provider>
   )
