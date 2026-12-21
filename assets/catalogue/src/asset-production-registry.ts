@@ -39,6 +39,16 @@ function blockEntry(blockId: VoxelBlockId): AssetCatalogueEntry {
       ? [{ id: "default", label: "Surface swatch" }]
       : undefined,
     properties: [
+      ...(material?.surfaceColor
+        ? [
+            {
+              id: "swatch",
+              label: "Surface colour",
+              type: "color" as const,
+              defaultValue: material.surfaceColor,
+            },
+          ]
+        : []),
       {
         id: "opacity",
         label: "Material opacity",

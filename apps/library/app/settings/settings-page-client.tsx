@@ -1,6 +1,5 @@
 "use client"
 
-import { ShellPageClient } from "@features/app-shell"
 import dynamic from "next/dynamic"
 
 const ShellSettingsPage = dynamic(
@@ -13,8 +12,8 @@ const ShellSettingsPage = dynamic(
 
 export function SettingsPageClient() {
   return (
-    <ShellPageClient>
+    <>
       <ShellSettingsPage />
-    </ShellPageClient>
+    </>
   )
 }

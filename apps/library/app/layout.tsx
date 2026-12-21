@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Geist_Mono, Instrument_Sans } from "next/font/google"
+import { LibraryShell } from "./library-shell"
 
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@modules/theme"
@@ -59,7 +60,7 @@ export default function RootLayout({
       <body className="relative">
         <ThemeProvider>
           <div className="relative isolate flex h-svh min-h-0 w-full flex-col">
-            {children}
+            <LibraryShell>{children}</LibraryShell>
           </div>
         </ThemeProvider>
       </body>

@@ -4,7 +4,6 @@ import {
   type AssetCatalogueProperty,
   assetCatalogueEntryById,
 } from "@assets/catalogue"
-import { ShellPageClient } from "@features/app-shell"
 import {
   InspectorAccordion,
   InspectorAccordionSection,
@@ -16,9 +15,11 @@ import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import Link from "next/link"
 import { useMemo, useState } from "react"
+import { assetHref, libraryCategories, libraryCategory } from "./library-data"
 
 type LibraryAssetPageClientProps = Readonly<{
   assetId: string
+  from?: string
 }>
 
 function propertyDefaults(
@@ -32,6 +33,7 @@ function propertyDefaults(
 
 export function LibraryAssetPageClient({
   assetId,
+  from,
 }: LibraryAssetPageClientProps) {
   const entry = assetCatalogueEntryById(assetId)
   const defaults = useMemo(
@@ -43,16 +45,28 @@ export function LibraryAssetPageClient({
 
   if (!entry) {
     return (
-      <ShellPageClient>
+      <>
         <div className="p-6">
           <p className="text-muted-foreground text-sm">Asset not found.</p>
           <Button className="mt-4" render={<Link href="/" />}>
             Catalogue
           </Button>
         </div>
-      </ShellPageClient>
+      </>
     )
   }
+
+  const category = libraryCategories.find(
+    (item) => item.id === libraryCategory(entry)
+  )
+  const index =
+    category?.entries.findIndex((item) => item.id === entry.id) ?? -1
+  const back =
+    from && /^\/(browse|search|categories\/[a-z-]+)(\?|$)/.test(from)
+      ? from
+      : `/categories/${libraryCategory(entry)}`
+  const previous = category?.entries[index - 1]
+  const next = category?.entries[index + 1]
 
   const previewRows = Object.entries(values).map(([key, value]) => ({
     label: key,
@@ -60,15 +74,15 @@ export function LibraryAssetPageClient({
   }))
 
   return (
-    <ShellPageClient>
+    <>
       <div className="mx-auto grid w-full max-w-6xl gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-4">
           <Button
             variant="link"
             className="h-auto p-0"
-            render={<Link href="/" />}
+            render={<Link href={back} />}
           >
-            Catalogue
+            ← {category?.label ?? "Catalogue"}
           </Button>
           <header className="space-y-1">
             <h1 className="text-2xl font-semibold">{entry.title}</h1>
@@ -87,18 +101,35 @@ export function LibraryAssetPageClient({
                   background:
                     typeof values.swatch === "string"
                       ? values.swatch
-                      : typeof values.opacity === "number"
-                        ? `color-mix(in srgb, #6d7f5a ${Math.round(values.opacity * 100)}%, transparent)`
-                        : "#6d7f5a",
+                      : "#6d7f5a",
+                  opacity:
+                    typeof values.opacity === "number" ? values.opacity : 1,
                 }}
               />
             ) : (
               <p className="text-muted-foreground text-sm">
-                UI composition preview — open Game or Lab for live context.
+                Metadata only. Open Game or Lab for the live component.
               </p>
             )}
           </div>
 
+          <nav
+            className="flex justify-between gap-4 text-sm"
+            aria-label="Asset navigation"
+          >
+            {previous ? (
+              <Link className="underline" href={assetHref(previous.id, from)}>
+                ← {previous.title}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <Link className="underline" href={assetHref(next.id, from)}>
+                {next.title} →
+              </Link>
+            )}
+          </nav>
           {entry.variants?.length ? (
             <p className="text-muted-foreground text-xs">
               Variants:{" "}
@@ -178,6 +209,6 @@ export function LibraryAssetPageClient({
           </InspectorAccordion>
         </aside>
       </div>
-    </ShellPageClient>
+    </>
   )
 }

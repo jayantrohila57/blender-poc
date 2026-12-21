@@ -178,6 +178,9 @@ importers:
       '@features/property-editor':
         specifier: workspace:*
         version: link:../../features/property-editor
+      '@features/sidebar':
+        specifier: workspace:*
+        version: link:../../features/sidebar
       '@features/workspace-layout':
         specifier: workspace:*
         version: link:../../features/workspace-layout
