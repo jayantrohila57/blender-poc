@@ -1,6 +1,5 @@
 "use client"
 
-import { ShellLabLayout } from "@features/app-shell"
 import { SHELL_INSET_MAIN_CLASS } from "@features/header"
 import {
   type LabSystemId,
@@ -12,6 +11,7 @@ import { Button } from "@workspace/ui/components/button"
 import { SidebarInset } from "@workspace/ui/components/sidebar"
 import { cn } from "@workspace/ui/lib/utils"
 import Link from "next/link"
+import { LabShellLayout } from "@/components/lab-shell-layout"
 
 const WORKSPACE_VIEWS = [
   "playground",
@@ -36,21 +36,21 @@ export function LabWorkspacePageClient({
 
   if (!system) {
     return (
-      <ShellLabLayout>
+      <LabShellLayout>
         <SidebarInset className={cn(SHELL_INSET_MAIN_CLASS, "p-6")}>
           <p className="text-muted-foreground text-sm">Unknown system.</p>
           <Button className="mt-4" render={<Link href="/" />}>
             Back to overview
           </Button>
         </SidebarInset>
-      </ShellLabLayout>
+      </LabShellLayout>
     )
   }
 
   const scenarios = labScenariosForSystem(system)
 
   return (
-    <ShellLabLayout>
+    <LabShellLayout>
       <SidebarInset
         className={cn(SHELL_INSET_MAIN_CLASS, "min-h-0 min-w-0 flex-1")}
       >
@@ -125,6 +125,6 @@ export function LabWorkspacePageClient({
           ) : null}
         </div>
       </SidebarInset>
-    </ShellLabLayout>
+    </LabShellLayout>
   )
 }

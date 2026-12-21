@@ -1,6 +1,5 @@
 "use client"
 
-import { ShellLabLayout } from "@features/app-shell"
 import { SHELL_INSET_MAIN_CLASS } from "@features/header"
 import {
   LAB_SCENARIO_COUNT,
@@ -22,6 +21,7 @@ import {
 import { SidebarInset } from "@workspace/ui/components/sidebar"
 import { cn } from "@workspace/ui/lib/utils"
 import Link from "next/link"
+import { LabShellLayout } from "@/components/lab-shell-layout"
 
 function scenarioStatusSummary(): Readonly<{
   implemented: number
@@ -41,7 +41,7 @@ export function LabDashboardClient() {
   const integration = labIntegrationScenarios()
 
   return (
-    <ShellLabLayout>
+    <LabShellLayout>
       <SidebarInset
         className={cn(SHELL_INSET_MAIN_CLASS, "min-h-0 min-w-0 flex-1")}
       >
@@ -85,11 +85,20 @@ export function LabDashboardClient() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button render={<Link href="/playground" />}>
+            <Button render={<Link href="/game-prototype/play" />}>
+              Game prototype
+            </Button>
+            <Button variant="outline" render={<Link href="/playground" />}>
               Open playground
             </Button>
             <Button variant="outline" render={<Link href="/map" />}>
               Map lab
+            </Button>
+            <Button variant="outline" render={<Link href="/abilities" />}>
+              Abilities
+            </Button>
+            <Button variant="outline" render={<Link href="/environment" />}>
+              Environment
             </Button>
           </div>
 
@@ -169,6 +178,6 @@ export function LabDashboardClient() {
           </section>
         </div>
       </SidebarInset>
-    </ShellLabLayout>
+    </LabShellLayout>
   )
 }

@@ -5,12 +5,7 @@ import {
   labRunScenario,
   labRunScenarioAsync,
 } from "@modules/lab/utils/lab-run-scenario"
-import { labYieldToMain } from "@modules/lab/utils/lab-yield-main"
-import {
-  worldIsSessionGameplayBlocked,
-  worldPeekGameSession,
-  worldPeekGameSessionAttachCount,
-} from "@modules/world"
+import { worldWaitForSessionReady } from "@modules/world"
 
 export function labMillionProgressLabel(placed: number, total: number): string {
   const pct = Math.round((placed / total) * 100)
@@ -21,26 +16,11 @@ export function labInitialMillionMessage(): string {
   return labMillionProgressLabel(0, LAB_MILLION_VOXEL_TARGET)
 }
 
-export async function labWaitForWorldSessionReady(
+export function labWaitForWorldSessionReady(
   isStale: () => boolean,
   timeoutMs = 20_000
 ): Promise<boolean> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    if (isStale()) return false
-    if (
-      worldPeekGameSessionAttachCount() > 0 &&
-      worldPeekGameSession() &&
-      !worldIsSessionGameplayBlocked()
-    ) {
-      return true
-    }
-    await labYieldToMain()
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 50)
-    })
-  }
-  return false
+  return worldWaitForSessionReady(isStale, timeoutMs)
 }
 
 export function labExecuteScenarioLoad(

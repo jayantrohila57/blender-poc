@@ -3,8 +3,9 @@
 import { abilitiesTickLifecycle } from "@modules/abilities/utils/ability-lifecycle-tick"
 import { useEffect } from "react"
 
-export function useAbilitiesLifecycleTick(): void {
+export function useAbilitiesLifecycleTick(enabled = true): void {
   useEffect(() => {
+    if (!enabled) return
     let frame = 0
     const loop = () => {
       frame = requestAnimationFrame(loop)
@@ -12,5 +13,5 @@ export function useAbilitiesLifecycleTick(): void {
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [enabled])
 }

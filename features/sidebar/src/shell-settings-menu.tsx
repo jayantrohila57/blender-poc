@@ -15,6 +15,8 @@ export type ShellSidebarNavItem = Readonly<{
   label: string
   tooltip: string
   icon: typeof FlaskConicalIcon
+  /** When set, item is active for any pathname under this prefix. */
+  activePathPrefix?: string
 }>
 
 type ShellSettingsMenuProps = Readonly<{
@@ -29,7 +31,14 @@ export function ShellSettingsMenu({ extraItems = [] }: ShellSettingsMenuProps) {
     <SidebarMenu>
       {extraItems.map((item) => {
         const Icon = item.icon
-        const active = pathname === item.href
+        const active =
+          item.activePathPrefix !== undefined
+            ? pathname === item.href ||
+              pathname.startsWith(`${item.activePathPrefix}/`) ||
+              pathname === item.activePathPrefix
+            : item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`)
         return (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
