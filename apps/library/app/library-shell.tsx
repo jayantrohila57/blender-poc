@@ -13,9 +13,10 @@ import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import { SearchIcon, SunMoonIcon } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { type ReactNode, useEffect, useState } from "react"
+import { LibraryBreadcrumb } from "./library-breadcrumb"
 import { assetHref, libraryCategories, libraryMatches } from "./library-data"
 
 const LibrarySidebar = dynamic(
@@ -23,21 +24,16 @@ const LibrarySidebar = dynamic(
   { ssr: false }
 )
 
-function LibraryHeader() {
-  const [open, setOpen] = useState(false)
+function LibraryHeader({
+  open,
+  setOpen,
+}: {
+  open: boolean
+  setOpen: (open: boolean) => void
+}) {
   const [query, setQuery] = useState("")
   const router = useRouter()
-  const pathname = usePathname()
   const { resolvedTheme, setTheme } = useTheme()
-  const category = libraryCategories.find(
-    (c) =>
-      pathname === `/categories/${c.id}` ||
-      c.entries.some(
-        (entry) =>
-          pathname === `/assets/${encodeURIComponent(entry.id)}` ||
-          pathname === `/assets/${entry.id}`
-      )
-  )
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -47,32 +43,14 @@ function LibraryHeader() {
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
-  }, [])
+  }, [setOpen])
   const results = ASSET_CATALOGUE_ENTRIES.filter((entry) =>
     libraryMatches(entry, query)
   )
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
       <SidebarTrigger />
-      <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-sm"
-      >
-        <Link href="/" className="shrink-0 font-medium">
-          Cube Library
-        </Link>
-        {category && (
-          <>
-            <span className="text-muted-foreground">/</span>
-            <Link
-              className="text-muted-foreground truncate"
-              href={`/categories/${category.id}`}
-            >
-              {category.label}
-            </Link>
-          </>
-        )}
-      </nav>
+      <LibraryBreadcrumb />
       <Button
         variant="ghost"
         size="icon"
@@ -138,6 +116,7 @@ function LibraryHeader() {
 }
 
 export function LibraryShell({ children }: Readonly<{ children: ReactNode }>) {
+  const [searchOpen, setSearchOpen] = useState(false)
   const leftOpen = useShellSidebarStore((state) => state.leftOpen)
   const setLeftOpen = useShellSidebarStore((state) => state.setLeftOpen)
   const [preferencesLoaded, setPreferencesLoaded] = useState(false)
@@ -152,8 +131,10 @@ export function LibraryShell({ children }: Readonly<{ children: ReactNode }>) {
   }, [leftOpen, preferencesLoaded])
   return (
     <TooltipProvider>
-      <ShellSidebarProviders leftSidebar={<LibrarySidebar />}>
-        <LibraryHeader />
+      <ShellSidebarProviders
+        leftSidebar={<LibrarySidebar onSearch={() => setSearchOpen(true)} />}
+      >
+        <LibraryHeader open={searchOpen} setOpen={setSearchOpen} />
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</div>
       </ShellSidebarProviders>
     </TooltipProvider>

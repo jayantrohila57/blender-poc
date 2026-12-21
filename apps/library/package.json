@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@assets/catalogue": "workspace:*",
+    "@assets/showcase": "workspace:*",
     "@cube/modules": "workspace:*",
     "@features/app-shell": "workspace:*",
     "@features/inspector": "workspace:*",

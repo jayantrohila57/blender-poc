@@ -1,30 +1,17 @@
 import {
   VOXEL_BLOCK_BY_ID,
+  VOXEL_BLOCK_IDS,
   VOXEL_MATERIAL_BY_ID,
   type VoxelBlockId,
   type VoxelMaterialId,
+  voxelResolveBlockOpacity,
 } from "@modules/voxel"
 import type { AssetCatalogueEntry } from "./asset-catalogue.types"
 
-const BLOCK_PREVIEW_IDS: readonly VoxelBlockId[] = [
-  "grass",
-  "stone",
-  "wood",
-  "water",
-  "glass",
-  "hazard",
-  "crate",
-  "checkpoint",
-]
-
-const MATERIAL_PREVIEW_IDS: readonly VoxelMaterialId[] = [
-  "voxel-grass",
-  "voxel-dirt",
-  "voxel-stone",
-  "voxel-water",
-  "voxel-torch",
-  "voxel-foliage",
-]
+const BLOCK_PREVIEW_IDS = VOXEL_BLOCK_IDS.filter((id) => id !== "air")
+const MATERIAL_PREVIEW_IDS = (
+  Object.keys(VOXEL_MATERIAL_BY_ID) as VoxelMaterialId[]
+).filter((id) => VOXEL_MATERIAL_BY_ID[id].surfaceColor !== null)
 
 function blockEntry(blockId: VoxelBlockId): AssetCatalogueEntry {
   const block = VOXEL_BLOCK_BY_ID[blockId]
@@ -53,7 +40,7 @@ function blockEntry(blockId: VoxelBlockId): AssetCatalogueEntry {
         id: "opacity",
         label: "Material opacity",
         type: "number",
-        defaultValue: material?.defaultOpacity ?? 1,
+        defaultValue: voxelResolveBlockOpacity(blockId),
         min: 0,
         max: 1,
         step: 0.05,
@@ -77,6 +64,15 @@ function materialEntry(materialId: VoxelMaterialId): AssetCatalogueEntry {
             label: "Surface colour",
             type: "color",
             defaultValue: material.surfaceColor,
+          },
+          {
+            id: "opacity",
+            label: "Material opacity",
+            type: "number",
+            defaultValue: material.defaultOpacity,
+            min: 0,
+            max: 1,
+            step: 0.05,
           },
         ]
       : [],

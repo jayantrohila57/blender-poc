@@ -166,6 +166,9 @@ importers:
       '@assets/catalogue':
         specifier: workspace:*
         version: link:../../assets/catalogue
+      '@assets/showcase':
+        specifier: workspace:*
+        version: link:../../assets/showcase
       '@cube/modules':
         specifier: workspace:*
         version: link:../../modules
@@ -249,6 +252,22 @@ importers:
       '@types/react':
         specifier: ^19
         version: 19.3.4
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  assets/showcase:
+    dependencies:
+      '@assets/catalogue':
+        specifier: workspace:*
+        version: link:../catalogue
+      '@cube/modules':
+        specifier: workspace:*
+        version: link:../../modules
+    devDependencies:
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -386,6 +405,9 @@ importers:
 
   features/workspace-layout:
     dependencies:
+      '@features/header':
+        specifier: workspace:*
+        version: link:../header
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui

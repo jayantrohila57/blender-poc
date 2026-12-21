@@ -34,20 +34,25 @@ export {
 export type {
   Camera,
   InstancedMesh,
-  Mesh,
   MeshBasicMaterial,
-  OrthographicCamera,
 } from "three"
 export {
   ACESFilmicToneMapping,
+  AmbientLight,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Color,
+  DirectionalLight,
+  GridHelper,
   Matrix4,
+  Mesh,
   MeshLambertMaterial,
   MOUSE,
   NoToneMapping,
+  OrthographicCamera,
   Quaternion,
+  Scene,
   Vector3,
+  WebGLRenderer,
 } from "three"
