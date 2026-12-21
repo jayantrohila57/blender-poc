@@ -1,8 +1,8 @@
 # Developer Lab
 
-Application: **`apps/lab`** (port **3001**). Routes: `/` engine dashboard, `/playground` scenario runner, `/map` map lab, `/w/[systemId]/[view]` system workspaces. Legacy `/lab` redirects to `/playground`.
+Application: **`apps/lab`** (port **3001**). Routes: `/` engine dashboard, `/playground` scenario runner, `/map` map lab, `/abilities` ability manager, `/environment` environment manager, `/game-prototype/*` integrated playable prototype, `/w/[systemId]/[view]` system workspaces. Legacy `/lab` redirects to `/playground`.
 
-The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier, chunk volumes, player controller). Scenario switching calls `worldAttemptAtomicSessionReplacement` or terrain/gameplay loaders — never a parallel physics stack.
+The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier, chunk volumes, player controller). Scenario switching calls `worldAttemptAtomicSessionReplacement`, `environmentLoadSessionAsync`, or terrain/gameplay loaders — never a parallel physics stack.
 
 ## Layout
 

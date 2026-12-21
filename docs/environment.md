@@ -28,7 +28,8 @@ Colours come from `--game-*` tokens; rig settings live in `ENVIRONMENT_LIGHTING_
 - `EnvironmentGameTokensProvider` — applies default `--game-*` vars on `documentElement`
 - `environmentResolveActiveTokens()` — read active tokens for the canvas store
 - `environmentResolveLighting` — merge token colours with `ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT`
-- `environment-compose-profile` — hook for future time-of-day, weather, season, and biome modifiers
+- `environment-compose-profile` — hook for time-of-day, weather, season, and biome modifiers (visual tokens)
+- **Procedural worlds** — biome registry, terrain, structures, water: see [`docs/environment-manager.md`](./environment-manager.md) and `/lab/environment`
 - `SCENE_CAMERA_CONFIGURATION` / `SCENE_RENDERING_CONFIGURATION` — scene camera zoom + GL/post settings (see `modules/scene`)
 
 ## Voxel surfaces

@@ -9,3 +9,8 @@ export {
 export { terrainBoundsFromProfile } from "@modules/terrain/utils/terrain-bounds-from-profile"
 export { terrainGenerateVolume } from "@modules/terrain/utils/terrain-generate-volume"
 export { terrainLoadSession } from "@modules/terrain/utils/terrain-load-session"
+export {
+  terrainFbm,
+  terrainHash,
+  terrainValueNoise,
+} from "@modules/terrain/utils/terrain-noise"
