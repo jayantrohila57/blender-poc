@@ -83,7 +83,10 @@ export {
   worldNotifyVolumeSyncListeners,
   worldRegisterVolumeSyncListener,
 } from "@modules/world/utils/world-volume-sync-listeners"
-export { worldWaitForSessionReady } from "@modules/world/utils/world-wait-for-session-ready"
+export {
+  worldWaitForAttachedSession,
+  worldWaitForSessionReady,
+} from "@modules/world/utils/world-wait-for-session-ready"
 export { worldWriteInstanceMatrix } from "@modules/world/utils/world-write-instance-matrix"
 export {
   WORLD_DEFAULT_FLOOR_BLOCK_ID,

@@ -1,6 +1,7 @@
 import {
   environmentBoundsFromConfig,
   environmentFindValidSpawnTile,
+  environmentGenerateVolumeIncremental,
   environmentGenerateVolumeSync,
 } from "@modules/environment"
 import type { GamePrototypeWorldConfig } from "@modules/game-prototype/game-prototype.types"
@@ -9,31 +10,31 @@ import { gamePrototypePlaceIntegrationMarkers } from "@modules/game-prototype/ut
 import { gameplayQueuePlayerResetPolicy } from "@modules/gameplay"
 import { worldAttemptAtomicSessionReplacement } from "@modules/world"
 import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world/world.constants"
+import type { WorldVoxelVolume } from "@modules/world/world-voxel.types"
 
 export type GamePrototypePublishResult =
   | { ok: true; spawn: { tileX: number; tileZ: number }; sessionId: string }
   | { ok: false; reason: string }
 
-export function gamePrototypePublishSession(
-  world: GamePrototypeWorldConfig
+function publishGeneratedVolume(
+  world: GamePrototypeWorldConfig,
+  volume: WorldVoxelVolume
 ): GamePrototypePublishResult {
-  gameplayQueuePlayerResetPolicy("lab_deterministic")
   const config = world.generation
   const bounds = environmentBoundsFromConfig(config)
-  const generated = environmentGenerateVolumeSync(config)
   const spawnResult = environmentFindValidSpawnTile(
-    generated.volume,
+    volume,
     config,
     WORLD_DEFAULT_SPAWN_TILE
   )
   const destination = gamePrototypePlaceIntegrationMarkers(
-    generated.volume,
+    volume,
     spawnResult.tile,
     world.destinationTile
   )
   const session = worldAttemptAtomicSessionReplacement({
     kind: "volume",
-    volume: generated.volume,
+    volume,
     configuredSpawnTile: spawnResult.tile,
     bounds,
   })
@@ -46,4 +47,35 @@ export function gamePrototypePublishSession(
     spawn: spawnResult.tile,
     sessionId: String(session.sessionGeneration),
   }
+}
+
+export function gamePrototypePublishSession(
+  world: GamePrototypeWorldConfig
+): GamePrototypePublishResult {
+  gameplayQueuePlayerResetPolicy("lab_deterministic")
+  const generated = environmentGenerateVolumeSync(world.generation)
+  return publishGeneratedVolume(world, generated.volume)
+}
+
+export async function gamePrototypePublishSessionAsync(
+  world: GamePrototypeWorldConfig,
+  options: Readonly<{
+    onProgress?: (percent: number) => void
+  }> = {}
+): Promise<GamePrototypePublishResult> {
+  gameplayQueuePlayerResetPolicy("lab_deterministic")
+  const config = world.generation
+  const generated = await environmentGenerateVolumeIncremental(config, {
+    tilesPerBatch: Math.min(
+      512,
+      Math.max(64, Math.floor(config.widthTiles * 2))
+    ),
+    onProgress: (progress) => {
+      if (progress.tilesTotal <= 0) return
+      options.onProgress?.(
+        Math.round((progress.tilesCompleted / progress.tilesTotal) * 100)
+      )
+    },
+  })
+  return publishGeneratedVolume(world, generated.volume)
 }

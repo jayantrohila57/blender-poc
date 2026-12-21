@@ -1,10 +1,11 @@
 "use client"
 
+import { useShellSidebarStore } from "@features/sidebar"
 import { useAbilitiesLifecycleTick } from "@modules/abilities/hooks/abilities-use-lifecycle-tick"
 import {
   gamePrototypeMarkSessionStarted,
   gamePrototypePeekRuntime,
-  gamePrototypePublishSession,
+  gamePrototypePublishSessionAsync,
   gamePrototypeSetLifecycle,
   gamePrototypeSetPreviewMode,
   gamePrototypeSetStatusMessage,
@@ -13,9 +14,11 @@ import {
 import { useGameplayRuntime } from "@modules/gameplay"
 import { LabViewport } from "@modules/lab/components/lab-viewport"
 import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
+import type { VoxelTileCoord } from "@modules/voxel"
 import {
   worldIsSessionGameplayBlocked,
-  worldWaitForSessionReady,
+  worldSubscribeSessionLifecycle,
+  worldWaitForAttachedSession,
 } from "@modules/world"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -25,7 +28,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { useSidebar } from "@workspace/ui/components/sidebar"
 import dynamic from "next/dynamic"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { GamePrototypeNav } from "./game-prototype-nav"
@@ -45,28 +47,50 @@ export function GamePrototypePlayShell() {
   const allComplete = useGameplayRuntime((state) => state.allObjectivesComplete)
   const [pauseOpen, setPauseOpen] = useState(false)
   const loadToken = useRef(0)
-  const { setOpen } = useSidebar()
+  const pendingSpawn = useRef<VoxelTileCoord | null>(null)
+  const setLeftOpen = useShellSidebarStore((state) => state.setLeftOpen)
 
   const abilitiesTickEnabled =
     lifecycle === "playing" || lifecycle === "loading"
   useAbilitiesLifecycleTick(abilitiesTickEnabled)
 
+  useEffect(() => {
+    return worldSubscribeSessionLifecycle(() => {
+      if (worldIsSessionGameplayBlocked()) return
+      const phase = gamePrototypePeekRuntime().lifecycle
+      if (phase === "paused" || phase === "completed") return
+      const spawn = pendingSpawn.current
+      if (spawn) {
+        playerRequestRespawn(spawn)
+        pendingSpawn.current = null
+      }
+      playerSetInputBlocked(false)
+    })
+  }, [])
+
   const generateWorld = useCallback(async () => {
     const token = ++loadToken.current
     gamePrototypeSetLifecycle("loading")
-    gamePrototypeSetStatusMessage("Generating world…")
+    gamePrototypeSetStatusMessage("Waiting for canvas…")
     playerSetInputBlocked(true)
     const isStale = () => token !== loadToken.current
-    const ready = await worldWaitForSessionReady(isStale)
-    if (!ready) {
+    const attached = await worldWaitForAttachedSession(isStale)
+    if (!attached) {
       if (isStale()) return
       gamePrototypeSetLifecycle("failed")
       gamePrototypeSetStatusMessage("world-not-ready")
       playerSetInputBlocked(false)
       return
     }
-    const result = gamePrototypePublishSession(
-      gamePrototypePeekRuntime().config.world
+    gamePrototypeSetStatusMessage("Generating world…")
+    const result = await gamePrototypePublishSessionAsync(
+      gamePrototypePeekRuntime().config.world,
+      {
+        onProgress: (percent) => {
+          if (isStale()) return
+          gamePrototypeSetStatusMessage(`Generating world… ${percent}%`)
+        },
+      }
     )
     if (token !== loadToken.current) return
     if (!result.ok) {
@@ -75,12 +99,14 @@ export function GamePrototypePlayShell() {
       playerSetInputBlocked(false)
       return
     }
-    playerRequestRespawn(result.spawn)
+    pendingSpawn.current = result.spawn
     gamePrototypeMarkSessionStarted(result.sessionId)
     gamePrototypeSetStatusMessage(
       `Spawn (${result.spawn.tileX}, ${result.spawn.tileZ})`
     )
     if (!worldIsSessionGameplayBlocked()) {
+      playerRequestRespawn(result.spawn)
+      pendingSpawn.current = null
       playerSetInputBlocked(false)
     }
   }, [])
@@ -90,8 +116,8 @@ export function GamePrototypePlayShell() {
   }, [generateWorld])
 
   useEffect(() => {
-    setOpen(!previewMode)
-  }, [previewMode, setOpen])
+    setLeftOpen(!previewMode)
+  }, [previewMode, setLeftOpen])
 
   useEffect(() => {
     if (allComplete && lifecycle === "playing") {
@@ -116,7 +142,7 @@ export function GamePrototypePlayShell() {
 
   const handleRestart = useCallback(() => {
     setPauseOpen(false)
-    playerRequestRespawn()
+    pendingSpawn.current = null
     void generateWorld()
   }, [generateWorld])
 

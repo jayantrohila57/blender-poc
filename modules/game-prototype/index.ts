@@ -25,4 +25,5 @@ export { gamePrototypeInstallGameplay } from "@modules/game-prototype/utils/game
 export {
   type GamePrototypePublishResult,
   gamePrototypePublishSession,
+  gamePrototypePublishSessionAsync,
 } from "@modules/game-prototype/utils/game-prototype-publish-session"
