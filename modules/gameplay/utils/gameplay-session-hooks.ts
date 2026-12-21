@@ -1,3 +1,7 @@
+import {
+  abilitiesRuntimeBindSession,
+  abilitiesRuntimeResetProgression,
+} from "@modules/abilities"
 import { gameplayRuntimeReset } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayResetDeathLatch } from "@modules/gameplay/utils/gameplay-death"
 import { gameplayResetEntities } from "@modules/gameplay/utils/gameplay-entity-session"
@@ -36,6 +40,7 @@ export function gameplayRegisterWorldHooks(): () => void {
   const unregisterTuningSync = gameplayRegisterPlayerTuningSync()
 
   const before = worldRegisterSessionBeforeReplace(() => {
+    abilitiesRuntimeResetProgression()
     gameplayResetTileProbe()
     gameplayResetDeathLatch()
     gameplayResetEntities()
@@ -46,6 +51,7 @@ export function gameplayRegisterWorldHooks(): () => void {
   })
   const after = worldRegisterSessionAfterReplace((session) => {
     const generation = session.getSessionGeneration()
+    abilitiesRuntimeBindSession(generation)
     const resetPolicy = gameplayConsumePlayerResetPolicy()
     gameplayEventLogReset(generation)
     gameplayRuntimeReset(generation)

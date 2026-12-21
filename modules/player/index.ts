@@ -62,6 +62,7 @@ export {
   usePlayerStore,
   usePlayerTuning,
 } from "@modules/player/stores/player-store"
+export { playerTryBeginForcedSlide } from "@modules/player/utils/player-ability-motion"
 export type {
   PlayerAction,
   PlayerDirectionalInputPending,
