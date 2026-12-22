@@ -18,11 +18,11 @@ import {
   usePlayerTuning,
 } from "@modules/player"
 import { useGameUiPreferences } from "@modules/shell"
-import { ChevronDownIcon, MenuIcon } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { GamePlayHud } from "@/components/game-play-hud"
+import { GameSceneMenu } from "@/components/game-scene-menu"
 import { GAME_ROUTES } from "@/lib/game-routes"
 
 const ShellSceneInset = dynamic(
@@ -78,7 +78,7 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
   ).filter((a) => unlockedIds.has(a.id))
   const showJump = level.movements.includes("jumping")
   return (
-    <main className="relative flex min-h-0 flex-1 overflow-hidden bg-[#101511] text-[#eef0e7]">
+    <main className="cube-stage relative flex min-h-0 flex-1 overflow-hidden">
       {ready ? (
         <ShellSceneInset
           showHud={false}
@@ -87,82 +87,41 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
         />
       ) : (
         <div
-          className="absolute inset-0 grid place-items-center text-[#b9c5b4]"
+          className="absolute inset-0 grid place-items-center text-[var(--cube-muted)]"
           role="status"
         >
           {status}
         </div>
       )}
       {ready && showResourceHud && <GamePlayHud label={level.label} />}
-      <div className="absolute top-4 right-4 z-30 sm:top-6 sm:right-6">
-        <details className="group relative">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-white/15 bg-[#111913]/90 px-3 text-sm font-medium shadow-lg backdrop-blur-sm hover:bg-[#273329] [&::-webkit-details-marker]:hidden">
-            <MenuIcon className="size-4" />
-            <span>Menu</span>
-            <ChevronDownIcon className="size-3 transition-transform group-open:rotate-180" />
-          </summary>
-          <nav
-            aria-label="Game menu"
-            className="absolute top-full right-0 mt-2 flex w-48 flex-col gap-1 rounded-md border border-white/15 bg-[#111913]/95 p-2 text-sm shadow-xl"
-          >
-            <Link
-              href={GAME_ROUTES.home}
-              className="rounded px-3 py-2 hover:bg-white/10"
-            >
-              Return to title
-            </Link>
-            <Link
-              href={GAME_ROUTES.settings}
-              className="rounded px-3 py-2 hover:bg-white/10"
-            >
-              Settings
-            </Link>
-            <button
-              type="button"
-              className="rounded px-3 py-2 text-left hover:bg-white/10"
-              onClick={() => {
-                const result = session.current?.reset()
-                if (!result) return
-                setReady(result.ok)
-                setStatus(result.ok ? "Level rules applied" : result.reason)
-                setMessage(result.ok ? "Level restarted" : result.reason)
-              }}
-            >
-              Reset level
-            </button>
-            {process.env.NODE_ENV === "development" && (
-              <button
-                type="button"
-                aria-pressed={inspect}
-                className="rounded border-t border-white/10 px-3 py-2 text-left text-[#b4c1ae] hover:bg-white/10"
-                onClick={() => setInspect((v) => !v)}
-              >
-                {inspect ? "Hide diagnostics" : "Diagnostics"}
-              </button>
-            )}
-          </nav>
-        </details>
-      </div>
+      <GameSceneMenu
+        diagnosticsOpen={inspect}
+        onToggleDiagnostics={() => setInspect((v) => !v)}
+        onReset={() => {
+          const result = session.current?.reset()
+          if (!result) return
+          setReady(result.ok)
+          setStatus(result.ok ? "Level rules applied" : result.reason)
+          setMessage(result.ok ? "Level restarted" : result.reason)
+        }}
+      />
       {ready && (
         <div
           className={`pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-2 px-4 ${touchVisible ? `bottom-60 sm:bottom-64 landscape:bottom-5 ${touchPosition === "right" ? "landscape:pr-64 landscape:pl-20" : "landscape:pr-20 landscape:pl-64"}` : "bottom-5"}`}
         >
           {message && (
-            <p
-              role="status"
-              className="rounded bg-[#111913]/90 px-3 py-2 text-xs"
-            >
+            <p role="status" className="cube-overlay px-3 py-2 text-xs">
               {message}
             </p>
           )}
           {abilities.length > 0 && (
-            <div className="pointer-events-auto flex max-w-full flex-wrap justify-center gap-1 rounded-md border border-white/10 bg-[#111913]/90 p-1.5 shadow-lg backdrop-blur-sm">
+            <div className="cube-overlay pointer-events-auto flex max-w-full flex-wrap justify-center gap-1 p-1.5">
               {abilities.map((ability) => (
                 <button
                   key={ability.id}
                   type="button"
                   disabled={phase === "respawning"}
-                  className="min-h-10 rounded px-3 text-xs font-medium text-[#e6ecdf] transition-colors hover:bg-white/10 disabled:opacity-40"
+                  className="cube-menu-item min-h-10 px-3 text-xs font-medium disabled:opacity-40"
                   onClick={() => {
                     const result = abilityRequestActivate({
                       abilityId: ability.id,
@@ -182,7 +141,7 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
             </div>
           )}
           {!touchVisible && showControlHints && (
-            <p className="hidden rounded bg-[#111913]/70 px-3 py-1.5 text-xs text-[#c0c8bb] md:block">
+            <p className="cube-overlay hidden px-3 py-1.5 text-xs text-[var(--cube-muted)] md:block">
               WASD / arrow keys to move{showJump ? " · Space to jump" : ""}
             </p>
           )}

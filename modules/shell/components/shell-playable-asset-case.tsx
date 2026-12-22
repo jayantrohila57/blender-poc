@@ -18,10 +18,19 @@ import {
   worldSubscribeSessionLifecycle,
 } from "@modules/world"
 import { Button } from "@workspace/ui/components/button"
-import { useCallback, useEffect, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useState } from "react"
+
+export type PlayableAssetCaseChrome = Readonly<{
+  caseId: string
+  status: string
+  tile: VoxelTileCoord
+  phase: ReturnType<typeof usePlayerStore.getState>["motion"]["phase"]
+  reset: () => void
+}>
 
 type Props = Readonly<{
   caseId: string
+  renderChrome?: (state: PlayableAssetCaseChrome) => ReactNode
   build: () => {
     volume: WorldVoxelVolume
     bounds: WorldPlayableTileBounds
@@ -30,7 +39,7 @@ type Props = Readonly<{
   }
 }>
 
-export function ShellPlayableAssetCase({ caseId, build }: Props) {
+export function ShellPlayableAssetCase({ caseId, build, renderChrome }: Props) {
   const [status, setStatus] = useState("Preparing case…")
   const tile = usePlayerStore((state) => state.tilePosition)
   const phase = usePlayerStore((state) => state.motion.phase)
@@ -46,6 +55,7 @@ export function ShellPlayableAssetCase({ caseId, build }: Props) {
     })
     if (!result.ok) {
       setStatus(`Case failed: ${result.reason}`)
+      playerSetInputBlocked(false)
       return
     }
     playerRequestRespawn(layout.spawn)
@@ -66,6 +76,15 @@ export function ShellPlayableAssetCase({ caseId, build }: Props) {
       playerSetInputBlocked(false)
     }
   }, [publish])
+
+  if (renderChrome) {
+    return (
+      <div className="relative flex h-full min-h-0 flex-1 overflow-hidden">
+        <ShellSceneInset showHud={false} gameTouchControls />
+        {renderChrome({ caseId, status, tile, phase, reset: publish })}
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">

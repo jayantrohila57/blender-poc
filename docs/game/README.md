@@ -14,3 +14,4 @@ Shared game runtime and historical Lab Game Prototype documentation. The active 
 | [game-roadmap.md](./game-roadmap.md) | Historical GAME.01 integration roadmap |
 | [playable-adventure-plan.md](./playable-adventure-plan.md) | Proposed first complete adventure and phased build order |
 | [game-routing-and-persistence.md](./game-routing-and-persistence.md) | Player route map, lifecycle and proposed Dexie IndexedDB save architecture |
+| [game-ui-system.md](./game-ui-system.md) | Shared presentation tokens and UI consistency rules |

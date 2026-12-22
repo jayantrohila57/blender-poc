@@ -1,0 +1,100 @@
+/* Cube's presentation palette. World lighting/materials remain separate. */
+html:root {
+  --cube-screen: #121914;
+  --cube-stage: #101511;
+  --cube-panel: #111913;
+  --cube-text: #f2f1e8;
+  --cube-muted: #b6c0b1;
+  --cube-accent: #e7eadc;
+  --cube-accent-ink: #172018;
+  --cube-hover: #273329;
+  --cube-glow: #52684b;
+  --cube-hp: #b47870;
+  --cube-ep: #c4a56b;
+  --cube-mp: #7f9ba3;
+
+  --background: #f1f3eb;
+  --foreground: #1c2920;
+  --card: #f8f9f4;
+  --card-foreground: #1c2920;
+  --popover: #f8f9f4;
+  --popover-foreground: #1c2920;
+  --primary: #354d3c;
+  --primary-foreground: #f8faf3;
+  --secondary: #e3e8dd;
+  --secondary-foreground: #293b2e;
+  --muted: #e3e8dd;
+  --muted-foreground: #546255;
+  --accent: #dfe7d9;
+  --accent-foreground: #293b2e;
+  --border: #cdd5c8;
+  --input: #c5cdc0;
+  --ring: #6c846c;
+  --sidebar: #e8ece3;
+  --sidebar-foreground: #344437;
+  --sidebar-border: #cdd5c8;
+  --radius: 0.5rem;
+}
+html.dark {
+  --background: #121914;
+  --foreground: #eef1e7;
+  --card: #1a251d;
+  --card-foreground: #eef1e7;
+  --popover: #1a251d;
+  --popover-foreground: #eef1e7;
+  --primary: #e7eadc;
+  --primary-foreground: #172018;
+  --secondary: #283329;
+  --secondary-foreground: #e0e7d9;
+  --muted: #253127;
+  --muted-foreground: #aab8a6;
+  --accent: #2d3b2e;
+  --accent-foreground: #eef1e7;
+  --border: #354237;
+  --input: #354237;
+  --ring: #9aac93;
+  --sidebar: #18221a;
+  --sidebar-foreground: #d4ded0;
+  --sidebar-border: #354237;
+}
+.cube-cinematic {
+  background: var(--cube-screen);
+  color: var(--cube-text);
+}
+.cube-stage {
+  background: var(--cube-stage);
+  color: var(--cube-text);
+}
+.cube-overlay {
+  background: color-mix(in srgb, var(--cube-panel) 92%, transparent);
+  color: var(--cube-text);
+  border: 1px solid color-mix(in srgb, var(--cube-muted) 22%, transparent);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 28px #0003;
+  backdrop-filter: blur(10px);
+}
+.cube-action {
+  background: var(--cube-accent);
+  color: var(--cube-accent-ink);
+  border-radius: var(--radius);
+  transition: background-color 150ms ease;
+}
+.cube-action:hover {
+  background: #fff;
+}
+.cube-action:focus-visible {
+  outline: 2px solid var(--cube-muted);
+  outline-offset: 4px;
+}
+.cube-menu-item {
+  color: var(--cube-text);
+  border-radius: calc(var(--radius) * 0.7);
+  transition: background-color 150ms ease;
+}
+.cube-menu-item:hover {
+  background: var(--cube-hover);
+}
+.cube-menu-item:focus-visible {
+  outline: 2px solid var(--cube-muted);
+  outline-offset: 2px;
+}

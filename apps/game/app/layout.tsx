@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist_Mono, Instrument_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
+import "./cube.css"
 import { ThemeProvider } from "@modules/theme"
 import { cn } from "@workspace/ui/lib/utils"
 

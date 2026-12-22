@@ -81,7 +81,7 @@ function PlayerTouchDirectionButton({
       className={cn(
         controlSizeClassName,
         gameAppearance
-          ? "touch-manipulation border-white/20 bg-[#111913]/85 text-[#eef0e7] shadow-sm backdrop-blur-sm select-none hover:bg-[#273329]"
+          ? "touch-manipulation border-white/20 bg-[var(--cube-panel,#111913)]/85 text-[var(--cube-text,#eef0e7)] shadow-sm backdrop-blur-sm select-none hover:bg-[var(--cube-hover,#273329)]"
           : "bg-sidebar/90 text-sidebar-foreground border-sidebar-border touch-manipulation shadow-sm backdrop-blur-sm select-none"
       )}
       data-slot={PLAYER_TOUCH_DIRECTION_SLOTS[direction]}

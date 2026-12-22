@@ -15,7 +15,7 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#18181b",
+        background: "#121914",
         borderRadius: 36,
       }}
     >
@@ -24,7 +24,7 @@ export default function AppleIcon() {
         height="112"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#fafafa"
+        stroke="#f2f1e8"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
