@@ -5,7 +5,8 @@ import { ShellSecondarySidebar } from "@features/sidebar"
 import { ShellSceneInset } from "@modules/shell"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { ShellSecondaryInspectors } from "../components/shell-secondary-inspectors"
+import { ShellSecondaryInspectors } from "@/components/shell-secondary-inspectors"
+import { GAME_ROUTES } from "@/lib/game-routes"
 
 const ShellAppLayout = dynamic(
   () =>
@@ -34,6 +35,7 @@ export function HomePageClient() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <ShellAppLayout
+        settingsHref={GAME_ROUTES.settings}
         rightSidebar={
           <ShellSecondarySidebar>
             <ShellSecondaryInspectors />
@@ -50,7 +52,7 @@ export function HomePageClient() {
               <Link
                 key={level.id}
                 className="underline underline-offset-4"
-                href={`/levels/${level.id}`}
+                href={GAME_ROUTES.level(level.id)}
               >
                 {level.label}
               </Link>

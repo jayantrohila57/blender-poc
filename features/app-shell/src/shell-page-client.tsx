@@ -22,12 +22,16 @@ const ShellAppLayout = dynamic(
 
 type ShellPageClientProps = Readonly<{
   children: ReactNode
+  settingsHref?: string
 }>
 
-export function ShellPageClient({ children }: ShellPageClientProps) {
+export function ShellPageClient({
+  children,
+  settingsHref,
+}: ShellPageClientProps) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <ShellAppLayout>{children}</ShellAppLayout>
+      <ShellAppLayout settingsHref={settingsHref}>{children}</ShellAppLayout>
     </div>
   )
 }

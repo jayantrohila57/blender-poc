@@ -16,6 +16,7 @@ import { Button } from "@workspace/ui/components/button"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
+import { GAME_ROUTES } from "@/lib/game-routes"
 
 const ShellSceneInset = dynamic(
   () => import("@modules/shell").then((module) => module.ShellSceneInset),
@@ -62,13 +63,16 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/" className="underline underline-offset-4">
+          <Link
+            href={GAME_ROUTES.home}
+            className="underline underline-offset-4"
+          >
             Game home
           </Link>
           {Object.values(GAME_LEVEL_REGISTRY).map((item) => (
             <Link
               key={item.id}
-              href={`/levels/${item.id}`}
+              href={GAME_ROUTES.level(item.id)}
               aria-current={item.id === level.id ? "page" : undefined}
               className="underline underline-offset-4"
             >

@@ -34,6 +34,7 @@ type ShellAppLayoutProps = Readonly<{
   children: ReactNode
   leftSidebar?: ReactNode
   rightSidebar?: ReactNode
+  settingsHref?: string
 }>
 
 /**
@@ -44,11 +45,14 @@ export function ShellAppLayout({
   children,
   leftSidebar,
   rightSidebar,
+  settingsHref,
 }: ShellAppLayoutProps) {
   return (
     <TooltipProvider>
       <ShellSidebarProviders
-        leftSidebar={leftSidebar ?? <ShellAppSidebar />}
+        leftSidebar={
+          leftSidebar ?? <ShellAppSidebar settingsHref={settingsHref} />
+        }
         rightSidebar={rightSidebar ?? <ShellSecondarySidebar />}
       >
         <ShellInsetLayout>{children}</ShellInsetLayout>

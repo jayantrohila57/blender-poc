@@ -25,9 +25,13 @@ const ShellSettingsMenu = dynamic(
 
 type ShellAppSidebarProps = Readonly<{
   extraNavItems?: readonly ShellSidebarNavItem[]
+  settingsHref?: string
 }>
 
-export function ShellAppSidebar({ extraNavItems }: ShellAppSidebarProps) {
+export function ShellAppSidebar({
+  extraNavItems,
+  settingsHref,
+}: ShellAppSidebarProps) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader
@@ -39,7 +43,10 @@ export function ShellAppSidebar({ extraNavItems }: ShellAppSidebarProps) {
         <SidebarTrigger />
       </SidebarHeader>
       <SidebarContent className="gap-0 p-2">
-        <ShellSettingsMenu extraItems={extraNavItems} />
+        <ShellSettingsMenu
+          extraItems={extraNavItems}
+          settingsHref={settingsHref}
+        />
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

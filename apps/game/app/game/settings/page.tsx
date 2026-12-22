@@ -1,4 +1,4 @@
-import { SettingsPageClient } from "@/app/settings/settings-page-client"
+import { SettingsPageClient } from "./settings-page-client"
 
 export default function SettingsPage() {
   return <SettingsPageClient />

@@ -21,11 +21,15 @@ export type ShellSidebarNavItem = Readonly<{
 
 type ShellSettingsMenuProps = Readonly<{
   extraItems?: readonly ShellSidebarNavItem[]
+  settingsHref?: string
 }>
 
-export function ShellSettingsMenu({ extraItems = [] }: ShellSettingsMenuProps) {
+export function ShellSettingsMenu({
+  extraItems = [],
+  settingsHref = SHELL_SETTINGS_PATH,
+}: ShellSettingsMenuProps) {
   const pathname = usePathname()
-  const settingsActive = pathname === SHELL_SETTINGS_PATH
+  const settingsActive = pathname === settingsHref
 
   return (
     <SidebarMenu>
@@ -55,7 +59,7 @@ export function ShellSettingsMenu({ extraItems = [] }: ShellSettingsMenuProps) {
       <SidebarMenuItem>
         <SidebarMenuButton
           isActive={settingsActive}
-          render={<Link href={SHELL_SETTINGS_PATH} />}
+          render={<Link href={settingsHref} />}
           tooltip="Settings"
         >
           <Settings2Icon />

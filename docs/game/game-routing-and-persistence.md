@@ -1,21 +1,22 @@
 # Cube — routing, game lifecycle and offline saves
 
-**Status:** Proposed implementation contract, 2026-12-22. Applies to the sole active Game app. See [playable-adventure-plan.md](./playable-adventure-plan.md). The current build contains serializers and prototype levels, but does not yet have persistent IndexedDB saves or the player-facing title flow.
+**Status:** Proposed implementation contract, 2026-12-22. Applies to the sole active Game app. See [playable-adventure-plan.md](./playable-adventure-plan.md). The current build has the landing launcher and existing Game routes under /game, but does not yet have persistent IndexedDB saves or the player-facing title flow.
 
 ## Player routes
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Minimal title screen. New Game, Continue (only when a valid save exists), Load Game, Settings. |
-| `/new` | Create a new adventure/save slot, with an explicit overwrite confirmation if ever needed. A default new slot requires no character customization. |
-| `/saves` | Select, resume or manage local save slots. Display name, region, progress and last played time. |
-| `/play/[saveId]` | The single full-screen gameplay route. The save identifies the adventure and its current region; regional travel replaces the world within this mounted route. |
-| `/settings` | Global controls, display and audio preferences; return to title. Also available as a pause overlay while playing. |
+| `/` | Public landing page with Launch Game; no game session is mounted. |
+| `/game` | Minimal title screen. New Game, Continue (only when a valid save exists), Load Game, Settings. |
+| `/game/new` | Create a new adventure/save slot, with an explicit overwrite confirmation if ever needed. A default new slot requires no character customization. |
+| `/game/saves` | Select, resume or manage local save slots. Display name, region, progress and last played time. |
+| `/game/play/[saveId]` | The single full-screen gameplay route. The save identifies the adventure and its current region; regional travel replaces the world within this mounted route. |
+| `/game/settings` | Global controls, display and audio preferences; return to title. Also available as a pause overlay while playing. |
 
-Pause, inventory, map, tutorials, dialogue, ability unlocks, death/respawn and level completion are **in-game states/overlays, not new page routes**. No URL churn or canvas remount during a jump, pause or regional transition. Use a shared typed navigation registry for route builders. Existing `/levels/[levelId]` and `/asset-case/[caseId]` are developer fixtures; keep accessible in development only, outside the player-facing navigation.
+Pause, inventory, map, tutorials, dialogue, ability unlocks, death/respawn and level completion are **in-game states/overlays, not new page routes**. No URL churn or canvas remount during a jump, pause or regional transition. Use a shared typed navigation registry for route builders. Existing `/game/levels/[levelId]` and `/game/asset-case/[caseId]` are developer fixtures; keep accessible in development only, outside the player-facing navigation.
 
 ```text
-title → new / saves → load save → play/saveId → pause / checkpoint / region transition
+landing → game title → new / saves → load save → play/saveId → pause / checkpoint / region transition
          ↑                             │
          └────── save and return ──────┘
 ```
