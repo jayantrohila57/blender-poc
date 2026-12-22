@@ -49,7 +49,12 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
 
   return (
     <>
-      <ScenePlayerSummon visible={visible} playerMesh={mesh} />
+      <ScenePlayerSummon
+        visible={visible}
+        playerMesh={mesh}
+        color={color}
+        texture={texture}
+      />
       <RigidBody
         canSleep={false}
         colliders={false}
