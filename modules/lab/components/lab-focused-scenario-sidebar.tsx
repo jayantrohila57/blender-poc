@@ -23,11 +23,11 @@ export function LabFocusedScenarioSidebar({
   const needle = query.trim().toLowerCase()
   return (
     <aside
-      aria-label="Player scenarios"
+      aria-label="Scenarios"
       className="bg-sidebar flex w-52 shrink-0 flex-col gap-3 overflow-y-auto border-r p-3"
     >
       <Input
-        aria-label="Filter player scenarios"
+        aria-label="Filter scenarios"
         placeholder="Find a scenario…"
         value={query}
         onChange={(event) => setQuery(event.target.value)}

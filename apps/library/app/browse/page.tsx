@@ -1,4 +1,4 @@
-import { ASSET_CATALOGUE_ENTRIES } from "@assets/catalogue"
+import { GAME_LIBRARY_ENTRIES } from "@assets/registry"
 import { LibraryList } from "../library-list"
 export default async function Browse({
   searchParams,
@@ -10,7 +10,7 @@ export default async function Browse({
     <LibraryList
       title="All assets"
       description="Browse everything in the catalogue."
-      entries={ASSET_CATALOGUE_ENTRIES}
+      entries={GAME_LIBRARY_ENTRIES}
       query={q}
       category={category}
       allowCategory

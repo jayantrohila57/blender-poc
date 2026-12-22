@@ -62,20 +62,23 @@ function LabScenarioSidebarRail({
   const { state } = useSidebar()
   const navTree = useMemo(() => labBuildSystemNavTree(query), [query])
   const selected = labScenarioById(selectedId)
-  const selectedSystem = selected
-    ? navTree.categories
-        .flatMap((category) => category.systems)
-        .find((system) =>
+  const selectedCategory = selected
+    ? navTree.categories.find((category) =>
+        category.systems.some((system) =>
           system.scenarios.some((scenario) => scenario.id === selected.id)
         )
+      )
     : undefined
+  const selectedSystem = selectedCategory?.systems.find((system) =>
+    system.scenarios.some((scenario) => scenario.id === selectedId)
+  )
   const [openCategories, setOpenCategories] = useState<
     ReadonlySet<LabSystemCategoryId>
-  >(() => new Set())
+  >(() => new Set(selectedCategory ? [selectedCategory.id] : []))
   const [openSystems, setOpenSystems] = useState<ReadonlySet<string>>(() => {
     const initial = new Set<string>()
-    if (selectedSystem) {
-      initial.add(`${selectedSystem.id}`)
+    if (selectedCategory && selectedSystem) {
+      initial.add(`${selectedCategory.id}:${selectedSystem.id}`)
     }
     return initial
   })

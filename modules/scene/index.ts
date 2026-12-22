@@ -49,6 +49,11 @@ export {
   type SceneMetrics,
   useSceneMetrics,
 } from "@modules/scene/stores/scene-metrics"
+export type {
+  SceneChunkAppearance,
+  SceneChunkMaterialGroup,
+  SceneChunkMesh,
+} from "@modules/scene/utils/scene-chunk.types"
 export { sceneDeriveCanvasViewState } from "@modules/scene/utils/scene-derive-canvas-view-state"
 export {
   sceneComputeIsometricCameraPosition,
@@ -56,3 +61,8 @@ export {
   sceneIsometricFrustumHeightMeters,
 } from "@modules/scene/utils/scene-isometric-camera"
 export { sceneResolveViewFrustumHeightMeters } from "@modules/scene/utils/scene-resolve-view-frustum-height"
+export {
+  sceneApplyRenderSettings,
+  sceneCreateVoxelGeometry,
+  sceneCreateVoxelMaterial,
+} from "@modules/scene/utils/scene-voxel-rendering"

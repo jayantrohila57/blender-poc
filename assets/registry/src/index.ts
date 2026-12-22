@@ -10,4 +10,10 @@ export { GAME_CONTENT_REGISTRY } from "./game-content-registry"
 export {
   GAME_LEVEL_REGISTRY,
   type GameLevelProfile,
+  gameLevelById,
 } from "./game-level-registry"
+
+export {
+  GAME_LIBRARY_ENTRIES,
+  gameLibraryEntryById,
+} from "./game-library-catalogue"

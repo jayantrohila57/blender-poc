@@ -317,8 +317,9 @@ function physicsGravityZones(): LabVolumeLayout {
   const bounds = labBoundsFromTiles(-6, 6, -3, 3)
   const { volume, spawn } = labEmptyVolume(bounds, SPAWN)
   volume.batch(() => {
-    labFillRect(volume, labBoundsFromTiles(-6, -1, -3, 3), VOXEL_BLOCK.GRASS)
+    labFillRect(volume, labBoundsFromTiles(-6, -1, -3, 3), VOXEL_BLOCK.SAND)
     labFillRect(volume, labBoundsFromTiles(1, 6, -3, 3), VOXEL_BLOCK.STONE)
+    volume.placeBlock(labFloorCell(spawn), VOXEL_BLOCK.GRASS)
     for (let tileX = 2; tileX <= 5; tileX++) {
       volume.removeBlock(labFloorCell({ tileX, tileZ: 0 }))
     }
@@ -610,7 +611,21 @@ export function labInstallExtScenarioGameplay(
           id: "reach-destination",
           kind: "reach_tile",
           title: "Reach destination",
-          tile: labTileOffset(spawn, 12, 0),
+          tile: labTileOffset(
+            spawn,
+            {
+              "interaction-place-platform": 10,
+              "interaction-excavation": 7,
+              "interaction-push-pull": 8,
+              "world-edit-persistence": 7,
+              "world-chunk-streaming": 12,
+              "physics-surface-friction": 12,
+              "physics-gravity-zones": 6,
+              "physics-destructible-support": 2,
+              "interaction-bridge-build": 12,
+            }[id],
+            0
+          ),
         },
       ])
       break
@@ -710,7 +725,7 @@ export function labInstallExtScenarioGameplay(
           id: "reach-destination",
           kind: "reach_tile",
           title: "Reach destination",
-          tile: labTileOffset(spawn, 12, 0),
+          tile: labTileOffset(spawn, 8, 0),
         },
       ])
       break

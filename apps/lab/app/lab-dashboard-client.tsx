@@ -52,8 +52,9 @@ export function LabDashboardClient() {
               Engine overview
             </h1>
             <p className="text-muted-foreground max-w-2xl text-sm">
-              System-oriented workspaces for interactive scenarios, registries,
-              and documentation. Gameplay runs on the production engine stack.
+              Playable scenarios organized by their primary system. Cross-system
+              tests live under Integration. Every workspace uses the production
+              engine.
             </p>
           </header>
 
@@ -94,8 +95,8 @@ export function LabDashboardClient() {
             <Button variant="outline" render={<Link href="/map" />}>
               Map lab
             </Button>
-            <Button variant="outline" render={<Link href="/abilities" />}>
-              Abilities
+            <Button variant="outline" render={<Link href="/player/movement" />}>
+              Player Lab
             </Button>
             <Button variant="outline" render={<Link href="/environment" />}>
               Environment
@@ -104,6 +105,12 @@ export function LabDashboardClient() {
 
           {LAB_SYSTEM_CATEGORIES.map((category) => {
             const systems = labSystemsInCategory(category.id)
+              .map((system) => ({
+                system,
+                scenarios: labScenariosForSystem(system),
+              }))
+              .filter(({ scenarios }) => scenarios.length > 0)
+            if (systems.length === 0) return null
             return (
               <section key={category.id} className="space-y-3">
                 <div>
@@ -113,8 +120,7 @@ export function LabDashboardClient() {
                   </p>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
-                  {systems.map((system) => {
-                    const scenarios = labScenariosForSystem(system)
+                  {systems.map(({ system, scenarios }) => {
                     return (
                       <Card key={system.id}>
                         <CardHeader className="pb-2">
@@ -131,16 +137,15 @@ export function LabDashboardClient() {
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="flex flex-wrap gap-2">
-                          {system.workspaceViews.map((view) => (
-                            <Button
-                              key={view}
-                              size="sm"
-                              variant="outline"
-                              render={<Link href={`/w/${system.id}/${view}`} />}
-                            >
-                              {view}
-                            </Button>
-                          ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            render={
+                              <Link href={`/playground?system=${system.id}`} />
+                            }
+                          >
+                            Open {system.label} scenarios
+                          </Button>
                         </CardContent>
                       </Card>
                     )
@@ -156,6 +161,14 @@ export function LabDashboardClient() {
               <p className="text-muted-foreground text-sm">
                 Cross-system flows spanning multiple engine domains.
               </p>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-2"
+                render={<Link href="/playground?system=integration" />}
+              >
+                Open integration scenarios
+              </Button>
             </div>
             <Card>
               <CardContent className="flex flex-col gap-2 pt-6">
@@ -170,7 +183,22 @@ export function LabDashboardClient() {
                         {scenario.id}
                       </p>
                     </div>
-                    <Badge variant="outline">{scenario.status}</Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">
+                        {scenario.manualVerification}
+                      </Badge>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        render={
+                          <Link
+                            href={`/playground?system=integration&scenario=${scenario.id}`}
+                          />
+                        }
+                      >
+                        Run
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </CardContent>

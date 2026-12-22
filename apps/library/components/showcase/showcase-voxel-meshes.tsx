@@ -1,12 +1,12 @@
 "use client"
 
-import type { SceneChunkMaterialGroup } from "@modules/scene/utils/scene-chunk.types"
-import type { VoxelMaterialId } from "@modules/voxel"
 import {
-  BufferAttribute,
-  BufferGeometry,
-  MeshLambertMaterial,
-} from "@workspace/three"
+  type SceneChunkMaterialGroup,
+  sceneCreateVoxelGeometry,
+  sceneCreateVoxelMaterial,
+} from "@modules/scene"
+import type { VoxelMaterialId } from "@modules/voxel"
+import type { MeshLambertMaterial } from "@workspace/three"
 import { memo, useEffect, useMemo } from "react"
 
 const ShowcaseChunkMesh = memo(function ShowcaseChunkMesh({
@@ -16,13 +16,7 @@ const ShowcaseChunkMesh = memo(function ShowcaseChunkMesh({
   mesh: SceneChunkMaterialGroup["meshes"][number]
   material: MeshLambertMaterial
 }>) {
-  const geometry = useMemo(() => {
-    const result = new BufferGeometry()
-    result.setAttribute("position", new BufferAttribute(mesh.positions, 3))
-    result.setAttribute("normal", new BufferAttribute(mesh.normals, 3))
-    result.setIndex(new BufferAttribute(mesh.indices, 1))
-    return result
-  }, [mesh])
+  const geometry = useMemo(() => sceneCreateVoxelGeometry(mesh), [mesh])
   useEffect(() => () => geometry.dispose(), [geometry])
 
   return <mesh geometry={geometry} material={material} receiveShadow />
@@ -40,13 +34,7 @@ function ShowcaseMaterialGroup({
     Math.max(0, batch.appearance.opacity * opacityMultiplier)
   )
   const material = useMemo(
-    () =>
-      new MeshLambertMaterial({
-        color: batch.appearance.color,
-        opacity,
-        transparent: opacity < 1,
-        depthWrite: opacity >= 1,
-      }),
+    () => sceneCreateVoxelMaterial(batch.appearance.color, opacity),
     [batch.appearance.color, opacity]
   )
   useEffect(() => () => material.dispose(), [material])

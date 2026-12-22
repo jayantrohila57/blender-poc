@@ -10,7 +10,7 @@ export function LibraryHomeClient() {
       <LibraryPageHeader
         label="Library"
         title="Cube Library"
-        description="Explore the visual building blocks and design systems of Cube."
+        description="Explore the shared assets, world definitions and gameplay configuration of Cube."
         actions={
           <Link
             className="hover:bg-muted focus-visible:ring-ring inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium focus-visible:ring-2"
@@ -57,6 +57,7 @@ export function LibraryHomeClient() {
                     <div className="bg-muted/40 flex aspect-[16/10] items-center justify-center">
                       {typeof swatch === "string" ? (
                         <LibraryVoxelThumbnail
+                          assetId={entry.id}
                           color={swatch}
                           opacity={Number(
                             entry.properties?.find(

@@ -1,6 +1,7 @@
 export type {
   AssetCatalogueCategoryId,
   AssetCatalogueEntry,
+  AssetCatalogueGroup,
   AssetCataloguePreviewProps,
   AssetCatalogueProperty,
   AssetCatalogueVariant,
@@ -13,4 +14,7 @@ export {
   assetCatalogueEntriesByCategory,
   assetCatalogueEntryById,
 } from "./asset-catalogue-registry"
-export { ASSET_LIBRARY_CATALOGUE_CATEGORIES } from "./asset-library-catalogue"
+export {
+  ASSET_LIBRARY_CATALOGUE_CATEGORIES,
+  ASSET_LIBRARY_GROUP_LABELS,
+} from "./asset-library-catalogue"

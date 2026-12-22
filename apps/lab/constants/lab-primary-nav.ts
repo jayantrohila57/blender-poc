@@ -4,7 +4,6 @@ import {
   Gamepad2Icon,
   LayoutDashboardIcon,
   MapIcon,
-  SparklesIcon,
   TreePineIcon,
   UserRoundIcon,
 } from "lucide-react"
@@ -41,12 +40,6 @@ export const LAB_PRIMARY_NAV_ITEMS: readonly ShellSidebarNavItem[] = [
     label: "Map lab",
     tooltip: "Minimap workspace",
     icon: MapIcon,
-  },
-  {
-    href: "/abilities",
-    label: "Abilities",
-    tooltip: "Ability manager lab",
-    icon: SparklesIcon,
   },
   {
     href: "/environment",

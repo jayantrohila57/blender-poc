@@ -28,13 +28,24 @@ import { useCallback, useEffect, useRef, useState } from "react"
 export function LabShell({
   inspectorPanel,
   scenarioGroups,
+  initialScenarioId,
 }: Readonly<{
   inspectorPanel: ReactNode
   scenarioGroups?: readonly LabFocusedScenarioGroup[]
+  initialScenarioId?: string
 }>) {
   const [query, setQuery] = useState("")
+  const preferredInitial = initialScenarioId
+    ? labScenarioById(initialScenarioId)
+    : undefined
+  const allowedInitial =
+    preferredInitial?.runnable &&
+    (!scenarioGroups ||
+      scenarioGroups.some((group) => group.ids.includes(preferredInitial.id)))
+      ? preferredInitial.id
+      : undefined
   const [selectedId, setSelectedId] = useState(
-    scenarioGroups?.[0]?.ids[0] ?? LAB_SCENARIOS[0]?.id ?? ""
+    allowedInitial ?? scenarioGroups?.[0]?.ids[0] ?? LAB_SCENARIOS[0]?.id ?? ""
   )
   const [message, setMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -113,12 +124,14 @@ export function LabShell({
   }, [])
 
   useEffect(() => {
-    const initial = scenarioGroups
-      ? scenarioGroups
-          .flatMap((group) => group.ids)
-          .map(labScenarioById)
-          .find((scenario) => scenario?.runnable)
-      : LAB_SCENARIOS.find((s) => s.runnable)
+    const initial = allowedInitial
+      ? labScenarioById(allowedInitial)
+      : scenarioGroups
+        ? scenarioGroups
+            .flatMap((group) => group.ids)
+            .map(labScenarioById)
+            .find((scenario) => scenario?.runnable)
+        : LAB_SCENARIOS.find((s) => s.runnable)
     if (!initial) return
     const retry = window.setInterval(() => {
       if (worldIsSessionGameplayBlocked()) return
@@ -126,7 +139,7 @@ export function LabShell({
       void loadScenario(initial.id)
     }, 200)
     return () => window.clearInterval(retry)
-  }, [loadScenario, scenarioGroups])
+  }, [allowedInitial, loadScenario, scenarioGroups])
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">

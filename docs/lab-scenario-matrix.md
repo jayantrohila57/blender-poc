@@ -4,6 +4,8 @@ Sources: `modules/lab/lab-scenario-registry.ts`, `modules/lab/lab-scenario-regis
 
 **Verification pass:** `0a51fc6` + manual sweep (browser load smoke, map UI, collectibles objective wiring). Registry field `manualVerification` is synced with the inspector status panel.
 
+**2026-12-22 automated browser verification:** all 36 registered layouts generated successfully, with valid configured spawns, non-empty voxel storage and in-bounds tile objectives. Fixed the gravity-zone spawn, low-gravity sand region and out-of-bounds objectives. Fixed the million-voxel generator: exactly 1,000,000 distinct stored cells, 5,002 loaded near spawn, valid grass-pad spawn. All 18 Player Movement scenarios also loaded in the live Lab with input gate open, accepted keyboard movement and changed player tiles without browser runtime errors. These are structural and input smoke checks, not full per-scenario gameplay checklist sign-off; physical gamepad verification remains blocked.
+
 ## Summary counts
 
 | `manualVerification` | Count | Meaning |

@@ -13,6 +13,7 @@ import {
   playerReadMotionInput,
   playerRejectJumpBuffer,
 } from "@modules/player/utils/player-directional-input"
+import { playerLevelMovementAllowed } from "@modules/player/utils/player-level-policy"
 import {
   playerAdvanceAir,
   playerBeginFall,
@@ -62,7 +63,9 @@ function reconcile(
   }
   const support = worldQueryTileSupportTopYMeters(world, tilePosition, feet)
   const current = immerse(world, { ...frame, supportTopYMeters: support })
-  const buoyant = playerShouldSwim(current.immersion)
+  const buoyant =
+    playerLevelMovementAllowed("swimming") &&
+    playerShouldSwim(current.immersion)
   if (playerGrounded(motion) && support !== feet && buoyant)
     return playerBeginSwim(current, tuning)
   if (playerGrounded(motion) && support !== feet && !buoyant)
@@ -72,7 +75,12 @@ function reconcile(
 
 function tryEnterSwim(frame: PlayerFrame, tuning: PlayerTuning): PlayerFrame {
   const { motion, immersion } = frame
-  if (!playerShouldSwim(immersion) || motion.phase === "swimming") return frame
+  if (
+    !playerLevelMovementAllowed("swimming") ||
+    !playerShouldSwim(immersion) ||
+    motion.phase === "swimming"
+  )
+    return frame
   if (
     motion.phase === "rolling" ||
     motion.phase === "climbing" ||
@@ -148,7 +156,11 @@ function advance(
   const stepped = immerse(world, tryEnterSwim(frame, tuning))
   const { motion } = stepped
   const input = playerReadMotionInput(motion, playerCanJump(motion), dt)
-  if (input.jump && motion.phase !== "swimming") {
+  if (
+    input.jump &&
+    motion.phase !== "swimming" &&
+    playerLevelMovementAllowed("jumping")
+  ) {
     if (!playerTryCommitResourceAction("jump")) {
       playerRejectJumpBuffer()
       return stepped

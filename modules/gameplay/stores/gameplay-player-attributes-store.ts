@@ -30,14 +30,32 @@ function createDefaultElements(): GameplayElementState {
   ) as GameplayElementState
 }
 
+let resourceDefaults: Readonly<{ hp: number; ep: number; mp: number }> | null =
+  null
+
+export function gameplaySetLevelResourceDefaults(
+  resources: typeof resourceDefaults
+): void {
+  resourceDefaults = resources
+}
+
 export function gameplayPlayerAttributesInitialState(
   sessionGeneration: number | null = null
 ): GameplayPlayerAttributesState {
   return {
     sessionGeneration,
-    hp: { current: GAMEPLAY_HP_DEFAULT_CURRENT, max: GAMEPLAY_HP_DEFAULT_MAX },
-    ep: { current: GAMEPLAY_EP_DEFAULT_CURRENT, max: GAMEPLAY_EP_DEFAULT_MAX },
-    mp: { current: GAMEPLAY_MP_DEFAULT_CURRENT, max: GAMEPLAY_MP_DEFAULT_MAX },
+    hp: {
+      current: resourceDefaults?.hp ?? GAMEPLAY_HP_DEFAULT_CURRENT,
+      max: resourceDefaults?.hp ?? GAMEPLAY_HP_DEFAULT_MAX,
+    },
+    ep: {
+      current: resourceDefaults?.ep ?? GAMEPLAY_EP_DEFAULT_CURRENT,
+      max: resourceDefaults?.ep ?? GAMEPLAY_EP_DEFAULT_MAX,
+    },
+    mp: {
+      current: resourceDefaults?.mp ?? GAMEPLAY_MP_DEFAULT_CURRENT,
+      max: resourceDefaults?.mp ?? GAMEPLAY_MP_DEFAULT_MAX,
+    },
     xpTotal: GAMEPLAY_XP_DEFAULT,
     level: GAMEPLAY_LEVEL_DEFAULT,
     soulPoints: GAMEPLAY_SOUL_POINTS_DEFAULT,

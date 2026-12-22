@@ -10,14 +10,18 @@ export type WorldResetSessionResult =
   | { ok: true; sessionGeneration: number }
   | {
       ok: false
-      reason: "no-active-session" | "invalid-spawn"
+      reason: "no-active-session" | "invalid-spawn" | "level-block-disallowed"
     }
 
 export type WorldLoadSessionResult =
   | { ok: true; sessionGeneration: number }
   | {
       ok: false
-      reason: "no-active-session" | "invalid-spawn" | "invalid-document"
+      reason:
+        | "no-active-session"
+        | "invalid-spawn"
+        | "invalid-document"
+        | "level-block-disallowed"
       issues?: { path: string; message: string }[]
     }
 

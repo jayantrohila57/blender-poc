@@ -11,7 +11,10 @@ import {
   type VoxelTileCoord,
   voxelGetBlockDefinition,
 } from "@modules/voxel"
-import { worldTileIsInsidePlayableBounds } from "@modules/world"
+import {
+  worldLevelBlockAllowed,
+  worldTileIsInsidePlayableBounds,
+} from "@modules/world"
 import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
 import type { WorldGameSession } from "@modules/world/world-voxel.types"
 import { worldEditRecord } from "@modules/world-editor"
@@ -49,6 +52,8 @@ export function interactionsTryPlaceBlock(
   direction: PlayerInputDirection,
   blockId: VoxelBlockId
 ): InteractionResult {
+  if (!worldLevelBlockAllowed(blockId))
+    return { ok: false, reason: "level-block-disallowed" }
   const { volume, bounds } = session
   const face = interactionsFacingTile(frame.tilePosition, direction)
   const stack = cellAt(face)

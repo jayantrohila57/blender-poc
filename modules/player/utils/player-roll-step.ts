@@ -11,6 +11,7 @@ import {
 import { playerComputeCubeRollTransform } from "@modules/player/utils/player-compute-cube-roll-transform"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
+import { playerLevelMovementAllowed } from "@modules/player/utils/player-level-policy"
 import { playerBeginFall } from "@modules/player/utils/player-physics-vertical-step"
 import { playerRecordRollValidationDiagnostic } from "@modules/player/utils/player-roll-validation-diagnostics"
 import type { PlayerRollValidationRejectReason } from "@modules/player/utils/player-roll-validation-diagnostics.types"
@@ -75,6 +76,7 @@ export function playerStartRoll(
   tuning: PlayerTuning,
   coastTiles?: number
 ): PlayerFrame {
+  if (!playerLevelMovementAllowed("rolling")) return frame
   const startedAt = performance.now()
   const startTile = frame.tilePosition
   const target = voxelAddTileDelta(
@@ -83,7 +85,9 @@ export function playerStartRoll(
   )
   const base = frame.position.y - half
   const rise =
-    coastTiles === undefined ? stepRise(world, target, base, tuning) : 0
+    coastTiles === undefined && playerLevelMovementAllowed("climbing")
+      ? stepRise(world, target, base, tuning)
+      : 0
   let reason = worldTileIsInsidePlayableBounds(target)
     ? rollClearance(world, startTile, target, base, rise)
     : ("boundary" as const)
@@ -151,7 +155,9 @@ function finishRoll(
   }
   if (support !== position.y - half) return playerBeginFall(landed, tuning)
   const next = roll.coastTiles - 1
-  const coast = playerCoast(world, roll.target, support, roll.direction, next)
+  const coast =
+    playerLevelMovementAllowed("sliding") &&
+    playerCoast(world, roll.target, support, roll.direction, next)
   return coast
     ? {
         ...landed,

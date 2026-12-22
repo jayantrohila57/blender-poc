@@ -12,9 +12,11 @@ export type {
 export { AbilitiesLabShell } from "@modules/abilities/components/abilities-lab-shell"
 export { useAbilitiesLifecycleTick } from "@modules/abilities/hooks/abilities-use-lifecycle-tick"
 export {
+  abilitiesLevelAllows,
   abilitiesPeekRuntime,
   abilitiesRuntimeBindSession,
   abilitiesRuntimeResetProgression,
+  abilitiesRuntimeSetLevelAllowedIds,
   abilitiesRuntimeUnlock,
   useAbilitiesRuntime,
 } from "@modules/abilities/stores/abilities-runtime-store"

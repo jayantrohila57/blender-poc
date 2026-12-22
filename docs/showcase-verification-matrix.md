@@ -2,7 +2,9 @@
 
 Inventory: 48 registered showcases, 388 exposed asset/mode/variant combinations. Two catalogue materials have no registered voxel block and do not expose a showcase.
 
-Statuses reflect manual visual verification. Pending entries have not been reviewed.
+**2026-12-22 automated browser verification:** all 388 registered asset cases passed geometry generation, non-empty mesh diagnostics, URL mode/variant round-trip, valid configured playable spawn, and exact block-by-block parity between Library and the playable case. No case failed. This verifies data and render preparation, not every visual control or gameplay outcome.
+
+Statuses below reflect manual visual verification. Pending entries have not received manual visual sign-off.
 
 | Asset | Mode | Variant | Scene accuracy | Controls | Statistics | Result |
 | --- | --- | --- | --- | --- | --- | --- |

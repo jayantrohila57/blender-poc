@@ -1,6 +1,7 @@
 "use client"
 
-import { ASSET_CATALOGUE_ENTRIES } from "@assets/catalogue"
+import { ASSET_LIBRARY_GROUP_LABELS } from "@assets/catalogue"
+import { GAME_LIBRARY_ENTRIES } from "@assets/registry"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,7 +16,7 @@ import { libraryCategories, libraryCategory } from "./library-data"
 
 export function LibraryBreadcrumb() {
   const pathname = usePathname()
-  const asset = ASSET_CATALOGUE_ENTRIES.find(
+  const asset = GAME_LIBRARY_ENTRIES.find(
     (entry) =>
       pathname === `/assets/${encodeURIComponent(entry.id)}` ||
       pathname === `/assets/${entry.id}`
@@ -35,14 +36,9 @@ export function LibraryBreadcrumb() {
         "/settings": "Settings",
       } as Record<string, string>
     )[pathname]
-  const group =
-    category?.group === "World"
-      ? "World Assets"
-      : category?.group === "Gameplay"
-        ? "Game Assets"
-        : category?.group === "Visuals & Audio"
-          ? "Presentation"
-          : category?.group
+  const group = category
+    ? ASSET_LIBRARY_GROUP_LABELS[category.group]
+    : undefined
   return (
     <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
       <BreadcrumbList className="flex-nowrap overflow-hidden whitespace-nowrap">

@@ -1,4 +1,4 @@
-import { ASSET_CATALOGUE_ENTRIES } from "@assets/catalogue"
+import { GAME_LIBRARY_ENTRIES } from "@assets/registry"
 import { LibraryList } from "../library-list"
 export default async function Search({
   searchParams,
@@ -10,7 +10,7 @@ export default async function Search({
     <LibraryList
       title="Search"
       description="Search the catalogue by name, category, ID, tag or variant."
-      entries={ASSET_CATALOGUE_ENTRIES}
+      entries={GAME_LIBRARY_ENTRIES}
       query={q}
       category={category}
       allowCategory

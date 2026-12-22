@@ -1,18 +1,34 @@
 "use client"
 
 import {
+  assetCaseBuildVolume,
+  assetCaseById,
+  assetCaseId,
+  SHOWCASE_LIGHTING_PRESETS,
+  showcaseBuildRenderState,
+  showcaseDefinitionByAssetId,
+  showcaseResolveSelection,
+} from "@assets/showcase"
+import {
+  ENVIRONMENT_DAYTIME_DEFAULT,
+  ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT,
+} from "@modules/environment"
+import {
   SCENE_ISOMETRIC_CAMERA,
+  SCENE_RENDERING_CONFIGURATION,
+  sceneApplyRenderSettings,
   sceneComputeIsometricCameraPosition,
+  sceneCreateVoxelGeometry,
+  sceneCreateVoxelMaterial,
+  sceneFitOrthographicFrustum,
 } from "@modules/scene"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
-  ACESFilmicToneMapping,
   AmbientLight,
-  BoxGeometry,
+  Color,
   DirectionalLight,
   GridHelper,
   Mesh,
-  MeshLambertMaterial,
   OrthographicCamera,
   Scene,
   WebGLRenderer,
@@ -20,21 +36,20 @@ import {
 import { useEffect, useRef, useState } from "react"
 
 const cache = new Map<string, string>()
+const thumbnailWidth = 320
+const thumbnailHeight = 200
 let renderer: WebGLRenderer | undefined
 
-function thumbnail(color: string, opacity: number): string {
-  const key = `${color}:${opacity}`
-  const cached = cache.get(key)
-  if (cached) return cached
+function getRenderer(): WebGLRenderer {
   if (!renderer) {
     renderer = new WebGLRenderer({
-      alpha: true,
-      antialias: true,
+      antialias: SCENE_RENDERING_CONFIGURATION.antialias,
       preserveDrawingBuffer: true,
     })
-    renderer.toneMapping = ACESFilmicToneMapping
+    sceneApplyRenderSettings(renderer)
+    // Thumbnails have an explicit output resolution; don't scale per screen.
     renderer.setPixelRatio(1)
-    renderer.setSize(320, 200)
+    renderer.setSize(thumbnailWidth, thumbnailHeight)
     window.addEventListener(
       "pagehide",
       () => {
@@ -44,72 +59,124 @@ function thumbnail(color: string, opacity: number): string {
       { once: true }
     )
   }
+  return renderer
+}
+
+/** Snapshot the registered default case using actual production voxel buffers. */
+function thumbnail(assetId: string): string | undefined {
+  const definition = showcaseDefinitionByAssetId(assetId)
+  if (!definition) return undefined
+
+  const selection = showcaseResolveSelection(definition, {}, {})
+  const caseId = assetCaseId(assetId, selection.mode, selection.variant)
+  const cached = cache.get(caseId)
+  if (cached) return cached
+  const assetCase = assetCaseById(caseId)
+  if (!assetCase) return undefined
+  const { batches, bounds } = showcaseBuildRenderState(
+    assetCaseBuildVolume(assetCase)
+  )
+  if (!bounds || batches.length === 0) return undefined
+
+  const gl = getRenderer()
   const scene = new Scene()
+  const lighting = SHOWCASE_LIGHTING_PRESETS[selection.configuration.lighting]
+  scene.background = new Color(lighting.backgroundColor)
   const camera = new OrthographicCamera(
-    -160 / 70,
-    160 / 70,
-    100 / 70,
-    -100 / 70,
-    0.1,
-    1000
+    -1,
+    1,
+    1,
+    -1,
+    SCENE_ISOMETRIC_CAMERA.near,
+    SCENE_ISOMETRIC_CAMERA.far
+  )
+  const offset = sceneComputeIsometricCameraPosition(
+    SCENE_ISOMETRIC_CAMERA.distanceMeters,
+    SCENE_ISOMETRIC_CAMERA.horizontalAngleRadians,
+    SCENE_ISOMETRIC_CAMERA.elevationRadians
   )
   camera.position.set(
-    ...sceneComputeIsometricCameraPosition(
-      10,
-      SCENE_ISOMETRIC_CAMERA.horizontalAngleRadians,
-      SCENE_ISOMETRIC_CAMERA.elevationRadians
-    )
+    bounds.centerX + offset[0],
+    bounds.centerY + offset[1],
+    bounds.centerZ + offset[2]
   )
-  camera.lookAt(0, VOXEL_UNIT.tileSizeMeters / 2, 0)
-  scene.add(new AmbientLight(0xffffff, 1.2))
-  const light = new DirectionalLight(0xffffff, 2)
-  light.position.set(8, 12, 5)
-  scene.add(light)
-  const grid = new GridHelper(
-    256 * VOXEL_UNIT.tileSizeMeters,
-    256,
-    "#777777",
-    "#777777"
-  )
-  grid.renderOrder = 1
-  scene.add(grid)
-  const geometry = new BoxGeometry(
-    VOXEL_UNIT.tileSizeMeters,
-    VOXEL_UNIT.tileSizeMeters,
+  camera.lookAt(bounds.centerX, bounds.centerY, bounds.centerZ)
+  // Fit each registered case into the fixed card without changing world scale.
+  const diagonal =
+    Math.hypot(bounds.spanX, bounds.spanY, bounds.spanZ) *
     VOXEL_UNIT.tileSizeMeters
+  sceneFitOrthographicFrustum(
+    camera,
+    thumbnailWidth / thumbnailHeight,
+    diagonal * 1.35
   )
-  const material = new MeshLambertMaterial({
-    color,
-    opacity,
-    transparent: opacity < 1,
-  })
-  const cube = new Mesh(geometry, material)
-  cube.position.y = VOXEL_UNIT.tileSizeMeters / 2
-  scene.add(cube)
-  renderer.render(scene, camera)
-  const image = renderer.domElement.toDataURL("image/png")
-  geometry.dispose()
-  material.dispose()
-  grid.geometry.dispose()
-  const gridMaterials = Array.isArray(grid.material)
-    ? grid.material
-    : [grid.material]
-  gridMaterials.forEach((item) => {
-    item.dispose()
-  })
-  cache.set(key, image)
-  return image
+
+  scene.add(new AmbientLight(lighting.ambientColor, lighting.ambientIntensity))
+  const light = new DirectionalLight(
+    lighting.directionalColor,
+    lighting.directionalIntensity
+  )
+  light.position.set(
+    ...(lighting.id === "daylight"
+      ? ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT.directional.position
+      : lighting.directionalPosition)
+  )
+  scene.add(light)
+
+  // Each temporary Three resource belongs to this one snapshot.
+  const disposables: Array<{ dispose(): void }> = []
+  try {
+    if (selection.configuration.showGrid) {
+      const divisions = selection.configuration.gridSize
+      const grid = new GridHelper(
+        divisions * VOXEL_UNIT.tileSizeMeters,
+        divisions,
+        ENVIRONMENT_DAYTIME_DEFAULT.tokens.grid,
+        ENVIRONMENT_DAYTIME_DEFAULT.tokens.grid
+      )
+      grid.position.y = bounds.minCellY * VOXEL_UNIT.tileSizeMeters
+      disposables.push(grid.geometry)
+      if (Array.isArray(grid.material)) disposables.push(...grid.material)
+      else disposables.push(grid.material)
+      scene.add(grid)
+    }
+    for (const batch of batches) {
+      const material = sceneCreateVoxelMaterial(
+        batch.appearance.color,
+        batch.appearance.opacity
+      )
+      disposables.push(material)
+      for (const chunk of batch.meshes) {
+        const geometry = sceneCreateVoxelGeometry(chunk)
+        disposables.push(geometry)
+        const mesh = new Mesh(geometry, material)
+        scene.add(mesh)
+      }
+    }
+    gl.render(scene, camera)
+    const image = gl.domElement.toDataURL("image/png")
+    cache.set(caseId, image)
+    return image
+  } finally {
+    for (const resource of disposables) resource.dispose()
+    scene.clear()
+  }
 }
 
 export function LibraryVoxelThumbnail({
+  assetId,
   color,
   opacity,
-}: {
+}: Readonly<{
+  assetId: string
   color: string
   opacity: number
-}) {
+}>) {
   const container = useRef<HTMLDivElement>(null)
-  const [image, setImage] = useState<string>()
+  const [rendered, setRendered] = useState<{
+    assetId: string
+    image?: string
+  }>()
   useEffect(() => {
     const element = container.current
     if (!element) return
@@ -117,9 +184,9 @@ export function LibraryVoxelThumbnail({
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
         try {
-          setImage(thumbnail(color, opacity))
+          setRendered({ assetId, image: thumbnail(assetId) })
         } catch {
-          setImage(undefined)
+          setRendered({ assetId })
         }
         observer.disconnect()
       },
@@ -127,16 +194,27 @@ export function LibraryVoxelThumbnail({
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [color, opacity])
+  }, [assetId])
+
+  const image = rendered?.assetId === assetId ? rendered.image : undefined
   return (
-    <div ref={container} className="relative size-full" aria-hidden="true">
+    <div
+      ref={container}
+      className="relative flex size-full items-center justify-center"
+      aria-hidden="true"
+    >
       {image ? (
         <div
           className="size-full bg-cover bg-center"
           style={{ backgroundImage: `url(${image})` }}
         />
       ) : (
-        <div className="absolute inset-0" />
+        // Material-only entries and WebGL-disabled devices get a true swatch,
+        // not a fabricated voxel mesh.
+        <div
+          className="size-12 rounded-md border"
+          style={{ backgroundColor: color, opacity }}
+        />
       )}
     </div>
   )

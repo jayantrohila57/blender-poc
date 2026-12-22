@@ -1,6 +1,6 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
 import type { PlayerMovementState, PlayerTuning } from "@modules/player"
-import type { VoxelBlockId } from "@modules/voxel"
+import { VOXEL_BLOCK, type VoxelBlockId } from "@modules/voxel"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
 
 /** Level authoring data; mandatory recovery/gravity states are not user-selectable abilities. */
@@ -17,7 +17,7 @@ export type GameLevelProfile = Readonly<{
 
 const { world, player } = GAME_CONTENT_REGISTRY
 
-/** Default sandbox exposes the existing registered capabilities. Future levels select subsets. */
+/** The free sandbox and an authored example of restricted level progression. */
 export const GAME_LEVEL_REGISTRY = {
   sandbox: {
     id: "sandbox",
@@ -32,4 +32,18 @@ export const GAME_LEVEL_REGISTRY = {
       mp: player.attributes.mp.max,
     },
   },
+  "desert-training": {
+    id: "desert-training",
+    label: "Desert training",
+    biome: "desert",
+    blocks: [VOXEL_BLOCK.AIR, VOXEL_BLOCK.SAND, VOXEL_BLOCK.STONE],
+    movements: ["rolling"],
+    abilities: ["shield"],
+    attributes: { hp: 6, ep: 60, mp: 25 },
+    movementOverrides: { rollSpeed: 3, allowDrops: true },
+  },
 } as const satisfies Record<string, GameLevelProfile>
+
+export function gameLevelById(id: string): GameLevelProfile | undefined {
+  return Object.values(GAME_LEVEL_REGISTRY).find((level) => level.id === id)
+}

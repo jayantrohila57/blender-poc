@@ -1,9 +1,10 @@
 "use client"
 
-import {
-  type AssetCatalogueProperty,
-  assetCatalogueEntryById,
+import type {
+  AssetCatalogueEntry,
+  AssetCatalogueProperty,
 } from "@assets/catalogue"
+import { gameLibraryEntryById } from "@assets/registry"
 import { showcaseHasShowcase } from "@assets/showcase"
 import {
   InspectorAccordion,
@@ -79,6 +80,91 @@ function AssetPreview({ id, from }: { id: string; from?: string }) {
   )
 }
 
+function definitionLabel(key: string) {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replaceAll("_", " ")
+    .replaceAll("-", " ")
+}
+
+function DefinitionValue({ value }: { value: unknown }) {
+  if (value === null || value === undefined) return <span>Not set</span>
+  if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>
+  if (Array.isArray(value) && value.every((item) => typeof item !== "object"))
+    return <span>{value.length ? value.join(", ") : "None"}</span>
+  if (typeof value === "object") {
+    return (
+      <pre className="bg-muted/40 overflow-x-auto rounded-md p-3 text-xs break-all whitespace-pre-wrap">
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    )
+  }
+  return <span className="break-words">{String(value)}</span>
+}
+
+function DefinitionRows({ values }: { values: object }) {
+  return (
+    <dl className="divide-y">
+      {Object.entries(values).map(([key, value]) => (
+        <div
+          key={key}
+          className="grid min-w-0 gap-2 py-3 sm:grid-cols-[minmax(8rem,1fr)_minmax(0,2fr)]"
+        >
+          <dt className="text-muted-foreground text-sm capitalize">
+            {definitionLabel(key)}
+          </dt>
+          <dd className="min-w-0 text-sm">
+            <DefinitionValue value={value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function RegisteredDefinition({ entry }: { entry: AssetCatalogueEntry }) {
+  if (!entry.definition) return null
+  const { source, values } = entry.definition
+  const plain: Record<string, unknown> = {}
+  const sections: [string, object][] = []
+  for (const [key, value] of Object.entries(values)) {
+    if (value && typeof value === "object" && !Array.isArray(value))
+      sections.push([key, value])
+    else plain[key] = value
+  }
+  return (
+    <section
+      className="flex max-w-5xl flex-col gap-5"
+      aria-label="Registered definition"
+    >
+      <div className="bg-muted/30 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+        <div>
+          <p className="text-sm font-medium">Registered definition</p>
+          <p className="text-muted-foreground text-xs break-all">{entry.id}</p>
+        </div>
+        <p className="text-muted-foreground text-xs">{source} · Read-only</p>
+      </div>
+      <p className="text-muted-foreground text-sm">
+        These are the production defaults shared by the game systems, not a live
+        player session. Changes to the registry will appear here.
+      </p>
+      {Object.keys(plain).length > 0 && (
+        <div className="rounded-lg border px-4">
+          <DefinitionRows values={plain} />
+        </div>
+      )}
+      {sections.map(([label, fields]) => (
+        <section key={label} className="min-w-0 rounded-lg border p-4">
+          <h2 className="text-sm font-semibold capitalize">
+            {definitionLabel(label)}
+          </h2>
+          <DefinitionRows values={fields} />
+        </section>
+      ))}
+    </section>
+  )
+}
+
 type LibraryAssetPageClientProps = Readonly<{
   assetId: string
   from?: string
@@ -97,7 +183,7 @@ export function LibraryAssetPageClient({
   assetId,
   from,
 }: LibraryAssetPageClientProps) {
-  const entry = assetCatalogueEntryById(assetId)
+  const entry = gameLibraryEntryById(assetId)
   const values = propertyDefaults(entry?.properties)
 
   if (!entry) {
@@ -142,9 +228,13 @@ export function LibraryAssetPageClient({
         />
       </div>
 
-      <AssetPreview id={entry.id} from={from} />
+      {entry.definition ? (
+        <RegisteredDefinition entry={entry} />
+      ) : (
+        <AssetPreview id={entry.id} from={from} />
+      )}
 
-      {!usesShowcase ? (
+      {!usesShowcase && !entry.definition && entry.properties?.length ? (
         <InspectorAccordion defaultOpen={["metadata"]}>
           <InspectorAccordionSection title="Asset properties" value="metadata">
             <InspectorPropertyGrid

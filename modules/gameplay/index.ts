@@ -43,6 +43,7 @@ export type { GameplayStatusEffectDefinition } from "@modules/gameplay/gameplay-
 export { GAMEPLAY_STATUS_EFFECT_BY_ID } from "@modules/gameplay/gameplay-status-effect-registry"
 export {
   gameplayPlayerAttributesReset,
+  gameplaySetLevelResourceDefaults,
   useGameplayPlayerAttributes,
 } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 export {

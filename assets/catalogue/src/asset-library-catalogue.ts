@@ -1,52 +1,121 @@
 import type {
   AssetCatalogueCategoryId,
   AssetCatalogueEntry,
+  AssetCatalogueGroup,
 } from "./asset-catalogue.types"
 
-/** Library browse taxonomy and UI feature stubs (not production mesh binaries). */
-export const ASSET_LIBRARY_CATALOGUE_CATEGORIES: Readonly<
-  Record<AssetCatalogueCategoryId, { label: string; description: string }>
+/** Single browse taxonomy shared by every registry consumer. */
+export const ASSET_LIBRARY_GROUP_LABELS: Readonly<
+  Record<AssetCatalogueGroup, string>
 > = {
-  "blocks-materials": {
-    label: "Blocks & materials",
+  World: "World Assets",
+  Gameplay: "Game Assets",
+  Presentation: "Presentation",
+  "Design System": "Design System",
+}
+
+export const ASSET_LIBRARY_CATALOGUE_CATEGORIES: Readonly<
+  Record<
+    AssetCatalogueCategoryId,
+    { label: string; description: string; group: AssetCatalogueGroup }
+  >
+> = {
+  blocks: {
+    label: "Terrain & surfaces",
+    description: "Ground and natural surface blocks.",
+    group: "World",
+  },
+  "construction-blocks": {
+    label: "Construction blocks",
+    description: "Solid building blocks for structures and bridges.",
+    group: "World",
+  },
+  "fluid-blocks": {
+    label: "Fluids",
+    description: "Water, currents and waterfalls for fluid interaction.",
+    group: "World",
+  },
+  "nature-blocks": {
+    label: "Scenery & lighting",
+    description: "Foliage, flowers and environmental light sources.",
+    group: "World",
+  },
+  materials: {
+    label: "Materials",
     description:
-      "Voxel block types and surface materials from the voxel registry.",
+      "Visual appearance and opacity, separate from block behaviour.",
+    group: "World",
   },
   "terrain-environments": {
-    label: "Terrain & environments",
-    description: "Terrain profiles, biomes, and environment presets.",
+    label: "Terrain & biomes",
+    description: "Production terrain profiles and biome definitions.",
+    group: "World",
   },
   "vegetation-structures": {
-    label: "Vegetation & structures",
-    description: "Foliage, props, and structural prefabs.",
+    label: "Structure templates",
+    description: "Reusable production vegetation and obstacle templates.",
+    group: "World",
   },
-  entities: {
-    label: "Entities",
-    description: "Entity meshes, rigs, and archetypes.",
+  "world-metrics": {
+    label: "Voxel metrics & faces",
+    description: "Shared unit measurements and lattice face definitions.",
+    group: "World",
+  },
+  "world-sizes": {
+    label: "World sizes",
+    description: "Registered world dimensions.",
+    group: "World",
+  },
+  "gameplay-objects": {
+    label: "Gameplay objects",
+    description: "Interactive blocks, hazards and objectives.",
+    group: "Gameplay",
+  },
+  "player-attributes": {
+    label: "Player attributes",
+    description: "HP, energy, mana, regeneration and secondary properties.",
+    group: "Gameplay",
+  },
+  "player-movement": {
+    label: "Movement definitions",
+    description:
+      "Read-only movement phases and tuning; live tests belong in Lab.",
+    group: "Gameplay",
   },
   "abilities-elemental": {
-    label: "Abilities & elemental visuals",
-    description: "Ability VFX variants (behaviour lives in gameplay modules).",
+    label: "Abilities",
+    description: "Registered ability costs, effects and activation rules.",
+    group: "Gameplay",
   },
-  "vfx-particles": {
-    label: "Visual effects & particles",
-    description: "Particle systems and post-processing accents.",
+  elements: {
+    label: "Elements",
+    description: "Registered elemental definitions.",
+    group: "Gameplay",
   },
-  animations: {
-    label: "Animations",
-    description: "Clips, blends, and presentation timing.",
+  "status-effects": {
+    label: "Status effects",
+    description: "Stacking, modifiers and recovery rules.",
+    group: "Gameplay",
+  },
+  "ability-compositions": {
+    label: "Ability compositions",
+    description: "Future combination contracts; not executable recipes.",
+    group: "Gameplay",
+  },
+  levels: {
+    label: "Level profiles",
+    description: "Registered level capabilities and attribute configuration.",
+    group: "Gameplay",
   },
   "lighting-weather": {
-    label: "Lighting & weather",
-    description: "Sky, time-of-day, fog, and weather presentation.",
-  },
-  "textures-audio": {
-    label: "Textures & audio",
-    description: "Bitmap sources and sound definitions.",
+    label: "Environment profiles",
+    description: "Game lighting, fog, background and presentation tokens.",
+    group: "Presentation",
   },
   "ui-components": {
-    label: "UI components & compositions",
+    label: "UI components",
     description: "Shared UI features and catalogue layouts.",
+    group: "Design System",
   },
 }
 

@@ -1,8 +1,10 @@
 "use client"
 
+import { GAME_LEVEL_REGISTRY } from "@assets/registry"
 import { ShellSecondarySidebar } from "@features/sidebar"
 import { ShellSceneInset } from "@modules/shell"
 import dynamic from "next/dynamic"
+import Link from "next/link"
 import { ShellSecondaryInspectors } from "../components/shell-secondary-inspectors"
 
 const ShellAppLayout = dynamic(
@@ -31,6 +33,21 @@ const ShellSceneInsetLazy = dynamic(
 export function HomePageClient() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
+      <nav
+        aria-label="Registered levels"
+        className="flex shrink-0 flex-wrap items-center gap-3 border-b px-3 py-2 text-xs"
+      >
+        <span className="text-muted-foreground">Registered levels:</span>
+        {Object.values(GAME_LEVEL_REGISTRY).map((level) => (
+          <Link
+            key={level.id}
+            className="underline underline-offset-4"
+            href={`/levels/${level.id}`}
+          >
+            {level.label}
+          </Link>
+        ))}
+      </nav>
       <ShellAppLayout
         rightSidebar={
           <ShellSecondarySidebar>

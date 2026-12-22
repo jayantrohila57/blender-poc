@@ -34,6 +34,10 @@ export {
   worldPeekGameSession,
   worldPeekGameSessionAttachCount,
 } from "@modules/world/utils/world-game-session"
+export {
+  worldLevelBlockAllowed,
+  worldSetLevelBlockPolicy,
+} from "@modules/world/utils/world-level-block-policy"
 export { worldQueryOrientedCubeIntersectsBlockingCollision } from "@modules/world/utils/world-query-oriented-cube-collision"
 export {
   worldQueryTileCeilingYMeters,

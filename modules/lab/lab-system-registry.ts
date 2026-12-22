@@ -1,3 +1,4 @@
+import type { LabFocusedScenarioGroup } from "@modules/lab/lab-player-workspace"
 import type { LabScenario } from "@modules/lab/lab-scenario.types"
 import {
   LAB_SCENARIOS,
@@ -6,7 +7,6 @@ import {
 import {
   LAB_INTEGRATION_SCENARIO_IDS,
   labPrimarySystemForScenario,
-  labScenarioListedUnderSystem,
 } from "@modules/lab/lab-scenario-system-associations"
 
 export type LabSystemCategoryId =
@@ -16,9 +16,6 @@ export type LabSystemCategoryId =
   | "simulation"
   | "presentation"
   | "infrastructure"
-
-export type LabWorkspaceViewId =
-  "playground" | "scenarios" | "registry" | "documentation"
 
 export type LabSystemId =
   | "environment"
@@ -56,9 +53,6 @@ export type LabSystemDefinition = Readonly<{
   category: LabSystemCategoryId
   label: string
   description: string
-  workspaceViews: readonly LabWorkspaceViewId[]
-  scenarioCategories: readonly LabScenario["category"][]
-  scenarioIds?: readonly string[]
 }>
 
 export type LabSystemCategoryDefinition = Readonly<{
@@ -109,243 +103,174 @@ export const LAB_SYSTEMS: readonly LabSystemDefinition[] = [
     category: "world",
     label: "Environment",
     description: "Sky, fog, and daytime presentation.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["environment"],
   },
   {
     id: "terrain",
     category: "world",
     label: "Terrain",
     description: "Heightfields, caves, and terrain streaming.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["terrain"],
   },
   {
     id: "voxels",
     category: "world",
     label: "Voxels",
     description: "Sparse volumes, chunk storage, and lattice editing.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["voxel", "editor"],
-    scenarioIds: ["world-chunk-streaming"],
   },
   {
     id: "materials",
     category: "world",
     label: "Materials",
     description: "Surface materials and block visual roles.",
-    workspaceViews: ["registry", "documentation"],
-    scenarioCategories: [],
   },
   {
     id: "weather",
     category: "world",
     label: "Weather",
     description: "Atmosphere and weather presentation (future).",
-    workspaceViews: ["documentation"],
-    scenarioCategories: [],
   },
   {
     id: "movement",
     category: "player",
     label: "Movement",
     description: "Rolling, jumping, gravity, and swimming locomotion.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["movement", "jumping", "gravity", "water"],
   },
   {
     id: "attributes",
     category: "player",
     label: "Attributes",
     description: "Health, stamina, and attribute-driven tuning.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["hazards"],
   },
   {
     id: "status-effects",
     category: "player",
     label: "Status effects",
     description: "Buffs, debuffs, and regeneration policies.",
-    workspaceViews: ["registry", "documentation"],
-    scenarioCategories: [],
   },
   {
     id: "progression",
     category: "player",
     label: "Progression",
     description: "Checkpoints, collectibles, and long-term growth.",
-    workspaceViews: ["documentation"],
-    scenarioCategories: ["objectives"],
   },
   {
     id: "interactions",
     category: "gameplay",
     label: "Interactions",
     description: "World manipulation, switches, and object puzzles.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["interaction"],
   },
   {
     id: "objectives",
     category: "gameplay",
     label: "Objectives",
     description: "Goals, destinations, and challenge completion.",
-    workspaceViews: ["playground", "scenarios", "documentation"],
-    scenarioCategories: ["objectives"],
   },
   {
     id: "elements",
     category: "gameplay",
     label: "Elements",
     description: "Elemental combinations and reactions.",
-    workspaceViews: ["registry", "documentation"],
-    scenarioCategories: [],
   },
   {
     id: "abilities",
     category: "gameplay",
     label: "Abilities",
     description: "Composable player abilities (mechanics + visuals).",
-    workspaceViews: ["registry", "documentation"],
-    scenarioCategories: [],
   },
   {
     id: "resources",
     category: "gameplay",
     label: "Resources",
     description: "Consumables and resource-driven actions.",
-    workspaceViews: ["documentation"],
-    scenarioCategories: [],
   },
   {
     id: "physics",
     category: "simulation",
     label: "Physics",
     description: "Rapier world, friction, zones, and structural collapse.",
-    workspaceViews: ["playground", "scenarios", "documentation"],
-    scenarioCategories: [],
-    scenarioIds: [
-      "physics-surface-friction",
-      "physics-gravity-zones",
-      "physics-destructible-support",
-      "physics-falling-hazards",
-    ],
   },
   {
     id: "fluids",
     category: "simulation",
     label: "Fluids",
     description: "Water volumes, swim, and currents.",
-    workspaceViews: ["playground", "scenarios", "documentation"],
-    scenarioCategories: ["water"],
   },
   {
     id: "collision",
     category: "simulation",
     label: "Collision",
     description: "Triggers, plates, and contact resolution checks.",
-    workspaceViews: ["scenarios", "documentation"],
-    scenarioCategories: [],
-    scenarioIds: ["objects-pressure-plates"],
   },
   {
     id: "entities",
     category: "simulation",
     label: "Entities",
     description: "AI motion, hazards, and pathfinding.",
-    workspaceViews: ["playground", "scenarios", "registry", "documentation"],
-    scenarioCategories: ["entities", "hazards"],
   },
   {
     id: "rendering",
     category: "presentation",
     label: "Rendering",
     description: "Scene canvas, metrics, and world mesh presentation.",
-    workspaceViews: ["playground", "documentation"],
-    scenarioCategories: ["performance"],
-    scenarioIds: ["performance-metrics-hud"],
   },
   {
     id: "camera",
     category: "presentation",
     label: "Camera",
     description: "Follow camera and viewport behaviour.",
-    workspaceViews: ["scenarios", "documentation"],
-    scenarioCategories: ["camera"],
   },
   {
     id: "lighting",
     category: "presentation",
     label: "Lighting",
     description: "Scene lights and time-of-day response.",
-    workspaceViews: ["scenarios", "documentation"],
-    scenarioCategories: ["lighting"],
   },
   {
     id: "map",
     category: "presentation",
     label: "Map",
     description: "Minimap, markers, and map manager tooling.",
-    workspaceViews: ["playground", "scenarios", "documentation"],
-    scenarioCategories: [],
-    scenarioIds: [],
   },
   {
     id: "hud",
     category: "presentation",
     label: "HUD",
     description: "Gameplay overlays and resource bars.",
-    workspaceViews: ["playground", "documentation"],
-    scenarioCategories: ["performance"],
   },
   {
     id: "audio",
     category: "presentation",
     label: "Audio",
     description: "Spatial audio and feedback (future).",
-    workspaceViews: ["documentation"],
-    scenarioCategories: [],
   },
   {
     id: "input",
     category: "infrastructure",
     label: "Input",
     description: "Keyboard, gamepad, and touch directional adapters.",
-    workspaceViews: ["playground", "scenarios", "documentation"],
-    scenarioCategories: ["input"],
   },
   {
     id: "sessions",
     category: "infrastructure",
     label: "Sessions",
     description: "Atomic session replacement and lifecycle gates.",
-    workspaceViews: ["scenarios", "documentation"],
-    scenarioCategories: ["lifecycle"],
   },
   {
     id: "persistence",
     category: "infrastructure",
     label: "Persistence",
     description: "Edit persistence and saved world state.",
-    workspaceViews: ["scenarios", "documentation"],
-    scenarioCategories: ["editor"],
-    scenarioIds: ["world-edit-persistence"],
   },
   {
     id: "events",
     category: "infrastructure",
     label: "Events",
     description: "Gameplay event bus and observers.",
-    workspaceViews: ["documentation"],
-    scenarioCategories: [],
   },
   {
     id: "performance",
     category: "infrastructure",
     label: "Performance",
     description: "Metrics HUD and large-scale stress layouts.",
-    workspaceViews: ["playground", "scenarios", "documentation"],
-    scenarioCategories: ["performance", "voxel"],
   },
 ]
 
@@ -367,7 +292,7 @@ export function labScenariosForSystem(
   const integration = new Set<string>(LAB_INTEGRATION_SCENARIO_IDS)
   return LAB_SCENARIOS.filter((scenario) => {
     if (integration.has(scenario.id)) return false
-    return labScenarioListedUnderSystem(scenario.id, system.id)
+    return labPrimarySystemForScenario(scenario.id) === system.id
   })
 }
 
@@ -389,3 +314,40 @@ export function labSystemForScenario(
   if (!primaryId) return undefined
   return labSystemById(primaryId)
 }
+
+/** Scope used by dashboard and legacy links. Each scenario has one canonical home. */
+export function labScenarioGroupsForScope(
+  scope: string
+): readonly LabFocusedScenarioGroup[] {
+  if (scope === "integration") {
+    return [
+      {
+        label: "Integration",
+        ids: labIntegrationScenarios().map((scenario) => scenario.id),
+      },
+    ]
+  }
+  const system = LAB_SYSTEMS.find((item) => item.id === scope)
+  if (!system) return []
+  const scenarios = labScenariosForSystem(system)
+  return scenarios.length
+    ? [{ label: system.label, ids: scenarios.map((scenario) => scenario.id) }]
+    : []
+}
+
+/** Catch duplicate or missing scenario ownership at registry initialization. */
+function labValidateCanonicalScenarioOwnership() {
+  const assigned = [
+    ...LAB_SYSTEMS.flatMap(labScenariosForSystem),
+    ...labIntegrationScenarios(),
+  ].map((scenario) => scenario.id)
+  if (
+    assigned.length !== LAB_SCENARIOS.length ||
+    new Set(assigned).size !== assigned.length
+  ) {
+    throw new Error(
+      "Lab scenario ownership must include every registered scenario exactly once."
+    )
+  }
+}
+labValidateCanonicalScenarioOwnership()

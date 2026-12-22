@@ -6,24 +6,17 @@ import type {
   SceneChunkMesh,
 } from "@modules/scene/utils/scene-chunk.types"
 import {
-  BufferAttribute,
-  BufferGeometry,
-  MeshLambertMaterial,
-} from "@workspace/three"
+  sceneCreateVoxelGeometry,
+  sceneCreateVoxelMaterial,
+} from "@modules/scene/utils/scene-voxel-rendering"
+import type { MeshLambertMaterial } from "@workspace/three"
 import { memo, useEffect, useMemo } from "react"
 
 const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
   mesh,
   material,
 }: Readonly<{ mesh: SceneChunkMesh; material: MeshLambertMaterial }>) {
-  const geometry = useMemo(() => {
-    const result = new BufferGeometry()
-    result.name = mesh.name
-    result.setAttribute("position", new BufferAttribute(mesh.positions, 3))
-    result.setAttribute("normal", new BufferAttribute(mesh.normals, 3))
-    result.setIndex(new BufferAttribute(mesh.indices, 1))
-    return result
-  }, [mesh])
+  const geometry = useMemo(() => sceneCreateVoxelGeometry(mesh), [mesh])
   useEffect(() => () => geometry.dispose(), [geometry])
 
   return (
@@ -49,13 +42,7 @@ function SceneVoxelMaterialGroup({
 }: Readonly<{ batch: SceneChunkMaterialGroup }>) {
   const { color, opacity } = batch.appearance
   const material = useMemo(
-    () =>
-      new MeshLambertMaterial({
-        color,
-        opacity,
-        transparent: opacity < 1,
-        depthWrite: opacity >= 1,
-      }),
+    () => sceneCreateVoxelMaterial(color, opacity),
     [color, opacity]
   )
   useEffect(() => () => material.dispose(), [material])

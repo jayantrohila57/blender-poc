@@ -1,6 +1,7 @@
 "use client"
 
-import { ASSET_CATALOGUE_ENTRIES } from "@assets/catalogue"
+import { ASSET_LIBRARY_GROUP_LABELS } from "@assets/catalogue"
+import { GAME_LIBRARY_ENTRIES } from "@assets/registry"
 import {
   Sidebar,
   SidebarContent,
@@ -45,12 +46,6 @@ import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
 import { assetHref, libraryCategories, libraryCategory } from "./library-data"
 
-const groupNames: Record<string, string> = {
-  World: "World Assets",
-  Gameplay: "Game Assets",
-  "Visuals & Audio": "Presentation",
-  "Design System": "Design System",
-}
 const categoryIcons: Record<string, typeof BoxesIcon> = {
   blocks: MountainIcon,
   "construction-blocks": BoxesIcon,
@@ -67,7 +62,9 @@ const categoryIcons: Record<string, typeof BoxesIcon> = {
   "ui-components": ComponentIcon,
   features: PanelsTopLeftIcon,
 }
-const groups = Object.keys(groupNames)
+const groups = Object.keys(
+  ASSET_LIBRARY_GROUP_LABELS
+) as (keyof typeof ASSET_LIBRARY_GROUP_LABELS)[]
 
 export function LibrarySidebar({ onSearch }: { onSearch: () => void }) {
   const pathname = usePathname()
@@ -78,7 +75,7 @@ export function LibrarySidebar({ onSearch }: { onSearch: () => void }) {
   const closeMobile = () => {
     if (isMobile) setOpenMobile(false)
   }
-  const asset = ASSET_CATALOGUE_ENTRIES.find(
+  const asset = GAME_LIBRARY_ENTRIES.find(
     (entry) =>
       pathname === `/assets/${encodeURIComponent(entry.id)}` ||
       pathname === `/assets/${entry.id}`
@@ -186,7 +183,9 @@ export function LibrarySidebar({ onSearch }: { onSearch: () => void }) {
           if (!categories.length) return null
           return (
             <SidebarGroup key={group}>
-              <SidebarGroupLabel>{groupNames[group]}</SidebarGroupLabel>
+              <SidebarGroupLabel>
+                {ASSET_LIBRARY_GROUP_LABELS[group]}
+              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {categories.map((category) => {

@@ -1,4 +1,4 @@
-import { assetCatalogueEntryById } from "@assets/catalogue"
+import { gameLibraryEntryById } from "@assets/registry"
 import { notFound } from "next/navigation"
 import { LibraryAssetPageClient } from "@/app/library-asset-page-client"
 
@@ -18,7 +18,7 @@ export default async function LibraryAssetPage({
   } catch {
     notFound()
   }
-  if (!assetCatalogueEntryById(assetId)) notFound()
+  if (!gameLibraryEntryById(assetId)) notFound()
   const { from } = await searchParams
   return <LibraryAssetPageClient key={assetId} assetId={assetId} from={from} />
 }

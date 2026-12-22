@@ -4,6 +4,7 @@ import type {
   AbilityDefinition,
   AbilityRuntimeState,
 } from "@modules/abilities/abilities.types"
+import { abilitiesLevelAllows } from "@modules/abilities/stores/abilities-runtime-store"
 import type { GameplayPlayerAttributesSnapshot } from "@modules/gameplay/gameplay-player-attributes.types"
 import {
   playerGrounded,
@@ -15,7 +16,10 @@ export function abilityValidateRuntimeGate(
   definition: AbilityDefinition,
   context: AbilityActivationContext
 ): AbilityActivateResult | null {
-  if (!runtime.unlockedIds.has(definition.id)) {
+  if (
+    !abilitiesLevelAllows(definition.id) ||
+    !runtime.unlockedIds.has(definition.id)
+  ) {
     return { ok: false, reason: "locked" }
   }
   if (

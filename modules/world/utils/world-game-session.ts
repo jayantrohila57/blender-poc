@@ -9,6 +9,11 @@ import {
 } from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldNotifyInspectorSnapshotChanged } from "@modules/world/utils/world-inspector-snapshot-subscribe"
 import {
+  worldGuardLevelVolume,
+  worldLevelAcceptsVolume,
+  worldLevelFloorBlock,
+} from "@modules/world/utils/world-level-block-policy"
+import {
   worldNotifyActiveGameSessionChanged,
   worldPeekGameSession,
   worldSetActiveGameSession,
@@ -51,15 +56,17 @@ export function worldCreateGameSession(
   const volume = createWorldVoxelVolume(storage)
 
   if (seedFloor) {
-    worldSeedFlatPlayfieldFloor(volume)
+    worldSeedFlatPlayfieldFloor(volume, worldLevelFloorBlock())
   }
 
+  if (!worldLevelAcceptsVolume(volume))
+    throw new Error("Level block policy rejected volume.")
   const spawnState = worldResolveSessionSpawn(volume, configuredSpawnTile)
   if (seedFloor && spawnState.resolvedTile === null) {
     throw new Error("No valid spawn tile on seeded playfield.")
   }
 
-  return worldWrapGameSession(volume, spawnState)
+  return worldWrapGameSession(worldGuardLevelVolume(volume), spawnState)
 }
 
 export function worldCreateGameSessionFromVolume(
@@ -74,6 +81,8 @@ export function worldCreateGameSessionFromVolume(
   ) {
     throw new RangeError("Invalid session bounds or spawn coordinates.")
   }
+  if (!worldLevelAcceptsVolume(volume))
+    throw new Error("Level block policy rejected volume.")
   const spawnState = worldResolveSessionSpawn(
     volume,
     { ...configuredSpawnTile },
@@ -82,7 +91,7 @@ export function worldCreateGameSessionFromVolume(
   if (spawnState.resolvedTile === null) {
     throw new Error("No valid spawn tile in loaded volume.")
   }
-  return worldWrapGameSession(volume, spawnState)
+  return worldWrapGameSession(worldGuardLevelVolume(volume), spawnState)
 }
 
 function worldWrapGameSession(
@@ -172,7 +181,10 @@ export type WorldAtomicSessionReplacementRequest =
 
 export type WorldAtomicSessionReplacementResult =
   | { ok: true; sessionGeneration: number }
-  | { ok: false; reason: "no-active-session" | "invalid-spawn" }
+  | {
+      ok: false
+      reason: "no-active-session" | "invalid-spawn" | "level-block-disallowed"
+    }
 
 export function worldAttemptAtomicSessionReplacement(
   request: WorldAtomicSessionReplacementRequest
@@ -180,6 +192,10 @@ export function worldAttemptAtomicSessionReplacement(
   const activeGameSession = worldPeekGameSession()
   if (!activeGameSession || gameSessionAttachCount <= 0) {
     return { ok: false, reason: "no-active-session" }
+  }
+
+  if (request.kind === "volume" && !worldLevelAcceptsVolume(request.volume)) {
+    return { ok: false, reason: "level-block-disallowed" }
   }
 
   // Prepare before interrupting the active simulation: failed loads are atomic.

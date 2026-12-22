@@ -150,6 +150,11 @@ export {
   playerKeyboardBindingsNormalize,
   playerKeyboardBindingsValidate,
 } from "@modules/player/utils/player-keyboard-bindings"
+export {
+  playerGetLevelBaseTuning,
+  playerLevelMovementAllowed,
+  playerSetLevelMovementPolicy,
+} from "@modules/player/utils/player-level-policy"
 export { playerRequestRespawn } from "@modules/player/utils/player-recovery"
 export {
   playerRegisterResourceActionHandler,

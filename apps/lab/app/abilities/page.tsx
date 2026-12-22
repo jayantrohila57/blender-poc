@@ -1,5 +1,5 @@
-import { AbilitiesLabPageClient } from "@/app/abilities/abilities-lab-page-client"
+import { redirect } from "next/navigation"
 
 export default function AbilitiesLabPage() {
-  return <AbilitiesLabPageClient />
+  redirect("/player/abilities")
 }

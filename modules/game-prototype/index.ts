@@ -22,6 +22,7 @@ export {
   useGamePrototypeRuntime,
 } from "@modules/game-prototype/stores/game-prototype-runtime-store"
 export { gamePrototypeInstallGameplay } from "@modules/game-prototype/utils/game-prototype-install-gameplay"
+export { gamePrototypeMountLevel } from "@modules/game-prototype/utils/game-prototype-level-runtime"
 export {
   type GamePrototypePublishResult,
   gamePrototypePublishSession,

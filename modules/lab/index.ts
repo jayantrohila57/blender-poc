@@ -2,6 +2,7 @@ export { LabShell } from "@modules/lab/components/lab-shell"
 export {
   LAB_PLAYER_ANIMATION_GROUPS,
   LAB_PLAYER_MOVEMENT_GROUPS,
+  type LabFocusedScenarioGroup,
 } from "@modules/lab/lab-player-workspace"
 export type {
   LabManualVerification,
@@ -26,8 +27,8 @@ export {
   type LabSystemCategoryId,
   type LabSystemDefinition,
   type LabSystemId,
-  type LabWorkspaceViewId,
   labIntegrationScenarios,
+  labScenarioGroupsForScope,
   labScenariosForSystem,
   labSystemById,
   labSystemForScenario,

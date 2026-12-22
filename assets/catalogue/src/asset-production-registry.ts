@@ -1,4 +1,5 @@
 import {
+  VOXEL_BLOCK,
   VOXEL_BLOCK_BY_ID,
   VOXEL_BLOCK_IDS,
   VOXEL_MATERIAL_BY_ID,
@@ -6,19 +7,43 @@ import {
   type VoxelMaterialId,
   voxelResolveBlockOpacity,
 } from "@modules/voxel"
-import type { AssetCatalogueEntry } from "./asset-catalogue.types"
+import type {
+  AssetCatalogueCategoryId,
+  AssetCatalogueEntry,
+} from "./asset-catalogue.types"
 
 const BLOCK_PREVIEW_IDS = VOXEL_BLOCK_IDS.filter((id) => id !== "air")
 const MATERIAL_PREVIEW_IDS = (
   Object.keys(VOXEL_MATERIAL_BY_ID) as VoxelMaterialId[]
 ).filter((id) => VOXEL_MATERIAL_BY_ID[id].surfaceColor !== null)
 
+const BLOCK_CATEGORY_OVERRIDES: Partial<
+  Record<VoxelBlockId, AssetCatalogueCategoryId>
+> = {
+  [VOXEL_BLOCK.WOOD]: "construction-blocks",
+  [VOXEL_BLOCK.GLASS]: "construction-blocks",
+  [VOXEL_BLOCK.LEAVES]: "nature-blocks",
+  [VOXEL_BLOCK.FLOWER]: "nature-blocks",
+  [VOXEL_BLOCK.TORCH]: "nature-blocks",
+  [VOXEL_BLOCK.PLATFORM]: "gameplay-objects",
+}
+
+function blockCategory(blockId: VoxelBlockId): AssetCatalogueCategoryId {
+  const override = BLOCK_CATEGORY_OVERRIDES[blockId]
+  if (override) return override
+  const block = VOXEL_BLOCK_BY_ID[blockId]
+  if (block.gameplay.water) return "fluid-blocks"
+  if (block.gameplay.interactive || block.gameplay.damage > 0)
+    return "gameplay-objects"
+  return "blocks"
+}
+
 function blockEntry(blockId: VoxelBlockId): AssetCatalogueEntry {
   const block = VOXEL_BLOCK_BY_ID[blockId]
   const material = VOXEL_MATERIAL_BY_ID[block.visual.materialId]
   return {
     id: `block:${blockId}`,
-    category: "blocks-materials",
+    category: blockCategory(blockId),
     title: block.displayName,
     description: `Block type \`${blockId}\` with material \`${block.visual.materialId}\`.`,
     tags: [block.visual.materialId],
@@ -53,7 +78,7 @@ function materialEntry(materialId: VoxelMaterialId): AssetCatalogueEntry {
   const material = VOXEL_MATERIAL_BY_ID[materialId]
   return {
     id: `material:${materialId}`,
-    category: "blocks-materials",
+    category: "materials",
     title: materialId.replace(/^voxel-/, "").replace(/-/g, " "),
     description: `Voxel surface material \`${materialId}\`.`,
     tags: material.sceneMaterialRole ? [material.sceneMaterialRole] : [],

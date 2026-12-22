@@ -99,13 +99,3 @@ export function labPrimarySystemForScenario(
 ): LabSystemId | undefined {
   return LAB_SCENARIO_SYSTEM_ASSOCIATIONS[scenarioId]?.primary
 }
-
-export function labScenarioListedUnderSystem(
-  scenarioId: string,
-  systemId: LabSystemId
-): boolean {
-  const association = LAB_SCENARIO_SYSTEM_ASSOCIATIONS[scenarioId]
-  if (!association) return false
-  if (association.primary === systemId) return true
-  return association.secondary?.includes(systemId) ?? false
-}

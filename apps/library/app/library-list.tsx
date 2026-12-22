@@ -139,6 +139,7 @@ export function LibraryList({
                   <div className="bg-muted/40 flex aspect-[16/10] items-center justify-center border-b">
                     {typeof swatch === "string" ? (
                       <LibraryVoxelThumbnail
+                        assetId={entry.id}
                         color={swatch}
                         opacity={Number(
                           entry.properties?.find(
@@ -161,7 +162,9 @@ export function LibraryList({
                           ? entry.id === "ui:shell-workspace"
                             ? "In-context preview"
                             : "Interactive preview"
-                          : "Voxel preview"}
+                          : entry.definition
+                            ? "Registered definition"
+                            : "Voxel preview"}
                       </p>
                     </div>
                     <ArrowUpRightIcon className="text-muted-foreground size-4 shrink-0" />

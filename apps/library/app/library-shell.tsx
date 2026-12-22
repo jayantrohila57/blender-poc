@@ -1,5 +1,5 @@
 "use client"
-import { ASSET_CATALOGUE_ENTRIES } from "@assets/catalogue"
+import { GAME_LIBRARY_ENTRIES } from "@assets/registry"
 import { ShellSidebarProviders, useShellSidebarStore } from "@features/sidebar"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -44,7 +44,7 @@ function LibraryHeader({
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
   }, [setOpen])
-  const results = ASSET_CATALOGUE_ENTRIES.filter((entry) =>
+  const results = GAME_LIBRARY_ENTRIES.filter((entry) =>
     libraryMatches(entry, query)
   )
   return (

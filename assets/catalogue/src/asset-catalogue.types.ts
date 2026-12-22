@@ -1,15 +1,27 @@
 import type { ComponentType, ReactNode } from "react"
 
+export type AssetCatalogueGroup =
+  "World" | "Gameplay" | "Presentation" | "Design System"
+
 export type AssetCatalogueCategoryId =
-  | "blocks-materials"
+  | "blocks"
+  | "construction-blocks"
+  | "fluid-blocks"
+  | "nature-blocks"
+  | "gameplay-objects"
+  | "materials"
   | "terrain-environments"
   | "vegetation-structures"
-  | "entities"
+  | "world-metrics"
+  | "world-sizes"
+  | "player-attributes"
+  | "player-movement"
   | "abilities-elemental"
-  | "vfx-particles"
-  | "animations"
+  | "elements"
+  | "status-effects"
+  | "ability-compositions"
+  | "levels"
   | "lighting-weather"
-  | "textures-audio"
   | "ui-components"
 
 export type AssetCatalogueEntry = Readonly<{
@@ -18,6 +30,8 @@ export type AssetCatalogueEntry = Readonly<{
   title: string
   description: string
   tags?: readonly string[]
+  /** Read-only production definition, not runtime state or preview geometry. */
+  definition?: Readonly<{ source: string; values: object }>
   variants?: readonly AssetCatalogueVariant[]
   /** Optional configurable props surfaced in the Library preview. */
   properties?: readonly AssetCatalogueProperty[]
