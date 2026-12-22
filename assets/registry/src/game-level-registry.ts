@@ -38,7 +38,7 @@ export const GAME_LEVEL_REGISTRY = {
       ep: player.attributes.ep.max,
       mp: player.attributes.mp.max,
     },
-    movementOverrides: { rollSpeed: 6, allowDrops: false },
+    movementOverrides: { rollSpeed: 9, allowDrops: false },
     flatGround: {
       bounds: {
         minTileX: -1000 / VOXEL_UNIT.tileSizeMeters,

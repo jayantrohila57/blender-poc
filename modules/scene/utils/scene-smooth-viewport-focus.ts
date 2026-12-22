@@ -1,16 +1,15 @@
-import type { PlayerMovementState } from "@modules/player"
+import type { PlayerFrame } from "@modules/player"
+import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import type { Vector3 } from "@workspace/three"
 
 export function sceneResolveViewportFocusGoal({
   holdRestingCenterHeightDuringScriptedMovement,
-  movementState,
   restingCenterHeightMeters,
   source,
   target,
 }: {
   holdRestingCenterHeightDuringScriptedMovement: boolean
-  movementState: PlayerMovementState
-  restingCenterHeightMeters: number
+  restingCenterHeightMeters: number | null
   source: Vector3
   target: Vector3
 }): Vector3 {
@@ -18,7 +17,7 @@ export function sceneResolveViewportFocusGoal({
 
   if (
     holdRestingCenterHeightDuringScriptedMovement &&
-    movementState === "rolling"
+    restingCenterHeightMeters !== null
   ) {
     target.y = restingCenterHeightMeters
   }
@@ -42,4 +41,26 @@ export function sceneSmoothViewportFocus({
     1 - Math.exp(-focusSmoothingPerSecond * Math.min(deltaSeconds, 1 / 15))
   current.lerp(goal, blend)
   return current
+}
+
+/** Lock the camera to the support height while rolling and jumping on flat ground.
+ * The cube's physical arc remains visible instead of the whole world bobbing with it. */
+export function sceneCameraRestingHeight(frame: PlayerFrame): number | null {
+  const { motion, position, supportTopYMeters } = frame
+  switch (motion.phase) {
+    case "rolling":
+      return motion.origin.y + motion.rise
+    case "idle":
+    case "landing":
+    case "blocked":
+    case "sliding":
+      return position.y
+    case "jumping":
+    case "falling":
+      return supportTopYMeters === null
+        ? null
+        : supportTopYMeters + VOXEL_CUBE_BODY.cubeHalfExtentMeters
+    default:
+      return null
+  }
 }

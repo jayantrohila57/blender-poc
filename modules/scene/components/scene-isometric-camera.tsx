@@ -11,6 +11,7 @@ import {
 } from "@modules/scene/utils/scene-isometric-camera"
 import { sceneResolveViewFrustumHeightMeters } from "@modules/scene/utils/scene-resolve-view-frustum-height"
 import {
+  sceneCameraRestingHeight,
   sceneResolveViewportFocusGoal,
   sceneSmoothViewportFocus,
 } from "@modules/scene/utils/scene-smooth-viewport-focus"
@@ -86,16 +87,14 @@ export function SceneIsometricCamera({
     }
 
     const { tracking } = SCENE_CAMERA_CONFIGURATION
-    const { motion, position } = usePlayerStore.getState()
+    const frame = usePlayerStore.getState()
     const sample =
       playerMesh?.current?.getWorldPosition(focusSampleRef.current) ??
       sceneViewportFocusVector(focusSampleRef.current)
     sceneResolveViewportFocusGoal({
       holdRestingCenterHeightDuringScriptedMovement:
         tracking.holdRestingCenterHeightDuringScriptedMovement,
-      movementState: motion.phase,
-      restingCenterHeightMeters:
-        motion.phase === "rolling" ? motion.origin.y + motion.rise : position.y,
+      restingCenterHeightMeters: sceneCameraRestingHeight(frame),
       source: sample,
       target: focusGoalRef.current,
     })

@@ -10,6 +10,7 @@ export { usePlayerTouchInputListeners } from "@modules/player/hooks/player-use-t
 export { usePlayerTouchPadVisible } from "@modules/player/hooks/player-use-touch-pad-visible"
 export { PLAYER_WORLD } from "@modules/player/player.constants"
 export type {
+  PlayerFrame,
   PlayerLandingDiagnostic,
   PlayerMotion,
   PlayerMovementState,

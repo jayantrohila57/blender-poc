@@ -9,3 +9,5 @@ Visited tiles leave non-colliding footprints on the ground. The sparse explorati
 The movement pad is always visible in this test, including desktop. It uses the existing device-neutral touch/keyboard controller; jump is available with Space or the on-screen jump button. A stationary or directional jump is recorded only after landing. Airborne columns are shown as dashed map segments, not ground footprints; horizontal flight distance and jump history survive saves.
 
 Directional jumps distribute two quarter turns per airborne tile over ballistic flight time: one full revolution per two-tile leap. Buffered jumps carry the preceding roll heading when no new direction is held; the body tumbles in the air and snaps to a valid cube orientation on landing.
+
+Ground rolling is tuned to 9 m/s nominal (fixed-step quantized), with interpolated render poses and a support-height camera anchor to avoid visual bobbing at roll boundaries or through a jump.
