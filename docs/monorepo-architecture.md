@@ -5,7 +5,7 @@ Authoritative overview of the Cube workspace layout, dependency boundaries, and 
 ## Layers
 
 ```text
-apps/          game | lab | library — Next.js composition only
+apps/          game — Next.js composition only
 features/      Reusable UI compositions (@features/*)
 modules/       Game systems (@modules/*)
 assets/        Shared visual asset definitions (@assets/*)
@@ -35,8 +35,6 @@ docs/
 | App | Port | Role |
 | --- | ---- | ---- |
 | **game** | 3000 | Playable Cube; shell + scene inset; no Lab routes |
-| **lab** | 3001 | Developer Lab: engine dashboard (`/`), playground (`/playground`), map (`/map`), system workspaces (`/w/[systemId]/[view]`) |
-| **library** | 3002 | Asset catalogue (`@assets/catalogue`) and UI previews |
 
 ## Features (Atomic Design)
 
@@ -57,22 +55,18 @@ Game-specific shell pieces remain in `modules/shell` (`ShellSceneInset`, `ShellS
 ## Assets
 
 - **Production entries:** `assets/catalogue/src/asset-production-registry.ts` — voxel block/material preview rows sourced from `@modules/voxel`.
-- **Library metadata:** `assets/catalogue/src/asset-library-catalogue.ts` — browse categories and UI feature stubs for the Library app only.
-- **Composition:** `asset-catalogue-registry.ts` merges production + library rows; Game does not depend on `@assets/catalogue`.
+- **Library metadata:** `assets/catalogue/src/asset-library-catalogue.ts` — browse categories and UI feature definitions retained for future reuse.
+- **Composition:** `asset-catalogue-registry.ts` merges production + library rows; Game consumes reusable definitions through `@assets/registry`.
 
 ## Commands
 
 ```bash
-pnpm dev              # all apps (Turbo parallel dev)
+pnpm dev              # active Game app
 pnpm dev:game         # :3000
-pnpm dev:lab          # :3001
-pnpm dev:library      # :3002
 
 pnpm run build        # game only (default)
 pnpm run build:game   # --concurrency=1
-pnpm run build:lab
-pnpm run build:library
-pnpm run build:all    # all three apps, strictly sequential (heavy)
+pnpm run build:all    # alias for the active Game build
 
 pnpm run typecheck
 pnpm run lint         # biome lint
@@ -86,9 +80,9 @@ pnpm run validate:game   # + build:game only
 | ------- | -------------- | -------------------------- |
 | `pnpm run typecheck` | TypeScript across packages, modules, features, apps | Missing env vars, broken dynamic imports at runtime, CSS/asset graph |
 | `pnpm run validate` | typecheck + Biome lint/format | Next.js route bundling, `next/image` remote patterns, R3F client boundaries |
-| `pnpm run build:game` / `build:lab` / `build:library` | Full Next production compile for one app | Cross-app coupling (run all three sequentially before merge) |
+| `pnpm run build:game` | Full Next production compile for Game | Manual gameplay/controls and hardware checks |
 
-Use **`validate` in CI loops**; treat **all three `build:*` scripts** as the merge gate for Phase 08.
+Use **`validate` in CI loops**; treat **`build:game`** as the active production build gate.
 
 ## Adding new work
 
@@ -98,7 +92,7 @@ Use **`validate` in CI loops**; treat **all three `build:*` scripts** as the mer
 
 ## Migration notes
 
-- `apps/web` removed; replaced by `apps/game`, `apps/lab`, `apps/library`.
+- `apps/web` was replaced by three thin apps. On 2026-12-22 the standalone `apps/lab` and `apps/library` were removed by design. Game is the sole active app; their reusable `modules/lab`, catalogue, showcase, shared UI and registry packages are retained. Their former routes and UI are recoverable from Git history.
 - Shell chrome extracted to `@features/*`; thin game shell in `modules/shell`.
 - Inspector accordion / property rows live in `@features/inspector` and `@features/property-editor`.
 ## Shared game registry

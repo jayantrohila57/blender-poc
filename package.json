@@ -4,21 +4,15 @@
   "private": true,
   "scripts": {
     "build": "pnpm run build:game",
-    "build:all": "pnpm run build:game && pnpm run build:lab && pnpm run build:library",
+    "build:all": "pnpm run build:game",
     "build:game": "turbo build --filter=game --concurrency=1",
-    "build:lab": "turbo build --filter=lab --concurrency=1",
-    "build:library": "turbo build --filter=library --concurrency=1",
     "dev": "turbo dev --parallel",
     "dev:game": "turbo dev --filter=game",
-    "dev:lab": "turbo dev --filter=lab",
-    "dev:library": "turbo dev --filter=library",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
     "validate": "pnpm run typecheck && pnpm exec biome check .",
     "validate:game": "pnpm run typecheck && pnpm exec biome check . && pnpm run build:game",
-    "validate:lab": "pnpm run typecheck && pnpm exec biome check . && pnpm run build:lab",
-    "validate:library": "pnpm run typecheck && pnpm exec biome check . && pnpm run build:library",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
 # Game architecture
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 Production gameplay logic lives in `modules/*`. Apps compose only:
 
 - **`apps/lab`** — Game Prototype, scenarios, diagnostics (`modules/game-prototype`, `modules/lab`).

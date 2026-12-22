@@ -1,5 +1,7 @@
 # Game verification matrix
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 Manual verification for GAME.01 on Lab port **3001** (`/game-prototype/play`).
 
 | Area | Status | Notes |

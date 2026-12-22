@@ -1,5 +1,7 @@
 # Map Manager
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 Standalone map domain in `modules/map`: top-down X/Z projection of the voxel world, Canvas 2D rendering, markers, and React UI (`MapMinimap`, `MapExpanded`). The authoritative world model remains `WorldVoxelVolume` on the active `WorldGameSession`; the map does not duplicate lattice data.
 
 ## Architecture

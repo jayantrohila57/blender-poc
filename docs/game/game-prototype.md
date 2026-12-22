@@ -1,5 +1,7 @@
 # Game Prototype (Lab)
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 Routes (port **3001**):
 
 | Path | Purpose |

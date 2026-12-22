@@ -1,6 +1,6 @@
 # Cube
 
-Voxel sandbox monorepo: **game** (playable), **lab** (developer scenarios), **library** (asset catalogue).
+Voxel sandbox monorepo: **game** is the sole active application. Shared developer scenarios, asset catalogue and gameplay registries remain available in modules and assets.
 
 ## Package manager
 
@@ -10,8 +10,6 @@ Use **[pnpm](https://pnpm.io/)** (see `packageManager` in root `package.json`).
 corepack enable
 pnpm install
 pnpm dev:game    # http://localhost:3000
-pnpm dev:lab     # http://localhost:3001
-pnpm dev:library # http://localhost:3002
 ```
 
 See **`docs/monorepo-architecture.md`** for layers, imports, and commands.
@@ -24,7 +22,7 @@ pnpm run lint
 pnpm run validate   # typecheck + biome check
 ```
 
-Build one app at a time when ready: `pnpm run build:game`, `build:lab`, `build:library`.
+Build the Game app when ready: `pnpm run build:game`.
 
 ## Adding UI components
 

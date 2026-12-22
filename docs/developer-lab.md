@@ -1,5 +1,7 @@
 # Developer Lab
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 Application: **`apps/lab`** (port **3001**). Routes: `/` engine dashboard, `/playground` scenario runner, `/map` map lab, `/player/abilities` ability manager, `/environment` environment manager, `/game-prototype/*` integrated playable prototype, `/playground?system={id}&scenario={id}` scoped workspaces (legacy `/w/[systemId]/[view]` redirects). Legacy `/lab` redirects to `/playground`.
 
 The Lab reuses the production engine (`SceneGameCanvas`, `SceneWorldRig`, Rapier, chunk volumes, player controller). Scenario switching calls `worldAttemptAtomicSessionReplacement`, `environmentLoadSessionAsync`, or terrain/gameplay loaders — never a parallel physics stack.

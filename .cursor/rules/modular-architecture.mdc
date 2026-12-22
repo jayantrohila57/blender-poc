@@ -13,7 +13,7 @@ alwaysApply: true
 | **Features** | `features/<name>/` | Reusable UI compositions (`@features/*`): shell chrome, inspector, property-editor. No game stores or routes. |
 | **Assets** | `assets/<name>/` | Shared visual asset definitions (`@assets/*`); behaviour stays in modules. |
 | **Modules** | `modules/<module-name>/` | Domain logic: components, hooks, state, types, constants, utilities for this app/game. |
-| **Apps** | `apps/{game,lab,library}` | Routing, layouts, app config, and **thin composition** of features + modules. |
+| **Apps** | `apps/game` | Routing, layouts, app config, and **thin composition** of features + modules. |
 
 ### Dependency rules (strict)
 
@@ -39,7 +39,7 @@ alwaysApply: true
 ## `apps/`
 
 - Pages and layouts import **`@modules/*`** facades — not deep private paths across modules.
-- Keep each app thin: wire providers, `@features/*` shell, and routes only. **Game** must not import Lab/Library-only code.
+- Keep each app thin: wire providers, `@features/*` shell, and routes only. Game may use shared domain modules and assets; do not reintroduce standalone Lab or Library apps without a new decision.
 
 ## Naming (strict)
 

@@ -1,5 +1,7 @@
 # Library navigation
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 The Library has an overview, an all-assets view, and category pages grouped in the sidebar. Only categories with registered entries appear. Blocks and materials use separate Library categories while retaining their existing registry category and asset IDs. UI components are listed under Design System. Settings is available at the bottom of the sidebar.
 
 Routes are `/`, `/browse`, `/categories/[categoryId]`, `/assets/[assetId]`, `/search?q=...`, and `/settings`. Asset links encode IDs and may carry a `from` parameter so the back link restores the originating search. Search forms put the query in the URL. Asset detail pages provide previous and next links within their category.

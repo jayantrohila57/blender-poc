@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 See **`docs/monorepo-architecture.md`** for the full Phase 08 layout.
 
-- **`apps/`** — `game` (3000), `lab` (3001), `library` (3002); routing and thin composition only.
+- **`apps/`** — `game` (3000) is the only active app; routing and thin composition only. Lab and Library modules/registries remain shared code.
 - **`features/`** — reusable UI (`@features/*`): shell, inspector, property-editor, etc.
 - **`assets/`** — shared asset catalogue definitions (`@assets/catalogue`).
 - **`packages/`** — adapters and library wrappers only; no app or game business logic. Must not import `modules/` or `apps/`.
@@ -23,6 +23,6 @@ See **`docs/monorepo-architecture.md`** for the full Phase 08 layout.
 - **World voxels:** sparse `WorldVoxelVolume` + `worldInitGameSession` in `modules/world` — see `docs/world-voxel-data.md` and `docs/world-integration-plan.md`; scene mesh / block colliders are Phase 07.2+.
 - **Theme vs environment:** `modules/theme` = app shell light/dark/system only; game sky/lighting/fog/grid = `modules/environment` (`--game-*`, `docs/environment.md`); voxel mesh colours = `voxel-material-registry`.
 - **Player input:** Device-neutral directional API in `@modules/player`; keyboard is an adapter only — see `docs/player-input.md`.
-- Run `pnpm run validate` before merging (`typecheck` + Biome). Build **one app at a time**: `pnpm run build:game`, `build:lab`, or `build:library` (never parallel app builds on constrained hardware).
+- Run `pnpm run validate` before merging (`typecheck` + Biome). Build the active Game app with `pnpm run build:game`.
 - **Package manager:** `pnpm` (`pnpm-workspace.yaml`, `packageManager` pin). Use `workspace:*` for internal packages; do not use `npm`/`package-lock.json` in this repo.
 - Follow `.cursor/rules/modular-architecture.mdc` and `.cursor/rules/voxel-architecture.mdc` for all new work.

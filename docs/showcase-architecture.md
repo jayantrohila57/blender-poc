@@ -1,5 +1,7 @@
 # Asset showcase architecture
 
+> Historical application notes: Standalone Lab and Library apps were removed on 2026-12-22. Their reusable modules, registries and asset definitions are retained; the former app routes are not active.
+
 The Library asset detail view uses `@assets/showcase` for registry-driven preview modes. Game rendering stays in `@modules/scene` and `@modules/world`; the showcase layer owns contracts, scene presets, statistics, and capability resolution.
 
 ## Dimensions
