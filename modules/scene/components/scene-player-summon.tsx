@@ -5,15 +5,19 @@ import { VOXEL_UNIT } from "@modules/voxel"
 import {
   type DataTexture,
   type Group,
-  type Mesh,
+  Mesh,
   type MeshBasicMaterial,
   useFrame,
 } from "@workspace/three"
 import { type RefObject, useLayoutEffect, useRef } from "react"
 
 const SCAN_DURATION_SECONDS = 1.35
-const RETRACT_DURATION_SECONDS = 0.42
-const TOTAL_DURATION_SECONDS = SCAN_DURATION_SECONDS + RETRACT_DURATION_SECONDS
+const ACTIVATION_DURATION_SECONDS = 0.9
+const COMPLETION_DURATION_SECONDS = 0.9
+const TOTAL_DURATION_SECONDS =
+  ACTIVATION_DURATION_SECONDS +
+  SCAN_DURATION_SECONDS +
+  COMPLETION_DURATION_SECONDS
 const GRID_SIZE = 3
 const squares = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => ({
   id: `scan-cell-${index}`,
@@ -22,7 +26,7 @@ const squares = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => ({
 }))
 
 /** A single heightless 3×3 full-tile laser grid scans the three vertical levels.
- * Material builds below the rising plane, which retracts after completion. */
+ * Material builds below the rising plane, which pulses at full size before and after scanning. */
 export function ScenePlayerSummon({
   visible,
   playerMesh,
@@ -36,6 +40,7 @@ export function ScenePlayerSummon({
 }>) {
   const root = useRef<Group>(null)
   const scan = useRef<Group>(null)
+  const laserGrid = useRef<Group>(null)
   const preview = useRef<Mesh>(null)
   const materials = useRef<MeshBasicMaterial[]>([])
   const elapsed = useRef(SCAN_DURATION_SECONDS)
@@ -62,6 +67,7 @@ export function ScenePlayerSummon({
     if (scan.current) {
       scan.current.position.y = -unit * 0.484
       scan.current.scale.setScalar(1)
+      setLaserBrightness(laserGrid.current, 0)
     }
     if (preview.current) {
       preview.current.visible = false
@@ -83,30 +89,42 @@ export function ScenePlayerSummon({
       TOTAL_DURATION_SECONDS,
       elapsed.current + Math.min(delta, 0.1)
     )
-    const t = Math.min(1, elapsed.current / SCAN_DURATION_SECONDS)
+    const scanElapsed = elapsed.current - ACTIVATION_DURATION_SECONDS
+    if (scanElapsed < 0) {
+      // Three pronounced activation flashes while the scanner is still on the pad.
+      const brightness = scanPulse(
+        elapsed.current / ACTIVATION_DURATION_SECONDS
+      )
+      setLaserBrightness(laserGrid.current, brightness)
+      updateScanFlicker(materials.current, elapsed.current, 0, 0.5, brightness)
+      return
+    }
+    const t = Math.min(1, scanElapsed / SCAN_DURATION_SECONDS)
     if (t < 1) {
       // Three equal-height stages; the solid grows immediately below the scan.
       const stage = Math.min(2, Math.floor(t * 3))
       const within = Math.min(1, t * 3 - stage)
       const lift = (stage + within * within * (3 - 2 * within)) / 3
       updateMaterialization(scan.current, preview.current, unit, lift)
+      setLaserBrightness(laserGrid.current, 1)
       updateScanFlicker(materials.current, elapsed.current, stage, within)
       return
     }
-    // Swap the fully formed visual with the real player, then retract the scan.
+    // The solid is ready. Hold the full laser face at its top and flash three times.
     if (preview.current) preview.current.visible = false
     if (playerMesh.current) playerMesh.current.visible = true
     releaseInput.current?.()
     releaseInput.current = null
-    const retract = Math.min(
+    const completion = Math.min(
       1,
-      (elapsed.current - SCAN_DURATION_SECONDS) / RETRACT_DURATION_SECONDS
+      (scanElapsed - SCAN_DURATION_SECONDS) / COMPLETION_DURATION_SECONDS
     )
-    const shrink = 1 - retract * retract * (3 - 2 * retract)
+    const brightness =
+      scanPulse(completion) * (1 - Math.max(0, (completion - 0.85) / 0.15))
     scan.current.position.y = unit * 0.516
-    scan.current.scale.set(shrink, 1, shrink)
-    updateScanFlicker(materials.current, elapsed.current, 2, 1, shrink)
-    if (retract >= 1) root.current.visible = false
+    setLaserBrightness(laserGrid.current, brightness)
+    updateScanFlicker(materials.current, elapsed.current, 2, 1, brightness)
+    if (completion >= 1) root.current.visible = false
   })
 
   return (
@@ -135,7 +153,9 @@ export function ScenePlayerSummon({
             />
           </mesh>
         ))}
-        <ScanLaserGrid cell={cell} />
+        <group ref={laserGrid}>
+          <ScanLaserGrid cell={cell} />
+        </group>
       </group>
     </group>
   )
@@ -207,7 +227,7 @@ function LaserLine({
 }>) {
   return (
     <group position={[x, 0.002, z]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+      <mesh name="laser-halo" rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
         <planeGeometry
           args={alongZ ? [width * 3, length] : [length, width * 3]}
         />
@@ -222,6 +242,7 @@ function LaserLine({
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.001, 0]}
         renderOrder={6}
+        name="laser-core"
       >
         <planeGeometry args={alongZ ? [width, length] : [length, width]} />
         <meshBasicMaterial
@@ -246,4 +267,17 @@ function updateMaterialization(
   preview.visible = lift > 0.001
   preview.scale.set(1, Math.max(0.001, lift), 1)
   preview.position.y = unit * (-0.5 + lift / 2)
+}
+
+/** Exactly three smooth brightness peaks, with darkness at the phase endpoints. */
+function scanPulse(progress: number) {
+  return 0.06 + 0.94 * Math.sin(Math.PI * 3 * progress) ** 2
+}
+
+function setLaserBrightness(group: Group | null, brightness: number) {
+  group?.traverse((node) => {
+    if (!(node instanceof Mesh) || Array.isArray(node.material)) return
+    node.material.opacity =
+      (node.name === "laser-core" ? 0.95 : 0.18) * brightness
+  })
 }
