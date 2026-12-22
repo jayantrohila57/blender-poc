@@ -2,6 +2,7 @@
 
 import { SceneExplorationTrail } from "@modules/scene/components/scene-exploration-trail"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
+import { SceneWorldZones } from "@modules/scene/components/scene-world-zones"
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
 import { sceneChunkPlayfieldGrid } from "@modules/scene/utils/scene-chunk-playfield"
 import { lazy, Suspense, useEffect, useMemo } from "react"
@@ -33,6 +34,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
   return (
     <Suspense fallback={null}>
       <SceneVoxelBlocks />
+      <SceneWorldZones />
       <SceneExplorationTrail />
       {lines ? (
         <lineSegments geometry={lines} renderOrder={1}>

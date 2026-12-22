@@ -8,6 +8,7 @@ import {
 } from "@modules/world"
 
 let explicitlyBlocked = false
+const temporaryBlocks = new Set<symbol>()
 const listeners = new Set<(blocked: boolean) => void>()
 
 export function playerSubscribeInputGate(listener: (blocked: boolean) => void) {
@@ -27,6 +28,16 @@ export function playerSetInputBlocked(blocked: boolean): void {
   if (blocked === explicitlyBlocked) return
   explicitlyBlocked = blocked
   refreshGate()
+}
+
+/** Independent scoped input lock for temporary gameplay presentations. */
+export function playerAcquireInputBlock(): () => void {
+  const token = Symbol("temporary-player-input-block")
+  temporaryBlocks.add(token)
+  refreshGate()
+  return () => {
+    if (temporaryBlocks.delete(token)) refreshGate()
+  }
 }
 
 /** Settings / modal overlay is mounted (blocks device-neutral submits without a keyboard target). */
@@ -64,7 +75,12 @@ export function playerIsGameplayInputBlocked(
 
 /** Gate for touch/gamepad adapters that submit without a DOM event target. */
 export function playerIsGameplayInputBlockedFromDocument(): boolean {
-  if (explicitlyBlocked || playerInputKeyCaptureIsActive()) return true
+  if (
+    explicitlyBlocked ||
+    temporaryBlocks.size > 0 ||
+    playerInputKeyCaptureIsActive()
+  )
+    return true
   if (typeof document === "undefined") return false
   return (
     worldIsSessionGameplayBlocked() ||

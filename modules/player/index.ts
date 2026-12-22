@@ -134,6 +134,7 @@ export {
   playerInputPreferencesSubscribe,
 } from "@modules/player/utils/player-input-preferences"
 export {
+  playerAcquireInputBlock,
   playerIsGameplayInputBlocked,
   playerIsGameplayInputBlockedFromDocument,
   playerIsGameplayOverlayActive,

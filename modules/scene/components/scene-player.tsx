@@ -9,6 +9,7 @@ import {
   usePlayerStore,
   usePlayerTouchInputListeners,
 } from "@modules/player"
+import { ScenePlayerSummon } from "@modules/scene/components/scene-player-summon"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import { sceneCreatePlayerSurface } from "@modules/scene/utils/scene-player-surface"
@@ -29,6 +30,8 @@ type ScenePlayerProps = Readonly<{
 export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
   const texture = useMemo(sceneCreatePlayerSurface, [])
   useEffect(() => () => texture.dispose(), [texture])
+  const ownMesh = useRef<Mesh>(null)
+  const mesh = playerMesh ?? ownMesh
   const bodyRef = useRef<RapierRigidBody>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
   const session = useSceneWorldSession()
@@ -45,24 +48,27 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
   usePlayerPhysicsSimulation(bodyRef, session, syncState.revision)
 
   return (
-    <RigidBody
-      canSleep={false}
-      colliders={false}
-      ref={bodyRef}
-      type="kinematicPosition"
-    >
-      <CuboidCollider
-        args={[...PLAYER_PHYSICS.cuboidHalfExtentsMeters]}
-        friction={PLAYER_PHYSICS.friction}
-        restitution={PLAYER_PHYSICS.restitution}
-      />
-      <mesh ref={playerMesh} visible={visible} renderOrder={2}>
-        <boxGeometry
-          args={[footprintMeters, footprintMeters, footprintMeters]}
+    <>
+      <ScenePlayerSummon visible={visible} playerMesh={mesh} />
+      <RigidBody
+        canSleep={false}
+        colliders={false}
+        ref={bodyRef}
+        type="kinematicPosition"
+      >
+        <CuboidCollider
+          args={[...PLAYER_PHYSICS.cuboidHalfExtentsMeters]}
+          friction={PLAYER_PHYSICS.friction}
+          restitution={PLAYER_PHYSICS.restitution}
         />
-        <meshLambertMaterial color={color} map={texture} />
-      </mesh>
-    </RigidBody>
+        <mesh ref={mesh} visible={visible} renderOrder={2}>
+          <boxGeometry
+            args={[footprintMeters, footprintMeters, footprintMeters]}
+          />
+          <meshLambertMaterial color={color} map={texture} />
+        </mesh>
+      </RigidBody>
+    </>
   )
 }
 

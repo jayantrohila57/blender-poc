@@ -15,6 +15,7 @@ import {
   type WorldGameSession,
   worldAcquireRollValidationContext,
   worldUpdateChunkLoadWindow,
+  worldZoneObserve,
 } from "@modules/world"
 
 let lastTile: VoxelTileCoord | null = null
@@ -32,6 +33,7 @@ export function gameplayObservePlayerFrame(
   const { tilePosition, motion } = frame
 
   if (gameplayObserveMotionTransitions(motion)) return
+  worldZoneObserve(tilePosition)
 
   // Airborne column crossings are not floor contact: defer hazards, checkpoints and objectives until landing.
   if (

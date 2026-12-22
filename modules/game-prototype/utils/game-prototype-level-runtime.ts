@@ -20,6 +20,8 @@ import type { VoxelBlockId, VoxelTileCoord } from "@modules/voxel"
 import {
   type WorldFlatGroundProfile,
   type WorldTrailDocument,
+  type WorldZoneDefinition,
+  type WorldZoneDocument,
   worldAttachGameSession,
   worldAttemptAtomicSessionReplacement,
   worldBuildFlatGround,
@@ -29,6 +31,7 @@ import {
   worldSetLevelBlockPolicy,
   worldSubscribeSessionLifecycle,
   worldTrailReset,
+  worldZoneReset,
 } from "@modules/world"
 
 import { gamePrototypeBindGroundTraversal } from "./game-prototype-ground-traversal"
@@ -41,6 +44,7 @@ type GamePrototypeLevelRules = Readonly<{
   attributes: Readonly<{ hp: number; ep: number; mp: number }>
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
+  zones?: readonly WorldZoneDefinition[]
 }>
 
 /** Scope registered content rules to the mounted level session. */
@@ -62,10 +66,12 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     unsubscribeGround?.()
     unsubscribeGround = undefined
     worldTrailReset()
+    worldZoneReset()
   }
   function startGround(
     center?: VoxelTileCoord,
-    savedTrail?: WorldTrailDocument
+    savedTrail?: WorldTrailDocument,
+    savedZones?: WorldZoneDocument
   ) {
     const ground = profile.flatGround
     if (!ground) return
@@ -74,6 +80,7 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     unsubscribeGround?.()
     const initial = center ?? ground.spawn
     worldTrailReset(ground.spawn, savedTrail)
+    worldZoneReset(profile.zones, initial, savedZones, savedTrail?.visited)
     unsubscribeGround = gamePrototypeBindGroundTraversal(
       session,
       ground,

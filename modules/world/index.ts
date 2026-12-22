@@ -109,6 +109,15 @@ export {
 } from "@modules/world/utils/world-wait-for-session-ready"
 export { worldWriteInstanceMatrix } from "@modules/world/utils/world-write-instance-matrix"
 export {
+  useWorldZones,
+  type WorldZoneDefinition,
+  type WorldZoneDocument,
+  worldZoneAt,
+  worldZoneObserve,
+  worldZoneReset,
+  worldZoneSnapshot,
+} from "@modules/world/utils/world-zones"
+export {
   WORLD_DEFAULT_FLOOR_BLOCK_ID,
   WORLD_DEFAULT_SPAWN_TILE,
   WORLD_FLOOR_CELL_Y,

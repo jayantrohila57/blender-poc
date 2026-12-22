@@ -1,7 +1,10 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
 import type { PlayerMovementState, PlayerTuning } from "@modules/player"
 import { VOXEL_BLOCK, VOXEL_UNIT, type VoxelBlockId } from "@modules/voxel"
-import type { WorldFlatGroundProfile } from "@modules/world"
+import type {
+  WorldFlatGroundProfile,
+  WorldZoneDefinition,
+} from "@modules/world"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
 
 /** Level authoring data; mandatory recovery/gravity states are not user-selectable abilities. */
@@ -15,6 +18,7 @@ export type GameLevelProfile = Readonly<{
   attributes: Readonly<{ hp: number; ep: number; mp: number }>
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
+  zones?: readonly WorldZoneDefinition[]
 }>
 
 const { world, player } = GAME_CONTENT_REGISTRY
@@ -44,6 +48,22 @@ export const GAME_LEVEL_REGISTRY = {
       jumpHeight: 1.25,
       allowDrops: false,
     },
+    zones: [
+      {
+        id: "awakening-site",
+        name: "Awakening Site",
+        description: "Every journey starts somewhere.",
+        bounds: { minTileX: -4, maxTileX: 4, minTileZ: -4, maxTileZ: 4 },
+        color: "#92b8a5",
+      },
+      {
+        id: "threshold",
+        name: "The Threshold",
+        description: "A new place awaits your discovery.",
+        bounds: { minTileX: 122, maxTileX: 134, minTileZ: -6, maxTileZ: 6 },
+        color: "#d8c299",
+      },
+    ],
     flatGround: {
       bounds: {
         minTileX: -1000 / VOXEL_UNIT.tileSizeMeters,

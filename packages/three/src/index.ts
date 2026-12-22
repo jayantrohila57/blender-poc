@@ -33,6 +33,7 @@ export {
 } from "@workspace/three/webgl-gpu-timer"
 export type {
   Camera,
+  Group,
   InstancedMesh,
   MeshBasicMaterial,
 } from "three"

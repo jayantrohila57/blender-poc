@@ -26,6 +26,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { GamePlayHud } from "@/components/game-play-hud"
 import { GameSceneMenu } from "@/components/game-scene-menu"
+import { GameZoneBanner } from "@/components/game-zone-banner"
 import { useAdventureSave } from "@/hooks/use-adventure-save"
 import { useGameWorldSession } from "@/hooks/use-game-world-session"
 import { GAME_ROUTES } from "@/lib/game-routes"
@@ -124,6 +125,7 @@ export function GameLevelClient({
       )}
       {ready && showResourceHud && <GamePlayHud label={level.label} />}
       <ExplorationMapSlot ready={ready} ground={level.flatGround} />
+      <GameZoneBanner />
       <GameSceneMenu
         diagnosticsOpen={inspect}
         onToggleDiagnostics={() => setInspect((v) => !v)}

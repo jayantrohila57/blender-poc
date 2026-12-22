@@ -20,6 +20,7 @@ import {
   worldPeekGameSession,
   worldSerializeActiveSessionDocument,
   worldTrailSnapshot,
+  worldZoneSnapshot,
 } from "@modules/world"
 import {
   GAME_SAVE_VERSION,
@@ -77,6 +78,7 @@ export function gameCaptureCheckpoint(
     objectives: gameplay.objectives,
     resources: { blocks, collectibles },
     trail: worldTrailSnapshot(),
+    zones: worldZoneSnapshot(),
   }
 }
 
@@ -134,6 +136,7 @@ function currentStamp(): string | null {
     gameplay.checkpointTile,
     gameplay.objectives,
     worldTrailSnapshot(),
+    worldZoneSnapshot(),
   ])
 }
 

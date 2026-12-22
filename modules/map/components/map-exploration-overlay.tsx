@@ -3,7 +3,11 @@
 import { useGameplayRuntime } from "@modules/gameplay"
 import { usePlayerStore } from "@modules/player"
 import { VOXEL_UNIT } from "@modules/voxel"
-import { useWorldTrail, type WorldFlatGroundProfile } from "@modules/world"
+import {
+  useWorldTrail,
+  useWorldZones,
+  type WorldFlatGroundProfile,
+} from "@modules/world"
 import { useMemo, useState } from "react"
 
 type MapView = "local" | "region" | "world"
@@ -21,6 +25,8 @@ function ExplorationMap({
   const visited = useWorldTrail((s) => s.visited)
   const jumps = useWorldTrail((s) => s.jumps)
   const flight = useWorldTrail((s) => s.flight)
+  const zones = useWorldZones((s) => s.definitions)
+  const discovered = useWorldZones((s) => s.discoveredIds)
   const { bounds, spawn, destination } = ground
   const minX = Math.min(spawn.tileX, destination.tileX, tile.tileX)
   const maxX = Math.max(spawn.tileX, destination.tileX, tile.tileX)
@@ -88,6 +94,25 @@ function ExplorationMap({
         height={bounds.maxTileZ - bounds.minTileZ + 1}
         fill="#414943"
       />
+      {zones
+        .filter((zone) => discovered.includes(zone.id))
+        .map((zone) => (
+          <rect
+            key={zone.id}
+            data-map-zone={zone.id}
+            x={zone.bounds.minTileX}
+            y={zone.bounds.minTileZ}
+            width={zone.bounds.maxTileX - zone.bounds.minTileX + 1}
+            height={zone.bounds.maxTileZ - zone.bounds.minTileZ + 1}
+            fill={zone.color}
+            fillOpacity={0.12}
+            stroke={zone.color}
+            strokeOpacity={0.65}
+            strokeWidth={Math.max(0.25, span / 350)}
+          >
+            <title>{zone.name}</title>
+          </rect>
+        ))}
       <path
         d={path}
         fill="#cfc29a"
@@ -176,6 +201,7 @@ export function MapExplorationOverlay({
           </div>
         </>
       )}
+      <MapZoneStatus />
       <dl className="mt-2 grid gap-1 border-t border-white/10 pt-2 text-[10px] tabular-nums">
         <div className="flex justify-between gap-2">
           <dt>Position</dt>
@@ -204,5 +230,28 @@ export function MapExplorationOverlay({
         {complete ? "Destination reached" : "Explore freely · No time limit"}
       </p>
     </aside>
+  )
+}
+
+function MapZoneStatus() {
+  const definitions = useWorldZones((s) => s.definitions)
+  const active = useWorldZones((s) => s.activeId)
+  const discovered = useWorldZones((s) => s.discoveredIds)
+  if (!definitions.length) return null
+  const zone = definitions.find((item) => item.id === active)
+  return (
+    <div className="mt-2 border-t border-white/10 pt-2">
+      <p className="text-[10px] text-[#b6c3b6]">Current zone</p>
+      <p
+        data-current-zone
+        className="mt-0.5 truncate text-xs font-medium"
+        style={{ color: zone?.color }}
+      >
+        {zone?.name ?? "Open ground"}
+      </p>
+      <p data-zone-discoveries className="mt-1 text-[10px] text-[#c0cbc0]">
+        {discovered.length}/{definitions.length} discovered
+      </p>
+    </div>
   )
 }
