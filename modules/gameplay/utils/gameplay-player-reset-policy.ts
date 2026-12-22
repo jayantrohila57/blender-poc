@@ -2,6 +2,7 @@ import {
   gameplayPlayerAttributesInitialState,
   gameplayPlayerAttributesReset,
   gameplayPlayerAttributesSetSession,
+  gameplayResolveResourceCapacity,
   useGameplayPlayerAttributes,
 } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { gameplayAttributesRegenReset } from "@modules/gameplay/utils/gameplay-player-attributes-regen"
@@ -52,6 +53,7 @@ function gameplayPlayerAttributesResetSessionKeepProgression(
   useGameplayPlayerAttributes.setState(
     {
       ...fresh,
+      ...gameplayResolveResourceCapacity(fresh, preserved.level),
       xpTotal: preserved.xpTotal,
       level: preserved.level,
       soulPoints: preserved.soulPoints,

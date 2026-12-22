@@ -13,6 +13,7 @@ import {
   gameplayQueuePlayerResetPolicy,
   gameplayRegisterWorldHooks,
   gameplaySetLevelResourceDefaults,
+  useGameplayPlayerAttributes,
 } from "@modules/gameplay"
 import {
   type PlayerMovementState,
@@ -45,6 +46,7 @@ type GamePrototypeLevelRules = Readonly<{
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
+  abilityUnlocks?: Readonly<Record<number, readonly string[]>>
   attributes: GameplayLevelResourceDefaults
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
@@ -61,6 +63,21 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
   playerSetLevelMovementPolicy(profile.movements, profile.movementOverrides)
   abilitiesRuntimeSetLevelAllowedIds(profile.abilities)
   gameplaySetLevelResourceDefaults(profile.attributes)
+  function syncUnlocks(level: number) {
+    if (!profile.abilityUnlocks) return
+    const unlocked = Object.entries(profile.abilityUnlocks)
+      .filter(([required]) => level >= Number(required))
+      .flatMap(([, abilities]) => abilities)
+    abilitiesRuntimeSetLevelAllowedIds(
+      [...profile.abilities, ...unlocked],
+      true
+    )
+  }
+  const unsubscribeLevel = useGameplayPlayerAttributes.subscribe(
+    (state, previous) => {
+      if (state.level !== previous.level) syncUnlocks(state.level)
+    }
+  )
   const unregisterGameplay = gameplayRegisterWorldHooks()
   worldAttachGameSession()
   const unsubscribeLifecycle = worldSubscribeSessionLifecycle(() => {
@@ -81,6 +98,7 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     savedPickups?: GameplayPickupDocument
   ) {
     const ground = profile.flatGround
+    syncUnlocks(useGameplayPlayerAttributes.getState().level)
     if (!ground) return
     const session = worldPeekGameSession()
     if (!session) return
@@ -122,6 +140,7 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
   function dispose() {
     stopGround()
     unsubscribeLifecycle()
+    unsubscribeLevel()
     worldDetachGameSession()
     unregisterGameplay()
     worldSetLevelBlockPolicy(null)

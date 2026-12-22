@@ -61,6 +61,7 @@ export const GAME_CONTENT_REGISTRY = {
       ep: 24,
       mp: 12,
       initial: { hp: 2, ep: 10, mp: 0 },
+      growthPerLevel: { hp: 1, ep: 4, mp: 2 },
       regen: { hpPerSecond: 0, epPerSecond: 0.25, mpPerSecond: 0 },
     } satisfies GameplayLevelResourceDefaults,
     attributes: {

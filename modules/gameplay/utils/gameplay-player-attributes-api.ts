@@ -10,6 +10,7 @@ import type {
 } from "@modules/gameplay/gameplay-player-attributes.types"
 import {
   gameplayPlayerAttributesInitialState,
+  gameplayResolveResourceCapacity,
   useGameplayPlayerAttributes,
 } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
@@ -197,6 +198,7 @@ export function gameplayAttributesGrantXp(
   const xpTotal = state.xpTotal + amount
   const level = gameplayLevelFromXp(xpTotal)
   useGameplayPlayerAttributes.setState({
+    ...gameplayResolveResourceCapacity(state, level),
     xpTotal,
     level,
     grantedRewardIds: { ...state.grantedRewardIds, [rewardId]: true },

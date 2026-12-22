@@ -12,6 +12,7 @@ export type GameplayLevelResourceDefaults = Readonly<{
   ep: number
   mp: number
   initial?: Readonly<{ hp: number; ep: number; mp: number }>
+  growthPerLevel?: Readonly<{ hp: number; ep: number; mp: number }>
   regen?: Partial<GameplayRegenConfig>
 }>
 

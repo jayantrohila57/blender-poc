@@ -5,6 +5,7 @@ import type {
 import {
   gameplayGetLevelResourceDefaults,
   gameplayPlayerAttributesInitialState,
+  gameplayResolveResourceCapacity,
   useGameplayPlayerAttributes,
 } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { gameplayLevelFromXp } from "@modules/gameplay/utils/gameplay-player-attributes-resolve"
@@ -99,7 +100,11 @@ function mergePlayerStateDocument(
     nextStatusInstanceId:
       doc.session.nextStatusInstanceId ?? base.nextStatusInstanceId,
   }
-  return rebaseLevelOneResources(merged)
+  const rebased = rebaseLevelOneResources(merged)
+  return {
+    ...rebased,
+    ...gameplayResolveResourceCapacity(rebased, rebased.level),
+  }
 }
 
 function rebaseLevelOneResources(

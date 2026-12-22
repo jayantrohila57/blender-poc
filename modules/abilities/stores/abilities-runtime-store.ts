@@ -43,10 +43,23 @@ export function abilitiesLevelAllows(id: string): boolean {
 }
 
 export function abilitiesRuntimeSetLevelAllowedIds(
-  ids: readonly string[] | null
+  ids: readonly string[] | null,
+  preserveActive = false
 ): void {
   levelAllowed = ids === null ? null : new Set(ids)
-  abilitiesRuntimeResetProgression()
+  if (!preserveActive) {
+    abilitiesRuntimeResetProgression()
+    return
+  }
+  const state = useAbilitiesRuntime.getState()
+  const allowed = ABILITY_DEFINITIONS.map((entry) => entry.id).filter(
+    abilitiesLevelAllows
+  )
+  const added = allowed.filter((id) => !state.unlockedIds.has(id))
+  useAbilitiesRuntime.setState({
+    unlockedIds: new Set(allowed),
+    equippedIds: [...state.equippedIds.filter(abilitiesLevelAllows), ...added],
+  })
 }
 
 export function abilitiesRuntimeResetProgression(): void {

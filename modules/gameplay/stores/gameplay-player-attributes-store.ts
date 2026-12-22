@@ -43,6 +43,22 @@ export function gameplayGetLevelResourceDefaults() {
   return resourceDefaults
 }
 
+/** Apply registered level capacity growth without granting free resources. */
+export function gameplayResolveResourceCapacity(
+  state: GameplayPlayerAttributesState,
+  level: number
+): Pick<GameplayPlayerAttributesState, "hp" | "ep" | "mp"> {
+  const policy = resourceDefaults
+  if (!policy?.growthPerLevel)
+    return { hp: state.hp, ep: state.ep, mp: state.mp }
+  const levels = Math.max(0, level - 1)
+  const pool = (key: "hp" | "ep" | "mp") => {
+    const max = policy[key] + levels * (policy.growthPerLevel?.[key] ?? 0)
+    return { max, current: Math.max(0, Math.min(max, state[key].current)) }
+  }
+  return { hp: pool("hp"), ep: pool("ep"), mp: pool("mp") }
+}
+
 export function gameplayPlayerAttributesInitialState(
   sessionGeneration: number | null = null
 ): GameplayPlayerAttributesState {

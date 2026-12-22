@@ -19,6 +19,7 @@ export type GameLevelProfile = Readonly<{
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
+  abilityUnlocks?: Readonly<Record<number, readonly string[]>>
   attributes: GameplayLevelResourceDefaults
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
@@ -43,6 +44,7 @@ export const GAME_LEVEL_REGISTRY = {
     ],
     movements: ["rolling", "jumping"],
     abilities: [],
+    abilityUnlocks: { 2: ["enhanced-jump"] },
     attributes: player.levelOneResources,
     movementOverrides: {
       rollSpeed: 9,
