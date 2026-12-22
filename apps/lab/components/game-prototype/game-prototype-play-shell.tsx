@@ -9,6 +9,7 @@ import {
   gamePrototypeSetLifecycle,
   gamePrototypeSetPreviewMode,
   gamePrototypeSetStatusMessage,
+  gamePrototypeWaitForVoxelColliders,
   useGamePrototypeRuntime,
 } from "@modules/game-prototype"
 import { useGameplayRuntime } from "@modules/gameplay"
@@ -96,6 +97,15 @@ export function GamePrototypePlayShell() {
     if (!result.ok) {
       gamePrototypeSetLifecycle("failed")
       gamePrototypeSetStatusMessage(result.reason)
+      playerSetInputBlocked(false)
+      return
+    }
+    gamePrototypeSetStatusMessage("Preparing physics…")
+    const collidersReady = await gamePrototypeWaitForVoxelColliders(isStale)
+    if (token !== loadToken.current) return
+    if (!collidersReady) {
+      gamePrototypeSetLifecycle("failed")
+      gamePrototypeSetStatusMessage("voxel-colliders-not-ready")
       playerSetInputBlocked(false)
       return
     }

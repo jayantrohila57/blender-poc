@@ -27,3 +27,4 @@ export {
   gamePrototypePublishSession,
   gamePrototypePublishSessionAsync,
 } from "@modules/game-prototype/utils/game-prototype-publish-session"
+export { gamePrototypeWaitForVoxelColliders } from "@modules/game-prototype/utils/game-prototype-wait-for-voxel-colliders"

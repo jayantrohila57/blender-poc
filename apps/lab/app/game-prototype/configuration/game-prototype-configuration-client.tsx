@@ -171,7 +171,17 @@ export function GamePrototypeConfigurationClient() {
                   const parsed = JSON.parse(raw) as ReturnType<
                     typeof gamePrototypePeekRuntime
                   >["config"]
-                  gamePrototypePatchConfig(parsed)
+                  gamePrototypePatchConfig({
+                    ...GAME_PROTOTYPE_DEFAULT_CONFIG,
+                    ...parsed,
+                    world: {
+                      ...GAME_PROTOTYPE_DEFAULT_CONFIG.world,
+                      ...parsed.world,
+                      preferredSpawnTile:
+                        parsed.world.preferredSpawnTile ??
+                        GAME_PROTOTYPE_DEFAULT_CONFIG.world.preferredSpawnTile,
+                    },
+                  })
                   gamePrototypeReplaceWorldGeneration(parsed.world.generation)
                   setSeed(String(parsed.world.generation.seed))
                   const width = parsed.world.generation.widthTiles

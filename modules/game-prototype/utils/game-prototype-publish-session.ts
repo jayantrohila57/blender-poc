@@ -9,7 +9,6 @@ import { gamePrototypeInstallGameplay } from "@modules/game-prototype/utils/game
 import { gamePrototypePlaceIntegrationMarkers } from "@modules/game-prototype/utils/game-prototype-place-integration-markers"
 import { gameplayQueuePlayerResetPolicy } from "@modules/gameplay"
 import { worldAttemptAtomicSessionReplacement } from "@modules/world"
-import { WORLD_DEFAULT_SPAWN_TILE } from "@modules/world/world.constants"
 import type { WorldVoxelVolume } from "@modules/world/world-voxel.types"
 
 export type GamePrototypePublishResult =
@@ -25,7 +24,7 @@ function publishGeneratedVolume(
   const spawnResult = environmentFindValidSpawnTile(
     volume,
     config,
-    WORLD_DEFAULT_SPAWN_TILE
+    world.preferredSpawnTile
   )
   const destination = gamePrototypePlaceIntegrationMarkers(
     volume,

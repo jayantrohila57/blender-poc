@@ -32,6 +32,7 @@ export const GAME_PROTOTYPE_INTEGRATION_WORLD_CONFIG: EnvironmentWorldGeneration
 export const GAME_PROTOTYPE_DEFAULT_CONFIG: GamePrototypeRuntimeConfig = {
   world: {
     generation: GAME_PROTOTYPE_INTEGRATION_WORLD_CONFIG,
+    preferredSpawnTile: { tileX: -18, tileZ: 22 },
     destinationTile: { tileX: 38, tileZ: 38 },
   },
   player: {

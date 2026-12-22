@@ -12,6 +12,8 @@ export type GamePrototypeLifecyclePhase =
 
 export type GamePrototypeWorldConfig = Readonly<{
   generation: EnvironmentWorldGenerationConfig
+  /** Spiral search starts here for a solid spawn (avoid default 0,0 water). */
+  preferredSpawnTile: VoxelTileCoord
   destinationTile: VoxelTileCoord
 }>
 
