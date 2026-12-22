@@ -11,3 +11,5 @@ The movement pad is always visible in this test, including desktop. It uses the 
 Directional jumps distribute two quarter turns per airborne tile over ballistic flight time: one full revolution per two-tile leap. Buffered jumps carry the preceding roll heading when no new direction is held; the body tumbles in the air and snaps to a valid cube orientation on landing.
 
 Ground rolling is tuned to 9 m/s nominal (fixed-step quantized), with interpolated render poses and a support-height camera anchor to avoid visual bobbing at roll boundaries or through a jump.
+
+The ground test uses game-feel gravity (24 m/s²) and 1.25 m jump height, giving a ~0.65 second ballistic jump without changing the two-tile reach or air rotation.
