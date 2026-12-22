@@ -33,21 +33,6 @@ const ShellSceneInsetLazy = dynamic(
 export function HomePageClient() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <nav
-        aria-label="Registered levels"
-        className="flex shrink-0 flex-wrap items-center gap-3 border-b px-3 py-2 text-xs"
-      >
-        <span className="text-muted-foreground">Registered levels:</span>
-        {Object.values(GAME_LEVEL_REGISTRY).map((level) => (
-          <Link
-            key={level.id}
-            className="underline underline-offset-4"
-            href={`/levels/${level.id}`}
-          >
-            {level.label}
-          </Link>
-        ))}
-      </nav>
       <ShellAppLayout
         rightSidebar={
           <ShellSecondarySidebar>
@@ -55,7 +40,24 @@ export function HomePageClient() {
           </ShellSecondarySidebar>
         }
       >
-        <ShellSceneInsetLazy />
+        <div className="flex h-full min-h-0 flex-1 flex-col">
+          <nav
+            aria-label="Registered levels"
+            className="flex shrink-0 flex-wrap items-center gap-3 border-b px-3 py-2 text-xs"
+          >
+            <span className="text-muted-foreground">Registered levels:</span>
+            {Object.values(GAME_LEVEL_REGISTRY).map((level) => (
+              <Link
+                key={level.id}
+                className="underline underline-offset-4"
+                href={`/levels/${level.id}`}
+              >
+                {level.label}
+              </Link>
+            ))}
+          </nav>
+          <ShellSceneInsetLazy />
+        </div>
       </ShellAppLayout>
     </div>
   )
