@@ -7,7 +7,10 @@ import {
   voxelChunkKey,
 } from "@modules/voxel"
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
-import type { WorldPlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
+import {
+  type WorldPlayableTileBounds,
+  worldTileIsInsidePlayableBounds,
+} from "@modules/world/utils/world-derive-playable-tile-bounds"
 import { worldTileToFloorCellCoord } from "@modules/world/utils/world-tile-floor-cell"
 import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
 import type { WorldVoxelVolume } from "@modules/world/world-voxel.types"
@@ -18,10 +21,31 @@ export type WorldFlatGroundProfile = Readonly<{
   destination: VoxelTileCoord
   block: VoxelBlockId
   chunkRadius: number
+  spawnPad?: Readonly<{
+    radius: number
+    block: VoxelBlockId
+    centerBlock: VoxelBlockId
+  }>
 }>
 
 export function worldFlatGroundChunkKey(tile: VoxelTileCoord) {
   return voxelChunkKey(voxelChunkCoord(worldTileToFloorCellCoord(tile)))
+}
+
+function spawnPadTiles(profile: WorldFlatGroundProfile): VoxelTileCoord[] {
+  if (!profile.spawnPad) return []
+  const tiles: VoxelTileCoord[] = []
+  const { radius } = profile.spawnPad
+  for (let x = -radius; x <= radius; x++)
+    for (let z = -radius; z <= radius; z++) {
+      const tile = {
+        tileX: profile.spawn.tileX + x,
+        tileZ: profile.spawn.tileZ + z,
+      }
+      if (worldTileIsInsidePlayableBounds(tile, profile.bounds))
+        tiles.push(tile)
+    }
+  return tiles
 }
 
 function desiredChunks(
@@ -29,7 +53,10 @@ function desiredChunks(
   center: VoxelTileCoord
 ) {
   const chunk = voxelChunkCoord(worldTileToFloorCellCoord(center))
-  const keys = new Set([worldFlatGroundChunkKey(profile.spawn)])
+  const keys = new Set([
+    worldFlatGroundChunkKey(profile.spawn),
+    ...spawnPadTiles(profile).map(worldFlatGroundChunkKey),
+  ])
   for (
     let x = chunk.cellX - profile.chunkRadius;
     x <= chunk.cellX + profile.chunkRadius;
@@ -96,6 +123,8 @@ export function worldSyncFlatGroundWindow(
     }
     for (const key of desired)
       if (!present.has(key)) fillChunk(volume, profile, key)
+    // Stamp real pad blocks after generation; this also upgrades existing saves.
+    stampSpawnPad(volume, profile)
   })
 }
 
@@ -103,4 +132,19 @@ export function worldBuildFlatGround(profile: WorldFlatGroundProfile) {
   const volume = createWorldVoxelVolume()
   worldSyncFlatGroundWindow(volume, profile, profile.spawn)
   return { volume, bounds: profile.bounds, configuredSpawnTile: profile.spawn }
+}
+
+function stampSpawnPad(
+  volume: WorldVoxelVolume,
+  profile: WorldFlatGroundProfile
+) {
+  if (!profile.spawnPad) return
+  for (const tile of spawnPadTiles(profile)) {
+    const center =
+      tile.tileX === profile.spawn.tileX && tile.tileZ === profile.spawn.tileZ
+    volume.placeBlock(
+      worldTileToFloorCellCoord(tile),
+      center ? profile.spawnPad.centerBlock : profile.spawnPad.block
+    )
+  }
 }

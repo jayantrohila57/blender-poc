@@ -34,6 +34,7 @@ export const GAME_LEVEL_REGISTRY = {
       VOXEL_BLOCK.STONE,
       VOXEL_BLOCK.BEDROCK,
       VOXEL_BLOCK.SAND,
+      VOXEL_BLOCK.PLATFORM,
     ],
     movements: ["rolling", "jumping"],
     abilities: [],
@@ -75,6 +76,11 @@ export const GAME_LEVEL_REGISTRY = {
       destination: { tileX: 128, tileZ: 0 },
       block: VOXEL_BLOCK.STONE,
       chunkRadius: 2,
+      spawnPad: {
+        radius: 1,
+        block: VOXEL_BLOCK.PLATFORM,
+        centerBlock: VOXEL_BLOCK.BEDROCK,
+      },
     },
   },
   sandbox: {
