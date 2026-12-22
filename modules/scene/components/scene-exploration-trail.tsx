@@ -14,7 +14,8 @@ export function SceneExplorationTrail() {
     if (!active) return null
     const unit = VOXEL_UNIT.tileSizeMeters
     const positions: number[] = []
-    const h = unit * 0.32
+    const radius = unit * 0.12
+    const segments = 16
     for (const mark of trail) {
       if (
         Math.abs(mark.tileX - tile.tileX) > 24 ||
@@ -23,26 +24,21 @@ export function SceneExplorationTrail() {
         continue
       const { x, z } = voxelTileToWorldPosition(mark)
       const y = 0.025 * unit
-      positions.push(
-        x - h,
-        y,
-        z - h,
-        x - h,
-        y,
-        z + h,
-        x + h,
-        y,
-        z + h,
-        x - h,
-        y,
-        z - h,
-        x + h,
-        y,
-        z + h,
-        x + h,
-        y,
-        z - h
-      )
+      for (let segment = 0; segment < segments; segment++) {
+        const start = (segment * Math.PI * 2) / segments
+        const end = ((segment + 1) * Math.PI * 2) / segments
+        positions.push(
+          x,
+          y,
+          z,
+          x + Math.cos(end) * radius,
+          y,
+          z + Math.sin(end) * radius,
+          x + Math.cos(start) * radius,
+          y,
+          z + Math.sin(start) * radius
+        )
+      }
     }
     return new BufferGeometry().setAttribute(
       "position",
@@ -56,7 +52,7 @@ export function SceneExplorationTrail() {
       <meshBasicMaterial
         color="#e2d6ae"
         transparent
-        opacity={0.7}
+        opacity={0.55}
         depthWrite={false}
       />
     </mesh>
