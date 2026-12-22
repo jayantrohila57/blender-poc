@@ -185,6 +185,7 @@ export function GameLevelClient({
           <p className="text-muted-foreground text-xs" data-level-player>
             Tile {tile.tileX}, {tile.tileZ} · {phase} · {rollSpeed} m/s
           </p>
+          <GamePoseDiagnostic />
           <p className="text-muted-foreground text-xs">{status}</p>
           <p className="py-2 text-xs">
             Movements:{" "}
@@ -241,4 +242,19 @@ function ExplorationMapSlot({
 function useGameTouchVisible(forceVisible: boolean) {
   const preferred = usePlayerTouchPadVisible()
   return preferred || forceVisible
+}
+
+/** Mounted only with the developer inspector, keeping per-step updates out of the normal HUD. */
+function GamePoseDiagnostic() {
+  const position = usePlayerStore((s) => s.position)
+  const rotation = usePlayerStore((s) => s.orientationQuaternion)
+  return (
+    <output
+      className="text-muted-foreground text-xs tabular-nums"
+      data-player-pose={JSON.stringify({ position, rotation })}
+    >
+      World {position.x.toFixed(2)}, {position.y.toFixed(2)},{" "}
+      {position.z.toFixed(2)}
+    </output>
+  )
 }

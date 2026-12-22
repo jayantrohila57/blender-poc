@@ -76,6 +76,23 @@ function height(y: number, vy: number, g: number, t: number) {
   return y + t * (vy - (g * t) / 2)
 }
 
+/** Start and finish gently, while maintaining the same angular speed at
+ * successive tile boundaries. Every committed tile still ends on a cube symmetry. */
+function airTurnQuarterTurns(air: PlayerAir, progress: number): number {
+  const first = air.remaining === air.tuning.jumpTiles
+  const last = air.remaining === 1
+  const easeIn = (t: number) => t * t * (2 - t)
+  const eased =
+    first && last
+      ? progress * progress * (3 - 2 * progress)
+      : first
+        ? easeIn(progress)
+        : last
+          ? 1 - easeIn(1 - progress)
+          : progress
+  return eased * PLAYER_AIR_QUARTER_TURNS_PER_TILE
+}
+
 // Rotating in the air expands the bounding box. Test every overlapped
 // column at physics ticks and half ticks, rather than assuming axis-aligned clearance.
 function edgeCollision(
@@ -91,7 +108,7 @@ function edgeCollision(
   for (let tick = segment.tick; tick <= segment.ticks; tick += 0.5) {
     const time = (tick - segment.tick) * dt
     const progress = tick / segment.ticks
-    const angle = (progress * PLAYER_AIR_QUARTER_TURNS_PER_TILE * Math.PI) / 2
+    const angle = (airTurnQuarterTurns(air, progress) * Math.PI) / 2
     const extent =
       half * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)))
     const centerY = height(frame.position.y, air.vy, gravity, time)
@@ -162,7 +179,7 @@ function advanceEdge(
   const position = voxelLerpWorldBetweenTiles(
     frame.tilePosition,
     segment.target,
-    (tick / segment.ticks) * PLAYER_AIR_QUARTER_TURNS_PER_TILE
+    tick / segment.ticks
   )
   position.y = height(frame.position.y, air.vy, air.tuning.gravity, dt)
   const vy = air.vy - air.tuning.gravity * dt
@@ -173,7 +190,7 @@ function advanceEdge(
       tileX: segment.target.tileX - frame.tilePosition.tileX,
       tileZ: segment.target.tileZ - frame.tilePosition.tileZ,
     },
-    tick / segment.ticks
+    airTurnQuarterTurns(air, tick / segment.ticks)
   )
   return {
     ...frame,
