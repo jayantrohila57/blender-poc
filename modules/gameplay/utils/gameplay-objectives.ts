@@ -2,6 +2,7 @@ import type {
   GameplayObjectiveDefinition,
   GameplayObjectiveState,
 } from "@modules/gameplay/gameplay-event.types"
+import { useGameplayPlayerAttributes } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import {
   gameplayRuntimeSetObjectives,
   useGameplayRuntime,
@@ -32,6 +33,13 @@ function objectiveCompletesOnTile(
   tile: VoxelTileCoord,
   visitedCheckpoint: boolean
 ): boolean {
+  if (
+    definition.requiredFlag &&
+    !useGameplayPlayerAttributes.getState().grantedRewardIds[
+      definition.requiredFlag
+    ]
+  )
+    return false
   if (definition.kind === "collect_resources") return false
   if (!definition.tile || !tilesEqual(definition.tile, tile)) return false
   if (definition.kind === "visit_checkpoint" && !visitedCheckpoint) return false

@@ -1,6 +1,7 @@
 import { VOXEL_UNIT, voxelTileToWorldPosition } from "@modules/voxel"
 import {
   type WorldPlayableTileBounds,
+  type WorldVoxelVolume,
   worldLayoutForBounds,
 } from "@modules/world"
 import { BufferAttribute, BufferGeometry } from "@workspace/three"
@@ -53,4 +54,36 @@ export function sceneChunkPlayfieldGrid(
     positions.setXYZ(vertex++, x1, elevation, z)
   }
   return new BufferGeometry().setAttribute("position", positions)
+}
+
+/** Cave tile lines are clipped to actual exposed floor cells, not the void. */
+export function sceneAuthoredFloorGrid(
+  volume: WorldVoxelVolume,
+  elevation: number
+) {
+  const points: number[] = []
+  const unit = VOXEL_UNIT.tileSizeMeters
+  volume.forEachOccupiedCell((cell) => {
+    if (cell.cellY !== -1 || volume.isOccupied({ ...cell, cellY: 0 })) return
+    const x = cell.cellX * unit
+    const z = cell.cellZ * unit
+    points.push(
+      x,
+      elevation,
+      z,
+      x + unit,
+      elevation,
+      z,
+      x,
+      elevation,
+      z,
+      x,
+      elevation,
+      z + unit
+    )
+  })
+  return new BufferGeometry().setAttribute(
+    "position",
+    new BufferAttribute(new Float32Array(points), 3)
+  )
 }

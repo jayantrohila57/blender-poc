@@ -11,6 +11,10 @@ import type {
   WorldFlatGroundProfile,
   WorldZoneDefinition,
 } from "@modules/world"
+import {
+  AWAKENING_CAVE_GROUND,
+  AWAKENING_CAVE_ZONES,
+} from "./game-cave-registry"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
 import { GAME_GOD_DIALOGUES } from "./game-encounter-registry"
 
@@ -155,6 +159,110 @@ export const GAME_LEVEL_REGISTRY = {
         centerBlock: VOXEL_BLOCK.BEDROCK,
       },
     },
+  },
+  "awakening-cave": {
+    id: "awakening-cave",
+    label: "The Awakening",
+    biome: "caves",
+    blocks: [
+      VOXEL_BLOCK.AIR,
+      VOXEL_BLOCK.STONE,
+      VOXEL_BLOCK.BEDROCK,
+      VOXEL_BLOCK.SAND,
+      VOXEL_BLOCK.PLATFORM,
+    ],
+    movements: ["rolling", "jumping"],
+    abilities: [],
+    abilityUnlocks: { 2: ["enhanced-jump"] },
+    attributes: player.levelOneResources,
+    movementOverrides: {
+      rollSpeed: 9,
+      gravity: 24,
+      jumpHeight: 1.25,
+      allowDrops: true,
+    },
+    flatGround: AWAKENING_CAVE_GROUND,
+    zones: AWAKENING_CAVE_ZONES,
+    pickups: [
+      {
+        id: "cave-vitality",
+        item: GAME_CONTENT_REGISTRY.pickups.vitality,
+        tile: { tileX: 5, tileZ: -2 },
+      },
+      {
+        id: "cave-stamina",
+        item: GAME_CONTENT_REGISTRY.pickups.stamina,
+        tile: { tileX: -5, tileZ: 3 },
+      },
+      {
+        id: "cave-mana",
+        item: GAME_CONTENT_REGISTRY.pickups.mana,
+        tile: { tileX: 5, tileZ: 2 },
+      },
+      {
+        id: "cave-echo",
+        item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
+        tile: { tileX: -24, tileZ: -20 },
+      },
+      {
+        id: "cave-reservoir",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: -5, tileZ: 22 },
+      },
+      {
+        id: "cave-resolve",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 20, tileZ: -21 },
+      },
+    ],
+    groundFeatures: [
+      {
+        id: "cave-awakening-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 0, tileZ: 0 },
+        color: "#91c4bd",
+      },
+      {
+        id: "cave-hall-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 14, tileZ: 0 },
+        color: "#91c4bd",
+      },
+      {
+        id: "cave-shrine-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 33, tileZ: 0 },
+        color: "#91c4bd",
+      },
+      {
+        id: "cave-crystal-hazard",
+        kind: "hazard",
+        tile: { tileX: 19, tileZ: -20 },
+        color: "#da8577",
+        damage: 1,
+      },
+    ],
+    encounters: [
+      {
+        id: "cave-god-awakening",
+        name: "World God Cube",
+        tile: { tileX: 0, tileZ: -3 },
+        radius: 3,
+        color: "#e5d5a4",
+        dialogues: [GAME_GOD_DIALOGUES[0]],
+        lockedLine: "Our connection is too weak.",
+      },
+      {
+        id: "cave-god-shrine",
+        name: "World God Cube",
+        tile: { tileX: 33, tileZ: -2 },
+        radius: 3,
+        color: "#e5d5a4",
+        dialogues: [GAME_GOD_DIALOGUES[1]],
+        lockedLine:
+          "Our connection is still weak. Gather the three soul fragments and return at Level 2.",
+      },
+    ],
   },
   sandbox: {
     id: "sandbox",

@@ -27,7 +27,7 @@ export function NewAdventureClient() {
     setBusy(true)
     setError("")
     try {
-      const save = await gameCreateSave(name, "ground-exploration")
+      const save = await gameCreateSave(name, "awakening-cave")
       router.push(GAME_ROUTES.play(save.id))
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -37,7 +37,7 @@ export function NewAdventureClient() {
   return (
     <GameMenuPage
       title="New adventure"
-      description="Explore the ground, find your destination and leave a trail. There is no time limit."
+      description="Awaken in an unknown cave, explore at your own pace and uncover your purpose. There is no time limit."
     >
       <form onSubmit={submit} className="flex max-w-md flex-col gap-5">
         <label htmlFor="adventure-name" className="text-sm font-medium">

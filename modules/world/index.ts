@@ -2,6 +2,10 @@ export { WorldInspector } from "@modules/world/components/world-inspector"
 export { WorldPhysicsPlayfield } from "@modules/world/components/world-physics-playfield"
 export { WorldSessionControls } from "@modules/world/components/world-session-controls"
 export { worldAcquireRollValidationContext } from "@modules/world/utils/world-acquire-roll-validation-context"
+export {
+  type WorldAuthoredGroundLayout,
+  worldSetAuthoredGate,
+} from "@modules/world/utils/world-authored-ground"
 export { worldBuildVoxelColliderDescriptors } from "@modules/world/utils/world-build-voxel-collider-descriptors"
 export { worldBuildVoxelInstanceBatches } from "@modules/world/utils/world-build-voxel-instance-batches"
 export { worldUpdateChunkLoadWindow } from "@modules/world/utils/world-chunk-window"

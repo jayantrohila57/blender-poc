@@ -1,6 +1,6 @@
 # Awakening Cave — map proposal
 
-Status: design proposal, not implemented. The flat ground exploration level remains the playable mechanical test.
+Status: first playable implementation available at `/game/levels/awakening-cave`; new adventures begin in this cave. The flat ground exploration level remains a separate mechanical test.
 
 ## Scale and restrictions
 
@@ -51,7 +51,7 @@ Connections should be at least 3 tiles wide in normal passages; give obstacles a
 - At 100 cumulative XP, Level 2 restores the divine connection. The shrine interaction gives the next narrative fragment; the threshold becomes available.
 - On arrival at the threshold, stop Chapter 1 without revealing the next region.
 
-## Build order
+## Implementation and verification order
 
 1. **Geometry only:** sparse walkable cave, real stone walls, connected paths, summoning platform, safe start and exit tile. Keep the flat test unchanged.
 2. **Navigation verification:** map discovery, persistent trail, zone entry/exit, two independent routes, jumps across the fissure, checkpoint restore.

@@ -30,7 +30,10 @@ import {
 } from "@/components/game-pickup-feedback"
 import { GamePlayHud } from "@/components/game-play-hud"
 import { GameSceneMenu } from "@/components/game-scene-menu"
-import { GameStoryEncounter } from "@/components/game-story-encounter"
+import {
+  GameChapterEnding,
+  GameStoryEncounter,
+} from "@/components/game-story-encounter"
 import { GameZoneBanner } from "@/components/game-zone-banner"
 import { useAdventureSave } from "@/hooks/use-adventure-save"
 import { useGameWorldSession } from "@/hooks/use-game-world-session"
@@ -133,6 +136,7 @@ export function GameLevelClient({
       <GameZoneBanner />
       <GamePickupFeedback />
       <GameStoryEncounter />
+      <GameChapterEnding enabled={Boolean(level.flatGround?.authored)} />
       <GameSceneMenu
         diagnosticsOpen={inspect}
         onToggleDiagnostics={() => setInspect((v) => !v)}

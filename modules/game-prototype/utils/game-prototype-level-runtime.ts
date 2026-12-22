@@ -37,6 +37,7 @@ import {
   worldDetachGameSession,
   worldIsSessionGameplayBlocked,
   worldPeekGameSession,
+  worldSetAuthoredGate,
   worldSetLevelBlockPolicy,
   worldSubscribeSessionLifecycle,
   worldTrailReset,
@@ -79,9 +80,26 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
       true
     )
   }
+  function syncGate() {
+    const gate = profile.flatGround?.authored?.gate
+    const session = worldPeekGameSession()
+    if (gate && session)
+      worldSetAuthoredGate(
+        session.volume,
+        gate,
+        !!useGameplayPlayerAttributes.getState().grantedRewardIds[
+          gate.requiredFlag
+        ]
+      )
+  }
   const unsubscribeLevel = useGameplayPlayerAttributes.subscribe(
     (state, previous) => {
       if (state.level !== previous.level) syncUnlocks(state.level)
+      if (
+        state.grantedRewardIds !== previous.grantedRewardIds &&
+        state.sessionGeneration === previous.sessionGeneration
+      )
+        syncGate()
     }
   )
   const unregisterGameplay = gameplayRegisterWorldHooks()
@@ -112,7 +130,8 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     if (!session) return
     unsubscribeGround?.()
     const initial = center ?? ground.spawn
-    worldTrailReset(ground.spawn, savedTrail)
+    worldTrailReset(ground.spawn, savedTrail, Boolean(ground.authored))
+    syncGate()
     worldZoneReset(profile.zones, initial, savedZones, savedTrail?.visited)
     gameplayPickupsReset(profile.pickups, savedPickups)
     gameplayGroundFeaturesReset(profile.groundFeatures)
@@ -136,9 +155,14 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     if (result.ok && profile.flatGround) {
       gameplayInstallObjectives([
         {
-          id: "ground-destination",
+          id: profile.flatGround.authored
+            ? "cave-threshold"
+            : "ground-destination",
           kind: "reach_tile",
-          title: "Reach destination",
+          title: profile.flatGround.authored
+            ? "Reach the Threshold"
+            : "Reach destination",
+          requiredFlag: profile.flatGround.authored?.gate?.requiredFlag,
           tile: profile.flatGround.destination,
         },
       ])

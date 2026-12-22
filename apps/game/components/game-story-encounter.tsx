@@ -6,6 +6,7 @@ import {
   gameplayEncounterInRange,
   useGameplayEncounters,
   useGameplayPlayerAttributes,
+  useGameplayRuntime,
 } from "@modules/gameplay"
 import { playerAcquireInputBlock, usePlayerStore } from "@modules/player"
 import { useEffect, useRef, useState } from "react"
@@ -85,5 +86,25 @@ export function GameStoryEncounter() {
         </dialog>
       )}
     </>
+  )
+}
+
+export function GameChapterEnding({ enabled }: Readonly<{ enabled: boolean }>) {
+  const complete = useGameplayRuntime((s) => s.allObjectivesComplete)
+  if (!enabled || !complete) return null
+  return (
+    <section
+      role="status"
+      className="cube-overlay pointer-events-none absolute top-24 left-1/2 z-30 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 p-4 text-center"
+    >
+      <p className="text-xs tracking-widest text-[#d4c397]">
+        CHAPTER I COMPLETE
+      </p>
+      <h2 className="mt-2 text-lg font-semibold">The Threshold</h2>
+      <p className="mt-1 text-xs text-white/65">
+        Your journey has only just begun. The world beyond the cave remains
+        unknown.
+      </p>
+    </section>
   )
 }

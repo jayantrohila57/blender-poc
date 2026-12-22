@@ -34,7 +34,10 @@ function ExplorationMap({
   const maxZ = Math.max(spawn.tileZ, destination.tileZ, tile.tileZ)
   const frames = {
     world: {
-      span: bounds.maxTileX - bounds.minTileX + 1,
+      span: Math.max(
+        bounds.maxTileX - bounds.minTileX + 1,
+        bounds.maxTileZ - bounds.minTileZ + 1
+      ),
       cx: (bounds.minTileX + bounds.maxTileX + 1) / 2,
       cz: (bounds.minTileZ + bounds.maxTileZ + 1) / 2,
     },
@@ -92,7 +95,7 @@ function ExplorationMap({
         y={bounds.minTileZ}
         width={bounds.maxTileX - bounds.minTileX + 1}
         height={bounds.maxTileZ - bounds.minTileZ + 1}
-        fill="#414943"
+        fill={ground.authored ? "#1b211e" : "#414943"}
       />
       {zones
         .filter((zone) => discovered.includes(zone.id))
@@ -186,7 +189,13 @@ export function MapExplorationOverlay({
             aria-label={`Map view: ${view}. Switch to ${nextView[view]}`}
             className="min-h-8 rounded border border-white/20 px-2 text-[10px] hover:bg-white/10"
           >
-            {view === "world" ? "2 km" : view === "local" ? "40 m" : "Region"}
+            {view === "world"
+              ? ground.authored
+                ? "Cave"
+                : "2 km"
+              : view === "local"
+                ? "40 m"
+                : "Region"}
           </button>
         )}
       </div>

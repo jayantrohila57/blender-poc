@@ -56,6 +56,7 @@ export type GameplayObjectiveDefinition = Readonly<{
   title: string
   tile?: VoxelTileCoord
   collectTarget?: number
+  requiredFlag?: string
 }>
 
 export type GameplayObjectiveState = Readonly<{

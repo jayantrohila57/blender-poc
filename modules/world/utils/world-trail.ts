@@ -11,11 +11,13 @@ export type WorldTrailDocument = Readonly<{
 
 type TrailState = WorldTrailDocument & {
   active: boolean
+  authored: boolean
   jumps: readonly WorldTrailFlight[]
   flight: WorldTrailFlight | null
 }
 const empty: TrailState = {
   active: false,
+  authored: false,
   visited: [],
   distanceMeters: 0,
   jumps: [],
@@ -30,13 +32,15 @@ function tileKey(tile: VoxelTileCoord) {
 
 export function worldTrailReset(
   spawn?: VoxelTileCoord,
-  saved?: WorldTrailDocument
+  saved?: WorldTrailDocument,
+  authored = false
 ) {
   const visited = saved?.visited ?? (spawn ? [{ ...spawn }] : [])
   seen = new Set(visited.map(tileKey))
   useWorldTrail.setState(
     {
       active: Boolean(spawn),
+      authored,
       visited,
       distanceMeters: saved?.distanceMeters ?? 0,
       jumps: saved?.jumps ?? [],

@@ -6,6 +6,10 @@ import {
   voxelChunkCoord,
   voxelChunkKey,
 } from "@modules/voxel"
+import {
+  type WorldAuthoredGroundLayout,
+  worldBuildAuthoredGround,
+} from "@modules/world/utils/world-authored-ground"
 import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
 import {
   type WorldPlayableTileBounds,
@@ -21,6 +25,7 @@ export type WorldFlatGroundProfile = Readonly<{
   destination: VoxelTileCoord
   block: VoxelBlockId
   chunkRadius: number
+  authored?: WorldAuthoredGroundLayout
   spawnPad?: Readonly<{
     radius: number
     block: VoxelBlockId
@@ -108,6 +113,7 @@ export function worldSyncFlatGroundWindow(
   profile: WorldFlatGroundProfile,
   center: VoxelTileCoord
 ) {
+  if (profile.authored) return
   const desired = desiredChunks(profile, center)
   const chunks = volume.getChunks()
   const present = new Set(chunks.map((chunk) => chunk.key))
@@ -130,7 +136,10 @@ export function worldSyncFlatGroundWindow(
 
 export function worldBuildFlatGround(profile: WorldFlatGroundProfile) {
   const volume = createWorldVoxelVolume()
-  worldSyncFlatGroundWindow(volume, profile, profile.spawn)
+  if (profile.authored) {
+    worldBuildAuthoredGround(volume, profile.authored, profile.block)
+    stampSpawnPad(volume, profile)
+  } else worldSyncFlatGroundWindow(volume, profile, profile.spawn)
   return { volume, bounds: profile.bounds, configuredSpawnTile: profile.spawn }
 }
 
