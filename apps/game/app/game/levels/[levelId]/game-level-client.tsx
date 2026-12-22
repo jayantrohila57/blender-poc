@@ -32,6 +32,7 @@ import { GamePlayHud } from "@/components/game-play-hud"
 import { GameSceneMenu } from "@/components/game-scene-menu"
 import {
   GameChapterEnding,
+  GameChapterObjective,
   GameStoryEncounter,
 } from "@/components/game-story-encounter"
 import { GameZoneBanner } from "@/components/game-zone-banner"
@@ -102,7 +103,7 @@ export function GameLevelClient({
     const next = gameLevelById(nextId)
     if (!next?.flatGround) throw new Error("The next region is not ready.")
     if (onRegionAdvanced) {
-      onRegionAdvanced(await advance(next.id, next.flatGround))
+      onRegionAdvanced(await advance(next.id, next.flatGround, next.objectives))
     } else router.push(GAME_ROUTES.level(next.id))
   }
   if (!level) return <main>Unknown level</main>
@@ -148,6 +149,7 @@ export function GameLevelClient({
       <GameZoneBanner />
       <GamePickupFeedback />
       <GameStoryEncounter />
+      <GameChapterObjective level={level} ready={ready} />
       <GameChapterEnding
         chapter={level.chapter}
         onContinue={advanceChapter}

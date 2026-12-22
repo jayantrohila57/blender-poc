@@ -3,6 +3,7 @@ import {
   abilitySerializeSessionDocument,
 } from "@modules/abilities"
 import {
+  type GameplayObjectiveDefinition,
   gameplayPickupSnapshot,
   gameplayQueuePlayerResetPolicy,
   gameplayRestorePlayerStateDocument,
@@ -126,7 +127,8 @@ export function gameRestoreCheckpoint(snapshot: GameSaveSnapshot) {
 export function gameBuildRegionCheckpoint(
   source: GameSaveSnapshot,
   levelId: string,
-  ground: WorldFlatGroundProfile
+  ground: WorldFlatGroundProfile,
+  objectives?: readonly GameplayObjectiveDefinition[]
 ): GameSaveSnapshot {
   const built = worldBuildFlatGround(ground)
   return {
@@ -152,18 +154,17 @@ export function gameBuildRegionCheckpoint(
       orientation: { x: 0, y: 0, z: 0, w: 1 },
     },
     checkpoint: { ...ground.spawn },
-    objectives: [
-      {
-        definition: {
+    objectives: (
+      objectives ?? [
+        {
           id: "ground-destination",
           kind: "reach_tile",
           title: "Reach destination",
           tile: ground.destination,
           requiredFlag: ground.authored?.gate?.requiredFlag,
         },
-        completed: false,
-      },
-    ],
+      ]
+    ).map((definition) => ({ definition, completed: false })),
     trail: { visited: [{ ...ground.spawn }], distanceMeters: 0, jumps: [] },
     zones: undefined,
     pickups: undefined,
@@ -247,7 +248,8 @@ export function gameCreateSaveController(loaded: LoadedGameSave) {
   }
   async function advance(
     levelId: string,
-    ground: WorldFlatGroundProfile
+    ground: WorldFlatGroundProfile,
+    objectives?: readonly GameplayObjectiveDefinition[]
   ): Promise<LoadedGameSave> {
     if (advancing) throw new Error("Already entering the next region.")
     advancing = true
@@ -268,7 +270,12 @@ export function gameCreateSaveController(loaded: LoadedGameSave) {
         revision = restored.revision
         recovered = false
       }
-      const destination = gameBuildRegionCheckpoint(source, levelId, ground)
+      const destination = gameBuildRegionCheckpoint(
+        source,
+        levelId,
+        ground,
+        objectives
+      )
       const summary = await gameAdvanceRegion(
         loaded.summary.id,
         revision,

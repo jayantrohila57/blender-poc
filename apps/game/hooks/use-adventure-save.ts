@@ -1,6 +1,10 @@
 "use client"
 
-import { gameplayPeekEvents, gameplaySubscribeEvents } from "@modules/gameplay"
+import {
+  type GameplayObjectiveDefinition,
+  gameplayPeekEvents,
+  gameplaySubscribeEvents,
+} from "@modules/gameplay"
 import {
   gameCreateSaveController,
   gameLoadSave,
@@ -85,9 +89,13 @@ export function useAdventureSave(
     const current = await gameLoadSave(adventure.summary.id)
     return current.snapshot
   }, [adventure, controller])
-  async function advance(levelId: string, ground: WorldFlatGroundProfile) {
+  async function advance(
+    levelId: string,
+    ground: WorldFlatGroundProfile,
+    objectives?: readonly GameplayObjectiveDefinition[]
+  ) {
     if (!controller || !ready) throw new Error("Adventure is not ready.")
-    return await controller.advance(levelId, ground)
+    return await controller.advance(levelId, ground, objectives)
   }
   return { save, saveBusy, saveNotice, reload, advance }
 }

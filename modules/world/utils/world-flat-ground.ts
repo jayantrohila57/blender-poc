@@ -26,6 +26,13 @@ export type WorldFlatGroundProfile = Readonly<{
   block: VoxelBlockId
   chunkRadius: number
   authored?: WorldAuthoredGroundLayout
+  /** Ordered, deterministic terrain layers, streamed with their floor chunk. */
+  terrain?: readonly Readonly<{
+    bounds: WorldPlayableTileBounds
+    minY: number
+    maxY: number
+    block: VoxelBlockId
+  }>[]
   spawnPad?: Readonly<{
     radius: number
     block: VoxelBlockId
@@ -78,6 +85,47 @@ function desiredChunks(
   return keys
 }
 
+function applyTerrainChunk(
+  volume: WorldVoxelVolume,
+  profile: WorldFlatGroundProfile,
+  key: string
+) {
+  const [cx = 0, , cz = 0] = key.split(",").map(Number)
+  const edge = VOXEL_CHUNK_SIZE
+  for (const patch of profile.terrain ?? []) {
+    for (
+      let x = Math.max(
+        profile.bounds.minTileX,
+        patch.bounds.minTileX,
+        cx * edge
+      );
+      x <=
+      Math.min(
+        profile.bounds.maxTileX,
+        patch.bounds.maxTileX,
+        cx * edge + edge - 1
+      );
+      x++
+    )
+      for (
+        let z = Math.max(
+          profile.bounds.minTileZ,
+          patch.bounds.minTileZ,
+          cz * edge
+        );
+        z <=
+        Math.min(
+          profile.bounds.maxTileZ,
+          patch.bounds.maxTileZ,
+          cz * edge + edge - 1
+        );
+        z++
+      )
+        for (let y = patch.minY; y <= patch.maxY; y++)
+          volume.placeBlock({ cellX: x, cellY: y, cellZ: z }, patch.block)
+  }
+}
+
 function fillChunk(
   volume: WorldVoxelVolume,
   profile: WorldFlatGroundProfile,
@@ -105,13 +153,15 @@ function fillChunk(
       volume.placeBlock({ cellX: x, cellY: WORLD_FLOOR_CELL_Y, cellZ: z }, id)
     }
   }
+  applyTerrainChunk(volume, profile, key)
 }
 
-/** Deterministic ground-only streaming. Keep spawn support and discard unloaded unmodified terrain. */
+/** Deterministic ground streaming. Keep spawn support and discard unloaded unmodified terrain. */
 export function worldSyncFlatGroundWindow(
   volume: WorldVoxelVolume,
   profile: WorldFlatGroundProfile,
-  center: VoxelTileCoord
+  center: VoxelTileCoord,
+  refreshTerrain = false
 ) {
   if (profile.authored) return
   const desired = desiredChunks(profile, center)
@@ -119,7 +169,12 @@ export function worldSyncFlatGroundWindow(
   const present = new Set(chunks.map((chunk) => chunk.key))
   volume.batch(() => {
     for (const chunk of chunks) {
-      if (desired.has(chunk.key)) {
+      const [x = 0, , z = 0] = chunk.key.split(",").map(Number)
+      const floorKey = worldFlatGroundChunkKey({
+        tileX: x * VOXEL_CHUNK_SIZE,
+        tileZ: z * VOXEL_CHUNK_SIZE,
+      })
+      if (desired.has(floorKey)) {
         volume.setChunkLoaded(chunk.key, true)
       } else {
         const cells: Parameters<WorldVoxelVolume["removeBlock"]>[0][] = []
@@ -129,6 +184,7 @@ export function worldSyncFlatGroundWindow(
     }
     for (const key of desired)
       if (!present.has(key)) fillChunk(volume, profile, key)
+      else if (refreshTerrain) applyTerrainChunk(volume, profile, key)
     // Stamp real pad blocks after generation; this also upgrades existing saves.
     stampSpawnPad(volume, profile)
   })

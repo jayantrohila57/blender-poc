@@ -3,6 +3,7 @@ import type {
   GameplayEncounter,
   GameplayGroundFeature,
   GameplayLevelResourceDefaults,
+  GameplayObjectiveDefinition,
   GameplayPickupPlacement,
 } from "@modules/gameplay"
 import type { PlayerMovementState, PlayerTuning } from "@modules/player"
@@ -17,6 +18,12 @@ import {
 } from "./game-cave-registry"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
 import { GAME_GOD_DIALOGUES } from "./game-encounter-registry"
+import {
+  FIRST_VALLEY_DIALOGUES,
+  FIRST_VALLEY_GROUND,
+  FIRST_VALLEY_OBJECTIVE,
+  FIRST_VALLEY_ZONES,
+} from "./game-valley-registry"
 
 /** Level authoring data; mandatory recovery/gravity states are not user-selectable abilities. */
 export type GameLevelProfile = Readonly<{
@@ -41,6 +48,7 @@ export type GameLevelProfile = Readonly<{
   pickups?: readonly GameplayPickupPlacement[]
   groundFeatures?: readonly GameplayGroundFeature[]
   encounters?: readonly GameplayEncounter[]
+  objectives?: readonly GameplayObjectiveDefinition[]
 }>
 
 const { world, player } = GAME_CONTENT_REGISTRY
@@ -286,7 +294,7 @@ export const GAME_LEVEL_REGISTRY = {
       number: 2,
       title: "The Quiet Clearing",
       ending:
-        "You've discovered your first landmark beyond the cave. Take a moment to look around.",
+        "You crossed the river, restored your divine connection, and discovered the valley’s landmark. Your journey continues beyond this clearing.",
     },
     biome: "valleys",
     blocks: [
@@ -296,6 +304,10 @@ export const GAME_LEVEL_REGISTRY = {
       VOXEL_BLOCK.BEDROCK,
       VOXEL_BLOCK.SAND,
       VOXEL_BLOCK.PLATFORM,
+      VOXEL_BLOCK.WOOD,
+      VOXEL_BLOCK.LEAVES,
+      VOXEL_BLOCK.WATER,
+      VOXEL_BLOCK.MUD,
     ],
     movements: ["rolling", "jumping"],
     abilities: [],
@@ -307,44 +319,19 @@ export const GAME_LEVEL_REGISTRY = {
       jumpHeight: 1.25,
       allowDrops: false,
     },
-    flatGround: {
-      bounds: {
-        minTileX: -1000,
-        maxTileX: 999,
-        minTileZ: -1000,
-        maxTileZ: 999,
-      },
-      spawn: { tileX: 50, tileZ: 0 },
-      destination: { tileX: 128, tileZ: 0 },
-      block: VOXEL_BLOCK.GRASS,
-      chunkRadius: 2,
-      spawnPad: {
-        radius: 1,
-        block: VOXEL_BLOCK.STONE,
-        centerBlock: VOXEL_BLOCK.BEDROCK,
-      },
-    },
-    zones: [
+    flatGround: FIRST_VALLEY_GROUND,
+    zones: FIRST_VALLEY_ZONES,
+    objectives: [FIRST_VALLEY_OBJECTIVE],
+    encounters: [
       {
-        id: "valley-mouth",
-        name: "Cave Mouth",
-        description: "For the first time, you see the sky.",
-        bounds: { minTileX: 46, maxTileX: 55, minTileZ: -5, maxTileZ: 5 },
-        color: "#d8c299",
-      },
-      {
-        id: "valley-meadow",
-        name: "Open Meadow",
-        description: "There is no prescribed path. Explore and discover.",
-        bounds: { minTileX: 65, maxTileX: 95, minTileZ: -20, maxTileZ: 20 },
-        color: "#92b8a5",
-      },
-      {
-        id: "valley-clearing",
-        name: "Quiet Clearing",
-        description: "A place to recover before the next discovery.",
-        bounds: { minTileX: 122, maxTileX: 134, minTileZ: -6, maxTileZ: 6 },
-        color: "#d8c299",
+        id: "valley-god",
+        name: "World God Cube",
+        tile: { tileX: 125, tileZ: -3 },
+        radius: 3,
+        color: "#e5d5a4",
+        dialogues: FIRST_VALLEY_DIALOGUES,
+        lockedLine:
+          "Our connection remains weak. Explore the valley and gather fragments until you reach Level 3.",
       },
     ],
     pickups: [
@@ -373,6 +360,46 @@ export const GAME_LEVEL_REGISTRY = {
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
         tile: { tileX: 92, tileZ: -7 },
       },
+      {
+        id: "valley-soul-3",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 85, tileZ: -9 },
+      },
+      {
+        id: "valley-soul-4",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 109, tileZ: 3 },
+      },
+      {
+        id: "valley-soul-5",
+        item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
+        tile: { tileX: 116, tileZ: -7 },
+      },
+      {
+        id: "valley-soul-west-ridge",
+        item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
+        tile: { tileX: 69, tileZ: -12 },
+      },
+      {
+        id: "valley-soul-south-bank",
+        item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
+        tile: { tileX: 93, tileZ: 13 },
+      },
+      {
+        id: "valley-soul-grove",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 119, tileZ: 12 },
+      },
+      {
+        id: "valley-vitality-east",
+        item: GAME_CONTENT_REGISTRY.pickups.vitality,
+        tile: { tileX: 105, tileZ: -8 },
+      },
+      {
+        id: "valley-mana-east",
+        item: GAME_CONTENT_REGISTRY.pickups.mana,
+        tile: { tileX: 112, tileZ: -7 },
+      },
     ],
     groundFeatures: [
       {
@@ -380,6 +407,25 @@ export const GAME_LEVEL_REGISTRY = {
         kind: "checkpoint",
         tile: { tileX: 50, tileZ: 0 },
         color: "#91c4bd",
+      },
+      {
+        id: "valley-river-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 94, tileZ: -9 },
+        color: "#91c4bd",
+      },
+      {
+        id: "valley-clearing-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 124, tileZ: 0 },
+        color: "#91c4bd",
+      },
+      {
+        id: "valley-sharp-rocks",
+        kind: "hazard",
+        tile: { tileX: 82, tileZ: -10 },
+        color: "#da8577",
+        damage: 1,
       },
     ],
   },

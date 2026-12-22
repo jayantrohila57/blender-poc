@@ -150,3 +150,36 @@ export function GameChapterEnding({
     </section>
   )
 }
+
+/** A concise current objective, derived from the same registry that gates completion. */
+export function GameChapterObjective({
+  level,
+  ready,
+}: Readonly<{ level: GameLevelProfile; ready: boolean }>) {
+  const objectives = useGameplayRuntime((s) => s.objectives)
+  const currentLevel = useGameplayPlayerAttributes((s) => s.level)
+  const flags = useGameplayPlayerAttributes((s) => s.grantedRewardIds)
+  const next = objectives.find((entry) => !entry.completed)?.definition
+  if (!ready || !level.objectives || !next) return null
+  const flag = next.requiredFlag
+  const encounter = level.encounters?.find((entry) =>
+    entry.dialogues.some((dialogue) => dialogue.flag === flag)
+  )
+  const dialogue = encounter?.dialogues.find((entry) => entry.flag === flag)
+  const goal =
+    flag && !flags[flag] && dialogue
+      ? currentLevel < dialogue.minimumLevel
+        ? `Explore and collect soul fragments · Level ${currentLevel}/${dialogue.minimumLevel}`
+        : `Find and speak to ${encounter?.name ?? "the guide"}`
+      : next.tile
+        ? `Reach the landmark · ${next.tile.tileX}, ${next.tile.tileZ}`
+        : next.title
+  return (
+    <aside
+      aria-label="Current objective"
+      className="cube-overlay pointer-events-none absolute top-16 left-1/2 z-20 max-w-[calc(100%-2rem)] -translate-x-1/2 px-3 py-2 text-center text-xs text-white/85"
+    >
+      {goal}
+    </aside>
+  )
+}

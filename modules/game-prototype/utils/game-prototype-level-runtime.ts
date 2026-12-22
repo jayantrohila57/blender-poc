@@ -7,6 +7,7 @@ import {
   type GameplayEncounter,
   type GameplayGroundFeature,
   type GameplayLevelResourceDefaults,
+  type GameplayObjectiveDefinition,
   type GameplayPickupDocument,
   type GameplayPickupPlacement,
   gameplayAttributesResetToDefaults,
@@ -18,6 +19,7 @@ import {
   gameplayRegisterWorldHooks,
   gameplaySetLevelResourceDefaults,
   useGameplayPlayerAttributes,
+  useGameplayRuntime,
 } from "@modules/gameplay"
 import {
   type PlayerMovementState,
@@ -59,6 +61,7 @@ type GamePrototypeLevelRules = Readonly<{
   pickups?: readonly GameplayPickupPlacement[]
   groundFeatures?: readonly GameplayGroundFeature[]
   encounters?: readonly GameplayEncounter[]
+  objectives?: readonly GameplayObjectiveDefinition[]
 }>
 
 /** Scope registered content rules to the mounted level session. */
@@ -136,6 +139,25 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     gameplayPickupsReset(profile.pickups, savedPickups)
     gameplayGroundFeaturesReset(profile.groundFeatures)
     gameplayEncountersReset(profile.encounters)
+    // Registry definitions are authoritative even for saves created before a level was finished.
+    if (profile.objectives) {
+      const old = useGameplayRuntime.getState().objectives
+      const flags = useGameplayPlayerAttributes.getState().grantedRewardIds
+      const objectives = profile.objectives.map((definition) => ({
+        definition,
+        completed: old.some(
+          (entry) =>
+            entry.definition.id === definition.id &&
+            entry.completed &&
+            (!definition.requiredFlag || flags[definition.requiredFlag])
+        ),
+      }))
+      useGameplayRuntime.setState({
+        objectives,
+        allObjectivesComplete:
+          objectives.length > 0 && objectives.every((entry) => entry.completed),
+      })
+    }
     unsubscribeGround = gamePrototypeBindGroundTraversal(
       session,
       ground,
@@ -153,19 +175,21 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
         : { kind: "seeded-reset" }
     )
     if (result.ok && profile.flatGround) {
-      gameplayInstallObjectives([
-        {
-          id: profile.flatGround.authored
-            ? "cave-threshold"
-            : "ground-destination",
-          kind: "reach_tile",
-          title: profile.flatGround.authored
-            ? "Reach the Threshold"
-            : "Reach destination",
-          requiredFlag: profile.flatGround.authored?.gate?.requiredFlag,
-          tile: profile.flatGround.destination,
-        },
-      ])
+      gameplayInstallObjectives(
+        profile.objectives ?? [
+          {
+            id: profile.flatGround.authored
+              ? "cave-threshold"
+              : "ground-destination",
+            kind: "reach_tile",
+            title: profile.flatGround.authored
+              ? "Reach the Threshold"
+              : "Reach destination",
+            requiredFlag: profile.flatGround.authored?.gate?.requiredFlag,
+            tile: profile.flatGround.destination,
+          },
+        ]
+      )
       startGround()
     }
     if (!result.ok) playerSetInputBlocked(false)

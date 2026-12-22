@@ -19,7 +19,7 @@ export function gamePrototypeBindGroundTraversal(
   ground: WorldFlatGroundProfile,
   initial: VoxelTileCoord
 ) {
-  worldSyncFlatGroundWindow(session.volume, ground, initial)
+  worldSyncFlatGroundWindow(session.volume, ground, initial, true)
   let previous = initial
   let chunk = worldFlatGroundChunkKey(initial)
   let recovering = true
@@ -36,7 +36,10 @@ export function gamePrototypeBindGroundTraversal(
       chunk = nextChunk
       worldSyncFlatGroundWindow(session.volume, ground, tile)
     }
-    const contact = classifyContact(state, Boolean(ground.authored))
+    const contact = classifyContact(
+      state,
+      Boolean(ground.authored || ground.terrain)
+    )
     if (contact === "flight") worldTrailTrackFlight(previous, tile)
     else if (contact === "recover") {
       recovering = true
@@ -47,12 +50,12 @@ export function gamePrototypeBindGroundTraversal(
   })
 }
 
-function classifyContact(state: PlayerFrame, authored: boolean) {
+function classifyContact(state: PlayerFrame, hasDeepTerrain: boolean) {
   if (state.motion.phase === "jumping") return "flight"
   if (state.motion.phase === "falling")
     return useWorldTrail.getState().flight ? "flight" : "recover"
   if (state.supportTopYMeters === null) return "none"
-  if (authored && state.supportTopYMeters < -0.01) return "recover"
+  if (hasDeepTerrain && state.supportTopYMeters < -0.01) return "recover"
   return "ground"
 }
 
