@@ -4,6 +4,7 @@ import {
   environmentGetBiomeDefinition,
 } from "@modules/environment"
 import {
+  type GameplayLevelResourceDefaults,
   type GameplayPickupDocument,
   type GameplayPickupPlacement,
   gameplayAttributesResetToDefaults,
@@ -44,7 +45,7 @@ type GamePrototypeLevelRules = Readonly<{
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
-  attributes: Readonly<{ hp: number; ep: number; mp: number }>
+  attributes: GameplayLevelResourceDefaults
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
   zones?: readonly WorldZoneDefinition[]

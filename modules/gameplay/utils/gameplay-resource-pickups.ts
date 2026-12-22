@@ -80,8 +80,8 @@ function tryCollect(placement: GameplayPickupPlacement) {
   const state = useGameplayPlayerAttributes.getState()
   const pool = state[placement.item.pool]
   const amount = Math.min(placement.item.amount, pool.max - pool.current)
-  // Don't waste restorative objects on already-full pools.
-  if (state.lifecycle !== "alive" || amount <= 0.01) return
+  // Instant use, including an overflow that restores zero when already full.
+  if (state.lifecycle !== "alive") return
   consumed.add(placement.id)
   restorePool[placement.item.pool](amount, `pickup:${placement.item.id}`)
   useGameplayPickups.setState({

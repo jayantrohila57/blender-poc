@@ -1,5 +1,9 @@
-import type { GameplayPlayerAttributesState } from "@modules/gameplay/gameplay-player-attributes.types"
+import type {
+  GameplayPlayerAttributesState,
+  GameplayResourcePool,
+} from "@modules/gameplay/gameplay-player-attributes.types"
 import {
+  gameplayGetLevelResourceDefaults,
   gameplayPlayerAttributesInitialState,
   useGameplayPlayerAttributes,
 } from "@modules/gameplay/stores/gameplay-player-attributes-store"
@@ -72,7 +76,7 @@ function mergePlayerStateDocument(
 ): GameplayPlayerAttributesState {
   const base = gameplayPlayerAttributesInitialState(sessionGeneration)
   const xpTotal = doc.progression.xpTotal ?? base.xpTotal
-  return {
+  const merged: GameplayPlayerAttributesState = {
     ...base,
     sessionGeneration,
     xpTotal,
@@ -94,6 +98,31 @@ function mergePlayerStateDocument(
     lifecycle: doc.session.lifecycle ?? "alive",
     nextStatusInstanceId:
       doc.session.nextStatusInstanceId ?? base.nextStatusInstanceId,
+  }
+  return rebaseLevelOneResources(merged)
+}
+
+function rebaseLevelOneResources(
+  state: GameplayPlayerAttributesState
+): GameplayPlayerAttributesState {
+  const policy = gameplayGetLevelResourceDefaults()
+  if (state.level !== 1 || !policy?.initial) return state
+  const rebase = (pool: GameplayResourcePool, max: number) => ({
+    max,
+    current:
+      pool.max === max
+        ? Math.min(max, pool.current)
+        : Math.min(
+            max,
+            Math.max(0, (pool.current / Math.max(1, pool.max)) * max)
+          ),
+  })
+  return {
+    ...state,
+    hp: rebase(state.hp, policy.hp),
+    ep: rebase(state.ep, policy.ep),
+    mp: rebase(state.mp, policy.mp),
+    regen: { ...state.regen, ...policy.regen },
   }
 }
 

@@ -27,9 +27,14 @@ export function GamePickupFeedback() {
         className="text-base tabular-nums"
         style={{ color: latest.item.color }}
       >
-        +{Math.round(latest.amount * 10) / 10} {latest.item.pool.toUpperCase()}
+        {latest.amount <= 0.01
+          ? `${latest.item.pool.toUpperCase()} full`
+          : `+${Math.round(latest.amount * 10) / 10} ${latest.item.pool.toUpperCase()}`}
       </strong>
-      <span className="mt-0.5 block">{latest.item.label}</span>
+      <span className="mt-0.5 block">
+        {latest.item.label}
+        {latest.amount <= 0.01 ? " used up" : ""}
+      </span>
     </output>
   )
 }

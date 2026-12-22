@@ -1,5 +1,8 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
-import type { GameplayPickupPlacement } from "@modules/gameplay"
+import type {
+  GameplayLevelResourceDefaults,
+  GameplayPickupPlacement,
+} from "@modules/gameplay"
 import type { PlayerMovementState, PlayerTuning } from "@modules/player"
 import { VOXEL_BLOCK, VOXEL_UNIT, type VoxelBlockId } from "@modules/voxel"
 import type {
@@ -16,7 +19,7 @@ export type GameLevelProfile = Readonly<{
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
-  attributes: Readonly<{ hp: number; ep: number; mp: number }>
+  attributes: GameplayLevelResourceDefaults
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
   zones?: readonly WorldZoneDefinition[]
@@ -40,11 +43,7 @@ export const GAME_LEVEL_REGISTRY = {
     ],
     movements: ["rolling", "jumping"],
     abilities: [],
-    attributes: {
-      hp: player.attributes.hp.max,
-      ep: player.attributes.ep.max,
-      mp: player.attributes.mp.max,
-    },
+    attributes: player.levelOneResources,
     movementOverrides: {
       rollSpeed: 9,
       gravity: 24,

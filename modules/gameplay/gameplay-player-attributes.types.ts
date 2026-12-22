@@ -6,6 +6,15 @@ export type GameplayResourcePool = Readonly<{
   max: number
 }>
 
+/** Level policy sets maximums, optional birth values and regeneration. */
+export type GameplayLevelResourceDefaults = Readonly<{
+  hp: number
+  ep: number
+  mp: number
+  initial?: Readonly<{ hp: number; ep: number; mp: number }>
+  regen?: Partial<GameplayRegenConfig>
+}>
+
 export type GameplaySecondaryProperties = Readonly<{
   movementSpeed: number
   acceleration: number

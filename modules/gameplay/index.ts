@@ -33,6 +33,7 @@ export {
 } from "@modules/gameplay/gameplay-player-attributes.constants"
 export type {
   GameplayAttributeModifier,
+  GameplayLevelResourceDefaults,
   GameplayPlayerAttributesSnapshot,
   GameplayPlayerAttributesState,
   GameplaySecondaryProperties,

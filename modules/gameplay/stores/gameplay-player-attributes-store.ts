@@ -17,6 +17,7 @@ import {
 } from "@modules/gameplay/gameplay-player-attributes.constants"
 import type {
   GameplayElementState,
+  GameplayLevelResourceDefaults,
   GameplayPlayerAttributesState,
 } from "@modules/gameplay/gameplay-player-attributes.types"
 import { create } from "zustand"
@@ -30,13 +31,16 @@ function createDefaultElements(): GameplayElementState {
   ) as GameplayElementState
 }
 
-let resourceDefaults: Readonly<{ hp: number; ep: number; mp: number }> | null =
-  null
+let resourceDefaults: GameplayLevelResourceDefaults | null = null
 
 export function gameplaySetLevelResourceDefaults(
-  resources: typeof resourceDefaults
+  resources: GameplayLevelResourceDefaults | null
 ): void {
   resourceDefaults = resources
+}
+
+export function gameplayGetLevelResourceDefaults() {
+  return resourceDefaults
 }
 
 export function gameplayPlayerAttributesInitialState(
@@ -45,21 +49,36 @@ export function gameplayPlayerAttributesInitialState(
   return {
     sessionGeneration,
     hp: {
-      current: resourceDefaults?.hp ?? GAMEPLAY_HP_DEFAULT_CURRENT,
+      current: Math.min(
+        resourceDefaults?.hp ?? GAMEPLAY_HP_DEFAULT_MAX,
+        resourceDefaults?.initial?.hp ??
+          resourceDefaults?.hp ??
+          GAMEPLAY_HP_DEFAULT_CURRENT
+      ),
       max: resourceDefaults?.hp ?? GAMEPLAY_HP_DEFAULT_MAX,
     },
     ep: {
-      current: resourceDefaults?.ep ?? GAMEPLAY_EP_DEFAULT_CURRENT,
+      current: Math.min(
+        resourceDefaults?.ep ?? GAMEPLAY_EP_DEFAULT_MAX,
+        resourceDefaults?.initial?.ep ??
+          resourceDefaults?.ep ??
+          GAMEPLAY_EP_DEFAULT_CURRENT
+      ),
       max: resourceDefaults?.ep ?? GAMEPLAY_EP_DEFAULT_MAX,
     },
     mp: {
-      current: resourceDefaults?.mp ?? GAMEPLAY_MP_DEFAULT_CURRENT,
+      current: Math.min(
+        resourceDefaults?.mp ?? GAMEPLAY_MP_DEFAULT_MAX,
+        resourceDefaults?.initial?.mp ??
+          resourceDefaults?.mp ??
+          GAMEPLAY_MP_DEFAULT_CURRENT
+      ),
       max: resourceDefaults?.mp ?? GAMEPLAY_MP_DEFAULT_MAX,
     },
     xpTotal: GAMEPLAY_XP_DEFAULT,
     level: GAMEPLAY_LEVEL_DEFAULT,
     soulPoints: GAMEPLAY_SOUL_POINTS_DEFAULT,
-    regen: { ...GAMEPLAY_REGEN_DEFAULT },
+    regen: { ...GAMEPLAY_REGEN_DEFAULT, ...resourceDefaults?.regen },
     propertiesBase: { ...GAMEPLAY_SECONDARY_PROPERTIES_DEFAULT },
     modifiers: [],
     statusEffects: [],

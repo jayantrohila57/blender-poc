@@ -21,6 +21,7 @@ import {
   GAMEPLAY_REGEN_DEFAULT,
   GAMEPLAY_SECONDARY_PROPERTIES_DEFAULT,
   GAMEPLAY_STATUS_EFFECT_BY_ID,
+  type GameplayLevelResourceDefaults,
 } from "@modules/gameplay"
 import {
   PLAYER_MOTION_DEFAULTS,
@@ -55,6 +56,13 @@ export const GAME_CONTENT_REGISTRY = {
   player: {
     movements: PLAYER_MOVEMENT_REGISTRY,
     movementDefaults: PLAYER_MOTION_DEFAULTS,
+    levelOneResources: {
+      hp: 5,
+      ep: 24,
+      mp: 12,
+      initial: { hp: 2, ep: 10, mp: 4 },
+      regen: { hpPerSecond: 0, epPerSecond: 2, mpPerSecond: 0 },
+    } satisfies GameplayLevelResourceDefaults,
     attributes: {
       hp: {
         current: GAMEPLAY_HP_DEFAULT_CURRENT,
