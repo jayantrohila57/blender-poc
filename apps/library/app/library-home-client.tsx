@@ -1,88 +1,83 @@
-"use client"
-
-import {
-  ASSET_CATALOGUE_CATEGORIES,
-  ASSET_CATALOGUE_ENTRIES,
-  type AssetCatalogueCategoryId,
-} from "@assets/catalogue"
-import { ShellPageClient } from "@features/app-shell"
-import { Badge } from "@workspace/ui/components/badge"
-import { Input } from "@workspace/ui/components/input"
+import { ArrowRightIcon, ComponentIcon } from "lucide-react"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { libraryCategories } from "./library-data"
+import { LibraryPageHeader } from "./library-page-header"
+import { LibraryVoxelThumbnail } from "./library-voxel-thumbnail"
 
 export function LibraryHomeClient() {
-  const [query, setQuery] = useState("")
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return ASSET_CATALOGUE_ENTRIES
-    return ASSET_CATALOGUE_ENTRIES.filter(
-      (entry) =>
-        entry.title.toLowerCase().includes(needle) ||
-        entry.id.includes(needle) ||
-        entry.description.toLowerCase().includes(needle) ||
-        (entry.tags?.some((tag) => tag.includes(needle)) ?? false)
-    )
-  }, [query])
-
   return (
-    <ShellPageClient>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 overflow-y-auto p-6">
-        <header className="space-y-2">
-          <p className="text-muted-foreground text-sm">Asset Library</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Catalogue</h1>
-          <p className="text-muted-foreground max-w-2xl text-sm">
-            Visual definitions and UI compositions shared by Game, Lab, and
-            Library. Behaviour remains in modules.
-          </p>
-          <Input
-            className="max-w-md"
-            placeholder="Search assets…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search catalogue"
-          />
-        </header>
-
-        {(Object.keys(ASSET_CATALOGUE_CATEGORIES) as AssetCatalogueCategoryId[])
-          .map((categoryId) => {
-            const meta = ASSET_CATALOGUE_CATEGORIES[categoryId]
-            const entries = filtered.filter(
-              (entry) => entry.category === categoryId
-            )
-            if (entries.length === 0) return null
-            return (
-              <section key={categoryId} className="space-y-3">
-                <div>
-                  <h2 className="text-lg font-medium">{meta.label}</h2>
-                  <p className="text-muted-foreground text-sm">
-                    {meta.description}
-                  </p>
-                </div>
-                <ul className="grid gap-3 md:grid-cols-2">
-                  {entries.map((entry) => (
-                    <li key={entry.id}>
-                      <Link
-                        className="border-border hover:bg-muted/40 block rounded-lg border p-4 transition-colors"
-                        href={`/assets/${encodeURIComponent(entry.id)}`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="font-medium">{entry.title}</p>
-                          <Badge variant="secondary">{entry.category}</Badge>
-                        </div>
-                        <p className="text-muted-foreground mt-1 text-sm">
-                          {entry.description}
-                        </p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })
-          .filter(Boolean)}
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 p-6 sm:p-10">
+      <LibraryPageHeader
+        label="Library"
+        title="Cube Library"
+        description="Explore the visual building blocks and design systems of Cube."
+        actions={
+          <Link
+            className="hover:bg-muted focus-visible:ring-ring inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium focus-visible:ring-2"
+            href="/browse"
+          >
+            Browse all assets <ArrowRightIcon className="size-4" />
+          </Link>
+        }
+      />
+      <div className="flex flex-col gap-12">
+        {libraryCategories.map((category) => (
+          <section
+            key={category.id}
+            className="flex flex-col gap-4 border-t pt-6"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <p className="text-muted-foreground text-xs font-medium">
+                  {category.group === "World" ? "World assets" : category.group}
+                </p>
+                <h2 className="text-lg font-semibold">{category.label}</h2>
+                <p className="text-muted-foreground text-sm">
+                  {category.description}
+                </p>
+              </div>
+              <Link
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
+                href={`/categories/${category.id}`}
+              >
+                View category <ArrowRightIcon className="size-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {category.entries.slice(0, 4).map((entry) => {
+                const swatch = entry.properties?.find(
+                  (property) => property.id === "swatch"
+                )?.defaultValue
+                return (
+                  <Link
+                    key={entry.id}
+                    href={`/assets/${encodeURIComponent(entry.id)}`}
+                    className="hover:bg-muted/40 focus-visible:ring-ring overflow-hidden rounded-lg border focus-visible:ring-2"
+                  >
+                    <div className="bg-muted/40 flex aspect-[16/10] items-center justify-center">
+                      {typeof swatch === "string" ? (
+                        <LibraryVoxelThumbnail
+                          color={swatch}
+                          opacity={Number(
+                            entry.properties?.find(
+                              (property) => property.id === "opacity"
+                            )?.defaultValue ?? 1
+                          )}
+                        />
+                      ) : (
+                        <ComponentIcon className="text-muted-foreground size-7" />
+                      )}
+                    </div>
+                    <p className="truncate border-t px-3 py-2 text-sm font-medium capitalize">
+                      {entry.title}
+                    </p>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        ))}
       </div>
-    </ShellPageClient>
+    </div>
   )
 }
