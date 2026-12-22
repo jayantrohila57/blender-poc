@@ -6,4 +6,4 @@ The existing ground level includes the Awakening Site around the center spawn an
 
 Discovered zone IDs persist in the adventure checkpoint; active zone is derived from the loaded player position. Existing saves can migrate from their visited footprints. Future authored caves, biomes, checkpoints, dialogue triggers and progression can reuse this system without replacing movement or world storage.
 
-On spawn or restore, a single heightless 3×3 laser face scans from the bottom through three levels, with nine independently flickering squares. Only after the scan does the solid player mesh appear. A scoped input lock prevents movement during materialization; physics is unchanged. Reduced-motion preferences suppress the scan.
+On spawn or restore, a single heightless 3×3 full-world-tile laser grid (the center tile plus eight surrounding tiles) scans from the bottom through three levels, with nine independently flickering squares. Only after the scan does the solid player mesh appear. A scoped input lock prevents movement during materialization; physics is unchanged. Reduced-motion preferences suppress the scan.

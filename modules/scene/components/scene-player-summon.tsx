@@ -10,7 +10,7 @@ import {
 } from "@workspace/three"
 import { type RefObject, useLayoutEffect, useRef } from "react"
 
-const SCAN_DURATION_SECONDS = 1.08
+const SCAN_DURATION_SECONDS = 1.35
 const GRID_SIZE = 3
 const squares = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => ({
   id: `scan-cell-${index}`,
@@ -18,7 +18,7 @@ const squares = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => ({
   z: Math.floor(index / GRID_SIZE) - 1,
 }))
 
-/** A single heightless 3×3 laser face scans the three vertical levels.
+/** A single heightless 3×3 full-tile laser grid scans the three vertical levels.
  * The solid mesh appears only after the scan completes; collision never changes. */
 export function ScenePlayerSummon({
   visible,
@@ -33,7 +33,7 @@ export function ScenePlayerSummon({
   const elapsed = useRef(SCAN_DURATION_SECONDS)
   const releaseInput = useRef<(() => void) | null>(null)
   const unit = VOXEL_UNIT.cubeFootprintMeters
-  const cell = unit / GRID_SIZE
+  const cell = VOXEL_UNIT.tileSizeMeters
 
   useLayoutEffect(() => {
     const body = playerMesh.current
@@ -91,11 +91,11 @@ export function ScenePlayerSummon({
             rotation={[-Math.PI / 2, 0, 0]}
             renderOrder={4}
           >
-            <planeGeometry args={[cell * 0.92, cell * 0.92]} />
+            <planeGeometry args={[cell * 0.98, cell * 0.98]} />
             <meshBasicMaterial
-              color="#c8f1eb"
+              color="#8beaff"
               transparent
-              opacity={0.8}
+              opacity={0.2}
               depthWrite={false}
               ref={(material) => {
                 if (material) materials.current[index] = material
@@ -103,6 +103,7 @@ export function ScenePlayerSummon({
             />
           </mesh>
         ))}
+        <ScanLaserGrid cell={cell} />
       </group>
     </group>
   )
@@ -119,6 +120,82 @@ function updateScanFlicker(
     if (!material) continue
     const pulse = Math.sin(elapsed * 52 + i * 1.71 + stage * 1.1)
     material.opacity =
-      (pulse > 0.38 ? 0.28 : 0.85) * (0.65 + 0.35 * Math.sin(Math.PI * within))
+      (pulse > 0.38 ? 0.07 : 0.24) * (0.65 + 0.35 * Math.sin(Math.PI * within))
   }
+}
+
+const boundaries = Array.from({ length: GRID_SIZE + 1 }, (_, index) => ({
+  id: `laser-line-${index}`,
+  offset: index - GRID_SIZE / 2,
+  outer: index === 0 || index === GRID_SIZE,
+}))
+
+/** Bright lines and a wider translucent halo remain on the single flat scan plane. */
+function ScanLaserGrid({ cell }: Readonly<{ cell: number }>) {
+  const span = cell * GRID_SIZE
+  return (
+    <>
+      {boundaries.map((line) => (
+        <group key={line.id}>
+          <LaserLine
+            length={span}
+            width={cell * (line.outer ? 0.035 : 0.018)}
+            x={line.offset * cell}
+            z={0}
+            alongZ
+          />
+          <LaserLine
+            length={span}
+            width={cell * (line.outer ? 0.035 : 0.018)}
+            x={0}
+            z={line.offset * cell}
+            alongZ={false}
+          />
+        </group>
+      ))}
+    </>
+  )
+}
+
+function LaserLine({
+  length,
+  width,
+  x,
+  z,
+  alongZ,
+}: Readonly<{
+  length: number
+  width: number
+  x: number
+  z: number
+  alongZ: boolean
+}>) {
+  return (
+    <group position={[x, 0.002, z]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+        <planeGeometry
+          args={alongZ ? [width * 3, length] : [length, width * 3]}
+        />
+        <meshBasicMaterial
+          color="#54d9ff"
+          transparent
+          opacity={0.18}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.001, 0]}
+        renderOrder={6}
+      >
+        <planeGeometry args={alongZ ? [width, length] : [length, width]} />
+        <meshBasicMaterial
+          color="#c5f8ff"
+          transparent
+          opacity={0.95}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  )
 }
