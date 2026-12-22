@@ -54,7 +54,12 @@ export type PlayerAir = {
   coyote: number
   direction: PlayerInputDirection | null
   remaining: number
-  segment: { target: PlayerTilePosition; tick: number; ticks: number } | null
+  segment: {
+    target: PlayerTilePosition
+    tick: number
+    ticks: number
+    orientation: PlayerOrientationQuaternion
+  } | null
 }
 
 export type PlayerMotion =

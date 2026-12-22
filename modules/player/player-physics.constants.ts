@@ -4,6 +4,9 @@ import { VOXEL_BOUNDARY_PHYSICS, VOXEL_CUBE_BODY } from "@modules/voxel"
 
 export const PLAYER_SWIM_ENTER_FRACTION = 0.35
 
+/** Two quarter-turns per airborne tile, one revolution for a two-tile leap. */
+export const PLAYER_AIR_QUARTER_TURNS_PER_TILE = 2
+
 export const PLAYER_DRY: PlayerImmersion = {
   fraction: 0,
   surfaceY: null,

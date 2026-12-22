@@ -1,14 +1,17 @@
 import type { PlayerAir, PlayerFrame } from "@modules/player/player.types"
 import {
+  PLAYER_AIR_QUARTER_TURNS_PER_TILE,
   PLAYER_PHYSICS,
   type PlayerTuning,
 } from "@modules/player/player-physics.constants"
 import { playerAwaitSpawn } from "@modules/player/stores/player-store"
+import { playerComputeCubeTurnOrientation } from "@modules/player/utils/player-compute-cube-roll-transform"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import { playerIsometricCardinalToTileDelta } from "@modules/player/utils/player-isometric-cardinal-to-tile-delta"
 import { playerRecordLandingDiagnostic } from "@modules/player/utils/player-landing-diagnostics"
 import {
   VOXEL_CUBE_BODY,
+  VOXEL_UNIT,
   voxelAddTileDelta,
   voxelLerpWorldBetweenTiles,
   voxelTileToWorldPosition,
@@ -73,8 +76,8 @@ function height(y: number, vy: number, g: number, t: number) {
   return y + t * (vy - (g * t) / 2)
 }
 
-// A translating full-width cube overlaps both columns for the entire open
-// edge. Check the exact ballistic extrema before committing to that edge.
+// Rotating in the air expands the bounding box. Test every overlapped
+// column at physics ticks and half ticks, rather than assuming axis-aligned clearance.
 function edgeCollision(
   world: WorldVoxelRollValidationContext,
   frame: PlayerFrame,
@@ -82,19 +85,33 @@ function edgeCollision(
   segment: NonNullable<PlayerAir["segment"]>
 ): "wall" | "ceiling" | null {
   const { gravity } = air.tuning
-  const seconds = (segment.ticks - segment.tick) * dt
-  const y = frame.position.y
-  const bottom = Math.min(y, height(y, air.vy, gravity, seconds)) - half
-  const top =
-    height(
-      y,
-      air.vy,
-      gravity,
-      Math.max(0, Math.min(seconds, air.vy / gravity))
-    ) + half
-  for (const tile of [frame.tilePosition, segment.target]) {
-    const ceiling = worldQueryTileCeilingYMeters(world, tile, bottom)
-    if (ceiling < top) return ceiling < y + half ? "wall" : "ceiling"
+  const size = VOXEL_UNIT.cubeFootprintMeters
+  const dx = segment.target.tileX - frame.tilePosition.tileX
+  const dz = segment.target.tileZ - frame.tilePosition.tileZ
+  for (let tick = segment.tick; tick <= segment.ticks; tick += 0.5) {
+    const time = (tick - segment.tick) * dt
+    const progress = tick / segment.ticks
+    const angle = (progress * PLAYER_AIR_QUARTER_TURNS_PER_TILE * Math.PI) / 2
+    const extent =
+      half * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)))
+    const centerY = height(frame.position.y, air.vy, gravity, time)
+    const center = progress * size
+    const first = Math.floor((center - extent + half + 1e-8) / size)
+    const last = Math.floor((center + extent + half - 1e-8) / size)
+    for (let offset = first; offset <= last; offset++) {
+      const tile = {
+        tileX: frame.tilePosition.tileX + dx * offset,
+        tileZ: frame.tilePosition.tileZ + dz * offset,
+      }
+      if (!worldTileIsInsidePlayableBounds(tile)) return "wall"
+      const ceiling = worldQueryTileCeilingYMeters(
+        world,
+        tile,
+        centerY - extent + 1e-8
+      )
+      if (ceiling < centerY + extent - 1e-8)
+        return ceiling < frame.position.y + half ? "wall" : "ceiling"
+    }
   }
   return null
 }
@@ -119,9 +136,16 @@ function planEdge(
   const { tuning } = air
   const ticks = Math.max(
     1,
-    Math.ceil(launchSpeed(tuning) / (tuning.gravity * tuning.jumpTiles * dt))
+    Math.floor(
+      (2 * launchSpeed(tuning)) / (tuning.gravity * tuning.jumpTiles * dt)
+    )
   )
-  const segment = { target, tick: 0, ticks }
+  const segment = {
+    target,
+    tick: 0,
+    ticks,
+    orientation: frame.orientationQuaternion,
+  }
   const collision = edgeCollision(world, frame, air, segment)
   if (collision) return { ...frame, collision }
   return { ...frame, collision: null, motion: { ...air, segment } }
@@ -138,15 +162,24 @@ function advanceEdge(
   const position = voxelLerpWorldBetweenTiles(
     frame.tilePosition,
     segment.target,
-    tick / segment.ticks
+    (tick / segment.ticks) * PLAYER_AIR_QUARTER_TURNS_PER_TILE
   )
   position.y = height(frame.position.y, air.vy, air.tuning.gravity, dt)
   const vy = air.vy - air.tuning.gravity * dt
   const tilePosition = done ? segment.target : frame.tilePosition
+  const orientationQuaternion = playerComputeCubeTurnOrientation(
+    segment.orientation,
+    {
+      tileX: segment.target.tileX - frame.tilePosition.tileX,
+      tileZ: segment.target.tileZ - frame.tilePosition.tileZ,
+    },
+    tick / segment.ticks
+  )
   return {
     ...frame,
     position,
     tilePosition,
+    orientationQuaternion,
     supportTopYMeters: worldQueryTileSupportTopYMeters(
       world,
       tilePosition,
@@ -245,6 +278,7 @@ export function playerAdvanceAir(
       {
         ...frame,
         position: { ...origin, y: frame.position.y },
+        orientationQuaternion: air.segment.orientation,
         collision: "world edit",
       },
       { ...air, segment: null, direction: null }

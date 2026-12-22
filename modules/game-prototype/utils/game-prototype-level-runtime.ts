@@ -15,7 +15,6 @@ import {
   type PlayerTuning,
   playerSetInputBlocked,
   playerSetLevelMovementPolicy,
-  usePlayerStore,
 } from "@modules/player"
 import type { VoxelBlockId, VoxelTileCoord } from "@modules/voxel"
 import {
@@ -25,15 +24,14 @@ import {
   worldAttemptAtomicSessionReplacement,
   worldBuildFlatGround,
   worldDetachGameSession,
-  worldFlatGroundChunkKey,
   worldIsSessionGameplayBlocked,
   worldPeekGameSession,
   worldSetLevelBlockPolicy,
   worldSubscribeSessionLifecycle,
-  worldSyncFlatGroundWindow,
-  worldTrailRecord,
   worldTrailReset,
 } from "@modules/world"
+
+import { gamePrototypeBindGroundTraversal } from "./game-prototype-ground-traversal"
 
 type GamePrototypeLevelRules = Readonly<{
   biome: EnvironmentBiomeId
@@ -76,31 +74,11 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     unsubscribeGround?.()
     const initial = center ?? ground.spawn
     worldTrailReset(ground.spawn, savedTrail)
-    worldSyncFlatGroundWindow(session.volume, ground, initial)
-    let previous = initial
-    let chunk = worldFlatGroundChunkKey(initial)
-    unsubscribeGround = usePlayerStore.subscribe((state) => {
-      if (
-        worldPeekGameSession() !== session ||
-        state.motion.phase === "respawning" ||
-        state.supportTopYMeters === null
-      )
-        return
-      const tile = state.tilePosition
-      if (tile.tileX === previous.tileX && tile.tileZ === previous.tileZ) return
-      if (
-        Math.abs(tile.tileX - previous.tileX) +
-          Math.abs(tile.tileZ - previous.tileZ) ===
-        1
-      )
-        worldTrailRecord(previous, tile)
-      previous = tile
-      const next = worldFlatGroundChunkKey(tile)
-      if (chunk !== next) {
-        chunk = next
-        worldSyncFlatGroundWindow(session.volume, ground, tile)
-      }
-    })
+    unsubscribeGround = gamePrototypeBindGroundTraversal(
+      session,
+      ground,
+      initial
+    )
   }
   function reset() {
     stopGround()

@@ -143,7 +143,10 @@ export function PlayerTouchDirectionalPad({
           direction="jump"
           controlSizeClassName={cn(
             controlSizeClassName,
-            "pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] touch-none rounded-full",
+            "pointer-events-auto absolute touch-none rounded-full",
+            gameAppearance
+              ? "bottom-[max(4.5rem,env(safe-area-inset-bottom))]"
+              : "bottom-[max(1rem,env(safe-area-inset-bottom))]",
             preferences.touchPad.position === "right" ? "left-4" : "right-4"
           )}
         />

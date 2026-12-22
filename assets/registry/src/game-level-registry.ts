@@ -31,7 +31,7 @@ export const GAME_LEVEL_REGISTRY = {
       VOXEL_BLOCK.BEDROCK,
       VOXEL_BLOCK.SAND,
     ],
-    movements: ["rolling"],
+    movements: ["rolling", "jumping"],
     abilities: [],
     attributes: {
       hp: player.attributes.hp.max,

@@ -126,6 +126,20 @@ function validObjective(value: unknown): boolean {
     ? integer(d.collectTarget, 1)
     : (d.kind === "reach_tile" || d.kind === "visit_checkpoint") && tile(d.tile)
 }
+function validFlights(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.length <= 1_000_000 &&
+      value.every(
+        (flight) =>
+          Array.isArray(flight) &&
+          flight.length >= 1 &&
+          flight.length <= 256 &&
+          flight.every(tile)
+      ))
+  )
+}
 function validTrail(value: unknown): boolean {
   return (
     value === undefined ||
@@ -133,7 +147,8 @@ function validTrail(value: unknown): boolean {
       numeric(value.distanceMeters, 0, Number.MAX_SAFE_INTEGER) &&
       Array.isArray(value.visited) &&
       value.visited.length <= 4_000_000 &&
-      value.visited.every(tile))
+      value.visited.every(tile) &&
+      validFlights(value.jumps))
   )
 }
 function validPose(value: unknown): boolean {

@@ -33,7 +33,12 @@ export function gameplayObservePlayerFrame(
 
   if (gameplayObserveMotionTransitions(motion)) return
 
-  if (tileChanged(lastTile, tilePosition)) {
+  // Airborne column crossings are not floor contact: defer hazards, checkpoints and objectives until landing.
+  if (
+    motion.phase !== "jumping" &&
+    motion.phase !== "falling" &&
+    tileChanged(lastTile, tilePosition)
+  ) {
     gameplayObserveTileEnter(session, world, lastTile, tilePosition)
     lastTile = { ...tilePosition }
   }

@@ -6,4 +6,6 @@ The world is flat stone, generated deterministically in 16×16 chunks around the
 
 Visited tiles leave non-colliding footprints on the ground. The sparse exploration record and cumulative traveled distance are saved in IndexedDB alongside player position and world state. The local, region and full overview maps show the player, start, destination, and discovered trail, and report distance remaining. The cave narrative is deferred until this traversal loop works.
 
-The movement pad is always visible in this test, including desktop. It uses the existing device-neutral touch/keyboard controller; jump is disabled for this ground-only milestone.
+The movement pad is always visible in this test, including desktop. It uses the existing device-neutral touch/keyboard controller; jump is available with Space or the on-screen jump button. A stationary or directional jump is recorded only after landing. Airborne columns are shown as dashed map segments, not ground footprints; horizontal flight distance and jump history survive saves.
+
+Directional jumps distribute two quarter turns per airborne tile over ballistic flight time: one full revolution per two-tile leap. Buffered jumps carry the preceding roll heading when no new direction is held; the body tumbles in the air and snaps to a valid cube orientation on landing.

@@ -1,5 +1,8 @@
 import type { PlayerMotion } from "@modules/player/player.types"
-import { usePlayerTuning } from "@modules/player/stores/player-store"
+import {
+  usePlayerStore,
+  usePlayerTuning,
+} from "@modules/player/stores/player-store"
 import { playerInputDeviceNoteGameplayInput } from "@modules/player/utils/player-input-device"
 import {
   playerIsGameplayInputBlockedFromDocument,
@@ -157,10 +160,15 @@ export function playerPress(
   if (held.has(key)) return
   held.set(key, { action, source })
   if (action === "jump") {
+    const motion = usePlayerStore.getState().motion
+    const rollingHeading =
+      motion.phase === "rolling" || motion.phase === "climbing"
+        ? { action: motion.direction, source }
+        : null
     jump = {
       source,
       seconds: usePlayerTuning.getState().jumpBufferMs / 1000,
-      heading: snapshot.heading,
+      heading: snapshot.heading ?? rollingHeading,
     }
   } else {
     directionalInputPending.submit(action, source)

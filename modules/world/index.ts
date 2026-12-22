@@ -89,9 +89,12 @@ export {
 export {
   useWorldTrail,
   type WorldTrailDocument,
+  worldTrailCancelFlight,
+  worldTrailFinishFlight,
   worldTrailRecord,
   worldTrailReset,
   worldTrailSnapshot,
+  worldTrailTrackFlight,
 } from "@modules/world/utils/world-trail"
 export { worldValidateSessionDocument } from "@modules/world/utils/world-validate-session-document"
 export { worldValidatePlayerSpawnClearance } from "@modules/world/utils/world-validate-spawn-clearance"

@@ -19,6 +19,8 @@ function ExplorationMap({
 }: Readonly<{ ground: WorldFlatGroundProfile; view: MapView }>) {
   const tile = usePlayerStore((s) => s.tilePosition)
   const visited = useWorldTrail((s) => s.visited)
+  const jumps = useWorldTrail((s) => s.jumps)
+  const flight = useWorldTrail((s) => s.flight)
   const { bounds, spawn, destination } = ground
   const minX = Math.min(spawn.tileX, destination.tileX, tile.tileX)
   const maxX = Math.max(spawn.tileX, destination.tileX, tile.tileX)
@@ -55,6 +57,20 @@ function ExplorationMap({
         .join(""),
     [visited, x, z, span]
   )
+  const jumpPath = useMemo(
+    () =>
+      [...jumps, ...(flight ? [flight] : [])]
+        .map((jump) =>
+          jump
+            .map(
+              (p, index) =>
+                `${index ? "L" : "M"}${p.tileX + 0.5} ${p.tileZ + 0.5}`
+            )
+            .join(" ")
+        )
+        .join(" "),
+    [jumps, flight]
+  )
   const inView = (p: typeof tile) =>
     p.tileX >= x && p.tileX < x + span && p.tileZ >= z && p.tileZ < z + span
   return (
@@ -77,6 +93,15 @@ function ExplorationMap({
         fill="#cfc29a"
         stroke="#cfc29a"
         strokeWidth={Math.max(0.1, span / 350)}
+      />
+      <path
+        d={jumpPath}
+        data-explore-jump-path
+        fill="none"
+        stroke="#a9d4eb"
+        strokeWidth={Math.max(0.23, span / 350)}
+        strokeDasharray={`${Math.max(0.3, span / 320)} ${Math.max(0.22, span / 400)}`}
+        strokeLinecap="round"
       />
       {[
         { ...spawn, id: "start", color: "#8cc9b4" },
@@ -108,6 +133,7 @@ export function MapExplorationOverlay({
   const tile = usePlayerStore((s) => s.tilePosition)
   const distance = useWorldTrail((s) => s.distanceMeters)
   const count = useWorldTrail((s) => s.visited.length)
+  const jumpCount = useWorldTrail((s) => s.jumps.length)
   const complete = useGameplayRuntime((s) => s.allObjectivesComplete)
   const remaining =
     Math.hypot(
@@ -146,6 +172,7 @@ export function MapExplorationOverlay({
             <span>● You</span>
             <span className="text-[#8cc9b4]">● Start</span>
             <span className="text-[#f0ce83]">● End</span>
+            <span className="text-[#a9d4eb]">┄ Jump</span>
           </div>
         </>
       )}
@@ -167,6 +194,10 @@ export function MapExplorationOverlay({
         <div className="flex justify-between gap-2">
           <dt>Explored tiles</dt>
           <dd data-explore-count>{count}</dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt>Jumps</dt>
+          <dd data-explore-jumps>{jumpCount}</dd>
         </div>
       </dl>
       <p className="mt-2 rounded bg-white/5 p-1.5 text-[10px]" role="status">
