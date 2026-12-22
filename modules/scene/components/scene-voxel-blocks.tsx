@@ -9,6 +9,7 @@ import {
   sceneCreateVoxelGeometry,
   sceneCreateVoxelMaterial,
 } from "@modules/scene/utils/scene-voxel-rendering"
+import { sceneCreateVoxelSurface } from "@modules/scene/utils/scene-voxel-surface"
 import type { MeshLambertMaterial } from "@workspace/three"
 import { memo, useEffect, useMemo } from "react"
 
@@ -40,11 +41,17 @@ const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
 function SceneVoxelMaterialGroup({
   batch,
 }: Readonly<{ batch: SceneChunkMaterialGroup }>) {
-  const { color, opacity } = batch.appearance
-  const material = useMemo(
-    () => sceneCreateVoxelMaterial(color, opacity),
-    [color, opacity]
+  const { color, opacity, materialId } = batch.appearance
+  const surface = useMemo(
+    () => sceneCreateVoxelSurface(materialId),
+    [materialId]
   )
+  useEffect(() => () => surface?.dispose(), [surface])
+  const material = useMemo(() => {
+    const material = sceneCreateVoxelMaterial(color, opacity)
+    material.map = surface
+    return material
+  }, [color, opacity, surface])
   useEffect(() => () => material.dispose(), [material])
 
   return (

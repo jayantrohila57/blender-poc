@@ -21,6 +21,11 @@ export {
   environmentGetBiomeDefinition,
 } from "@modules/environment/environment-biome-registry"
 export { ENVIRONMENT_DAYTIME_DEFAULT } from "@modules/environment/environment-daytime-default.constants"
+export {
+  ENVIRONMENT_DECORATION_REGISTRY,
+  type EnvironmentDecorationKind,
+  type EnvironmentDecorationPlacement,
+} from "@modules/environment/environment-decoration-registry"
 export { ENVIRONMENT_GAME_CSS_VAR } from "@modules/environment/environment-game-css.constants"
 export type {
   EnvironmentLightingConfiguration,
@@ -61,6 +66,11 @@ export {
   environmentGenerateVolumeIncremental,
   environmentGenerateVolumeSync,
 } from "@modules/environment/utils/environment-generate-volume"
+export {
+  environmentGetLevelAtmosphere,
+  environmentSetLevelBiome,
+  useEnvironmentLevelBiome,
+} from "@modules/environment/utils/environment-level-atmosphere"
 export {
   type EnvironmentLoadSessionResult,
   environmentLoadSessionAsync,

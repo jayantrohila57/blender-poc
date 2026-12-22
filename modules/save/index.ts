@@ -3,6 +3,7 @@ export type {
   GameSaveSummary,
   LoadedGameSave,
 } from "./game-save.types"
+export { gameRefreshAuthoredCheckpoint } from "./game-save-authored-migration"
 export {
   gameAcquireSaveLock,
   gameCreateSave,

@@ -1,64 +1,36 @@
-# Awakening Cave — map proposal
+# Awakening Cave — expanded playable chapter
 
-Status: first playable implementation available at `/game/levels/awakening-cave`; new adventures begin in this cave. The flat ground exploration level remains a separate mechanical test.
+The opening cave is a **211 × 241 m** authored cavern occupying the central part of the 2 km world coordinate envelope. Its 14 irregular pockets, winding tunnels and natural strata replace the previous rectilinear chambers. The cave is a cutaway isometric environment: no outdoor sky, no time limit, no mandatory route.
 
-## Scale and restrictions
-
-- Whole world coordinate space: 2,000 × 2,000 m, one-meter tiles.
-- First cave footprint: approximately 100 × 80 m (x -50…49, z -40…39). Allocate only its actual chambers, passages, and walls.
-- Center spawn at (0, 0), using the existing 3×3 summoning platform and laser scan.
-- No visible exterior, no countdown, no forced path. Use a cutaway roof and irregular rock walls to preserve isometric readability.
-- Map begins undiscovered except Awakening Site; reveal named areas and visited tiles through actual exploration.
-
-## Topology (north is negative z)
-
-```text
-                        ECHO CHAMBER
-                   (−24, −20) · 30 XP
-                   /                 \
-             FISSURE                 resolve passage
-           (−14, −9)                   /
-              /                 RESOLVE CHAMBER
-             /                     (+20, −21) · 35 XP
-            /                     /          \
- AWAKENING SITE —— INNER HALL ———/        GOD'S SHRINE —— THRESHOLD
-      (0, 0)          (+14, 0)             (+33, 0)       (+45, 0)
-            \                             /
-             \                           /
-               SILENT RESERVOIR —— south passage
-                 (−5, +22) · 35 XP
-```
-
-Coordinates indicate proposed centers, not hard geometry. Shape chambers organically inside their approximate envelopes, with rounded/chamfered voxel corners, varying widths, and safe visible turns.
-
-| Zone | Approximate envelope | Job in the chapter |
+| Area | Natural features | Gameplay |
 |---|---|---|
-| Awakening Site | x −7…7, z −6…6 | Summoning, divine introduction, safe movement practice |
-| Echo Chamber | x −36…−15, z −30…−12 | First fragment; navigate uneven passage and learn trail |
-| Fissure | x −19…−8, z −15…−5 | Short jump route, longer walkable bypass |
-| Inner Hall | x +8…+20, z −6…6 | Main junction and orientation landmark |
-| Silent Reservoir | x −16…+6, z +14…+33 | Second fragment; dry ledges first, water behavior later |
-| Resolve Chamber | x +10…+29, z −31…−12 | Third fragment; navigate stone pillars |
-| God's Shrine | x +27…+39, z −7…7 | Level 2 divine reconnect and checkpoint |
-| Threshold | x +40…+49, z −4…4 | Sealed passage and light, no exterior map |
+| The Awakening | Slate rock, scattered gravel, summon pad | Intro, resource shards, nearby save spring |
+| Broken Ravine | Jagged rock and a 12 m fissure | Safe detour around the split, optional jump |
+| Crystal Hollow | Broad mineral deposits, glassy formations, luminous voxel crystals | 30 XP at (-98,-55) |
+| Stone Labyrinth | Branching, winding rock passages | Explore connections and orientation |
+| Ancient Fault | Fossil traces, loose rocks, varied stone columns | 35 XP at (10,-81), hazard nearby |
+| Underground Lake | Deep water, mud, moss, fungi and shoreline save springs | 35 XP at (-53,68), explore safe banks |
+| Limestone Grotto | Calcite/flowstone and natural rocky pillars | Alternate return route |
+| Divine Shrine | God's encounter and a save spring | Level 2 revelation, unlock the exit |
+| The Exit | Sealed rock gate at x=40, destination (45,0) | Chapter I completion; Step outside into First Valley |
 
-Connections should be at least 3 tiles wide in normal passages; give obstacles a playable bypass. The top and bottom branches both reconnect to the shrine. The inner hall creates a shorter orientation route, not a mandatory sequence. At least one complete route to every fragment should require only ordinary rolling and jumping.
+The three fragments total 100 XP and can be found in any order. Existing resources, abilities, pickup IDs and dialogue flags are preserved; the relocated fragment IDs remain stable. Older cave saves migrate to the updated geometry and retain the character and valid trail/checkpoint positions. Rediscover changed geography rather than automatically revealing new terrain.
 
-## Progression and discovery
+## Natural checkpoint springs
 
-- God grants basic movement, stats and an incomplete explanation at awakening.
-- The three soul fragments grant 30 + 35 + 35 XP in **any order**. No repeated XP from revisiting the same fragment.
-- At 100 cumulative XP, Level 2 restores the divine connection. The shrine interaction gives the next narrative fragment; the threshold becomes available.
-- On arrival at the threshold, stop Chapter 1 without revealing the next region.
+Save points are clusters of **3, 6, or 8 flush square water cells** (compact, pool and wide footprint templates). Each cell overlays real solid floor, representing a shallow water surface, not a deep non-solid water voxel. Rolling onto any registered water cell or landing on it after a jump records the center safe tile, shows a ripple/glint and updates the map marker. Approaching or flying over without contact does not activate it. Deep water remains a terrain hazard. The spawn summon pad remains separate. IndexedDB saves the checkpoint via the existing milestone event.
 
-## Implementation and verification order
+## Ground and performance
 
-1. **Geometry only:** sparse walkable cave, real stone walls, connected paths, summoning platform, safe start and exit tile. Keep the flat test unchanged.
-2. **Navigation verification:** map discovery, persistent trail, zone entry/exit, two independent routes, jumps across the fissure, checkpoint restore.
-3. **Narrative and pickups:** god encounter, proximity-based dialogue, soul fragments and level-triggered second contact.
-4. **Threshold and polish:** accessible gate, lighting and sound, chapter-end transition. No outside world art until the cave itself works.
+Every in-bounds cave column has a physical support surface. Normal ground is at y=0; the deepest bedrock floor is at y=-12. Pools, fissures and any accessible lower ground end in actual terrain, so a fall is resolved by physical impact and existing height-based damage (3 m threshold), not an endless void. Respawn uses the current save spring; failed underwater landings are excluded from the exploration trail.
 
-Do not add extra systems, enemies, or procedural terrain while this opening is being tested. Preserve the existing movement and save modules; registry data should own zone IDs, locations, rewards, and dialogue.
-## Death presentation
+The authored geometry is stored once in sparse chunks. A 3×3 horizontal chunk window is active around the player, retaining spawn and the active checkpoint. Unloaded authored chunks remain serialized and are reactivated deterministically. With the new deep foundation there are 68,566 stored voxels, only 3,004 active at spawn; all 50,851 horizontal columns have support. The cave uses a local moving lantern, lower render pixel ratio, material-specific rock/mineral textures, and no giant rectangular zone outlines. The 490 registered nature-placement candidates are filtered to walkable local ground, excluded from checkpoints, encounters and pickups, and rendered in two instanced batches (regular and glowing). Large rock and crystal structures remain physical voxel terrain.
 
-At zero HP the cube turns warm red, and a red laser grid erases its volume from top to bottom. After the roughly 1.85-second sequence, the existing blue scanner rematerializes it at the last checkpoint. Input stays locked during the transition; XP and collected items are preserved. Reduced motion skips the scan.
+## Verification
+
+- Full enlarged cave playthrough: all three fragments, Level 2, 729 m traveled, 8/9 areas discovered; the exit stopped the player at x=39 before the revelation and became reachable after it. Chapter I completion appeared.
+- Static connectivity test confirmed every fragment and the shrine reachable from the spawn and no walkable route to the sealed exit. Opening the gate created a route.
+- Stream regression verified retained far checkpoint support, gate edits while unloaded, complete world serialization and restored chunks.
+- Static foundation test: zero bottomless columns. Live drop into the lake resolved a real impact, HP dropped to zero and the cube recovered at its previous checkpoint without adding a footprint or distance.
+- Square springs: jump landing activated a 3-cell spring from its non-center tile, continuous rolling activated a second spring, and the new checkpoint marker/rest position survived IndexedDB reload in a separate QA adventure.
+- Local material and nature props rendered in Crystal Hollow and the awakening area; all workspace typechecks and 648-file Biome check passed.

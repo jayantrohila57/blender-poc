@@ -72,6 +72,7 @@ export {
 export {
   type GameplayGroundFeature,
   gameplayGroundFeaturesReset,
+  gameplayGroundFeatureTiles,
   useGameplayGroundFeatures,
 } from "@modules/gameplay/utils/gameplay-ground-features"
 export {

@@ -3,17 +3,24 @@
 import type { GameLevelProfile } from "@assets/registry"
 import { gamePrototypeMountLevel } from "@modules/game-prototype"
 import { resourcesRuntimeReset } from "@modules/resources"
-import { type GameSaveSnapshot, gameRestoreCheckpoint } from "@modules/save"
+import {
+  type GameSaveSnapshot,
+  gameRefreshAuthoredCheckpoint,
+  gameRestoreCheckpoint,
+} from "@modules/save"
+import type { WorldFlatGroundProfile } from "@modules/world"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 type Mounted = ReturnType<typeof gamePrototypeMountLevel>
 type StartResult = { ready: boolean; message: string }
 function startSession(
   session: Mounted,
-  snapshot?: GameSaveSnapshot | null
+  snapshot?: GameSaveSnapshot | null,
+  ground?: WorldFlatGroundProfile
 ): StartResult {
   if (snapshot) {
     session.stopGround()
+    snapshot = gameRefreshAuthoredCheckpoint(snapshot, ground)
     gameRestoreCheckpoint(snapshot)
     session.startGround(
       snapshot.pose.tile,
@@ -33,13 +40,14 @@ export function useGameWorldSession(
   level: GameLevelProfile | undefined,
   snapshot: GameSaveSnapshot | null | undefined
 ) {
+  const ground = level?.flatGround
   const mounted = useRef<Mounted | null>(null)
   const [ready, setReady] = useState(false)
   const [status, setStatus] = useState("Loading level…")
   const start = useCallback(
     (session: Mounted, saved?: GameSaveSnapshot | null) => {
       try {
-        const result = startSession(session, saved)
+        const result = startSession(session, saved, ground)
         setReady(result.ready)
         setStatus(result.message)
         return result
@@ -50,7 +58,7 @@ export function useGameWorldSession(
         return { ready: false, message }
       }
     },
-    []
+    [ground]
   )
   useEffect(() => {
     if (!level) return

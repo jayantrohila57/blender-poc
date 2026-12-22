@@ -1,4 +1,7 @@
-import type { EnvironmentBiomeId } from "@modules/environment"
+import type {
+  EnvironmentBiomeId,
+  EnvironmentDecorationPlacement,
+} from "@modules/environment"
 import type {
   GameplayEncounter,
   GameplayGroundFeature,
@@ -13,6 +16,7 @@ import type {
   WorldZoneDefinition,
 } from "@modules/world"
 import {
+  AWAKENING_CAVE_DECORATIONS,
   AWAKENING_CAVE_GROUND,
   AWAKENING_CAVE_ZONES,
 } from "./game-cave-registry"
@@ -37,6 +41,7 @@ export type GameLevelProfile = Readonly<{
     nextLabel?: string
   }>
   biome: EnvironmentBiomeId
+  decorations?: readonly EnvironmentDecorationPlacement[]
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
@@ -193,6 +198,11 @@ export const GAME_LEVEL_REGISTRY = {
       VOXEL_BLOCK.BEDROCK,
       VOXEL_BLOCK.SAND,
       VOXEL_BLOCK.PLATFORM,
+      VOXEL_BLOCK.DIRT,
+      VOXEL_BLOCK.MUD,
+      VOXEL_BLOCK.GRASS,
+      VOXEL_BLOCK.WATER,
+      VOXEL_BLOCK.GLASS,
     ],
     movements: ["rolling", "jumping"],
     abilities: [],
@@ -205,6 +215,7 @@ export const GAME_LEVEL_REGISTRY = {
       allowDrops: true,
     },
     flatGround: AWAKENING_CAVE_GROUND,
+    decorations: AWAKENING_CAVE_DECORATIONS,
     zones: AWAKENING_CAVE_ZONES,
     pickups: [
       {
@@ -225,25 +236,26 @@ export const GAME_LEVEL_REGISTRY = {
       {
         id: "cave-echo",
         item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
-        tile: { tileX: -24, tileZ: -20 },
+        tile: { tileX: -98, tileZ: -55 },
       },
       {
         id: "cave-reservoir",
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
-        tile: { tileX: -5, tileZ: 22 },
+        tile: { tileX: -53, tileZ: 68 },
       },
       {
         id: "cave-resolve",
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
-        tile: { tileX: 20, tileZ: -21 },
+        tile: { tileX: 10, tileZ: -81 },
       },
     ],
     groundFeatures: [
       {
         id: "cave-awakening-checkpoint",
         kind: "checkpoint",
-        tile: { tileX: 0, tileZ: 0 },
+        tile: { tileX: 0, tileZ: 4 },
         color: "#91c4bd",
+        springShape: "compact",
       },
       {
         id: "cave-hall-checkpoint",
@@ -258,9 +270,48 @@ export const GAME_LEVEL_REGISTRY = {
         color: "#91c4bd",
       },
       {
+        id: "cave-ravine-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: -75, tileZ: -25 },
+        color: "#91c4bd",
+      },
+      {
+        id: "cave-lake-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: -43, tileZ: 27 },
+        color: "#91c4bd",
+      },
+      {
+        id: "cave-fault-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 15, tileZ: -38 },
+        color: "#91c4bd",
+      },
+      {
+        id: "cave-crystal-spring",
+        kind: "checkpoint",
+        tile: { tileX: -98, tileZ: -53 },
+        color: "#98dceb",
+        springShape: "wide",
+      },
+      {
+        id: "cave-bank-spring",
+        kind: "checkpoint",
+        tile: { tileX: -54, tileZ: 47 },
+        color: "#98dceb",
+        springShape: "compact",
+      },
+      {
+        id: "cave-grotto-spring",
+        kind: "checkpoint",
+        tile: { tileX: 12, tileZ: 55 },
+        color: "#98dceb",
+        springShape: "wide",
+      },
+      {
         id: "cave-crystal-hazard",
         kind: "hazard",
-        tile: { tileX: 19, tileZ: -20 },
+        tile: { tileX: 12, tileZ: -80 },
         color: "#da8577",
         damage: 1,
       },
@@ -405,8 +456,9 @@ export const GAME_LEVEL_REGISTRY = {
       {
         id: "valley-checkpoint",
         kind: "checkpoint",
-        tile: { tileX: 50, tileZ: 0 },
+        tile: { tileX: 53, tileZ: 0 },
         color: "#91c4bd",
+        springShape: "compact",
       },
       {
         id: "valley-river-checkpoint",

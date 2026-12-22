@@ -1,3 +1,4 @@
+import { useGameplayRuntime } from "@modules/gameplay"
 import { type PlayerFrame, usePlayerStore } from "@modules/player"
 import type { VoxelTileCoord } from "@modules/voxel"
 import {
@@ -19,7 +20,13 @@ export function gamePrototypeBindGroundTraversal(
   ground: WorldFlatGroundProfile,
   initial: VoxelTileCoord
 ) {
-  worldSyncFlatGroundWindow(session.volume, ground, initial, true)
+  worldSyncFlatGroundWindow(
+    session.volume,
+    ground,
+    initial,
+    true,
+    useGameplayRuntime.getState().checkpointTile
+  )
   let previous = initial
   let chunk = worldFlatGroundChunkKey(initial)
   let recovering = true
@@ -34,7 +41,13 @@ export function gamePrototypeBindGroundTraversal(
     const nextChunk = worldFlatGroundChunkKey(tile)
     if (chunk !== nextChunk) {
       chunk = nextChunk
-      worldSyncFlatGroundWindow(session.volume, ground, tile)
+      worldSyncFlatGroundWindow(
+        session.volume,
+        ground,
+        tile,
+        false,
+        useGameplayRuntime.getState().checkpointTile
+      )
     }
     const contact = classifyContact(
       state,

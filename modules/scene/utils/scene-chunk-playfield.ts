@@ -63,25 +63,28 @@ export function sceneAuthoredFloorGrid(
 ) {
   const points: number[] = []
   const unit = VOXEL_UNIT.tileSizeMeters
-  volume.forEachOccupiedCell((cell) => {
-    if (cell.cellY !== -1 || volume.isOccupied({ ...cell, cellY: 0 })) return
-    const x = cell.cellX * unit
-    const z = cell.cellZ * unit
-    points.push(
-      x,
-      elevation,
-      z,
-      x + unit,
-      elevation,
-      z,
-      x,
-      elevation,
-      z,
-      x,
-      elevation,
-      z + unit
-    )
-  })
+  for (const chunk of volume.getChunks()) {
+    if (!chunk.loaded) continue
+    volume.forEachChunkCell(chunk.key, (cell) => {
+      if (cell.cellY !== -1 || volume.isOccupied({ ...cell, cellY: 0 })) return
+      const x = cell.cellX * unit
+      const z = cell.cellZ * unit
+      points.push(
+        x,
+        elevation,
+        z,
+        x + unit,
+        elevation,
+        z,
+        x,
+        elevation,
+        z,
+        x,
+        elevation,
+        z + unit
+      )
+    })
+  }
   return new BufferGeometry().setAttribute(
     "position",
     new BufferAttribute(new Float32Array(points), 3)

@@ -161,11 +161,25 @@ export function worldSyncFlatGroundWindow(
   volume: WorldVoxelVolume,
   profile: WorldFlatGroundProfile,
   center: VoxelTileCoord,
-  refreshTerrain = false
+  refreshTerrain = false,
+  checkpoint?: VoxelTileCoord | null
 ) {
-  if (profile.authored) return
   const desired = desiredChunks(profile, center)
+  if (checkpoint) desired.add(worldFlatGroundChunkKey(checkpoint))
   const chunks = volume.getChunks()
+  if (profile.authored) {
+    // Authored data remains stored; only local columns participate in rendering and physics.
+    volume.batch(() => {
+      for (const chunk of chunks) {
+        const floorKey = worldFlatGroundChunkKey({
+          tileX: chunk.origin.cellX,
+          tileZ: chunk.origin.cellZ,
+        })
+        volume.setChunkLoaded(chunk.key, desired.has(floorKey))
+      }
+    })
+    return
+  }
   const present = new Set(chunks.map((chunk) => chunk.key))
   volume.batch(() => {
     for (const chunk of chunks) {
@@ -190,11 +204,16 @@ export function worldSyncFlatGroundWindow(
   })
 }
 
-export function worldBuildFlatGround(profile: WorldFlatGroundProfile) {
+export function worldBuildFlatGround(
+  profile: WorldFlatGroundProfile,
+  streamAuthored = true
+) {
   const volume = createWorldVoxelVolume()
   if (profile.authored) {
     worldBuildAuthoredGround(volume, profile.authored, profile.block)
     stampSpawnPad(volume, profile)
+    if (streamAuthored)
+      worldSyncFlatGroundWindow(volume, profile, profile.spawn)
   } else worldSyncFlatGroundWindow(volume, profile, profile.spawn)
   return { volume, bounds: profile.bounds, configuredSpawnTile: profile.spawn }
 }

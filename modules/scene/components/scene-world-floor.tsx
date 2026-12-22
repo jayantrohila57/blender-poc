@@ -1,5 +1,6 @@
 "use client"
 
+import { SceneEnvironmentDecorations } from "@modules/scene/components/scene-environment-decorations"
 import { SceneExplorationTrail } from "@modules/scene/components/scene-exploration-trail"
 import { SceneGroundFeatures } from "@modules/scene/components/scene-ground-features"
 import { SceneResourcePickups } from "@modules/scene/components/scene-resource-pickups"
@@ -51,6 +52,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
   return (
     <Suspense fallback={null}>
       <SceneVoxelBlocks />
+      <SceneEnvironmentDecorations />
       <SceneWorldZones />
       <SceneResourcePickups />
       <SceneGroundFeatures />

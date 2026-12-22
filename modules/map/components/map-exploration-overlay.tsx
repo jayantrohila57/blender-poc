@@ -27,6 +27,7 @@ function ExplorationMap({
   const flight = useWorldTrail((s) => s.flight)
   const zones = useWorldZones((s) => s.definitions)
   const discovered = useWorldZones((s) => s.discoveredIds)
+  const checkpoint = useGameplayRuntime((s) => s.checkpointTile)
   const { bounds, spawn, destination } = ground
   const minX = Math.min(spawn.tileX, destination.tileX, tile.tileX)
   const maxX = Math.max(spawn.tileX, destination.tileX, tile.tileX)
@@ -99,23 +100,39 @@ function ExplorationMap({
       />
       {zones
         .filter((zone) => discovered.includes(zone.id))
-        .map((zone) => (
-          <rect
-            key={zone.id}
-            data-map-zone={zone.id}
-            x={zone.bounds.minTileX}
-            y={zone.bounds.minTileZ}
-            width={zone.bounds.maxTileX - zone.bounds.minTileX + 1}
-            height={zone.bounds.maxTileZ - zone.bounds.minTileZ + 1}
-            fill={zone.color}
-            fillOpacity={0.12}
-            stroke={zone.color}
-            strokeOpacity={0.65}
-            strokeWidth={Math.max(0.25, span / 350)}
-          >
-            <title>{zone.name}</title>
-          </rect>
-        ))}
+        .map((zone) =>
+          ground.authored ? (
+            <circle
+              key={zone.id}
+              data-map-zone={zone.id}
+              cx={(zone.bounds.minTileX + zone.bounds.maxTileX + 1) / 2}
+              cy={(zone.bounds.minTileZ + zone.bounds.maxTileZ + 1) / 2}
+              r={radius * 0.65}
+              fill={zone.color}
+              fillOpacity={0.5}
+              stroke={zone.color}
+              strokeWidth={Math.max(0.25, span / 350)}
+            >
+              <title>{zone.name}</title>
+            </circle>
+          ) : (
+            <rect
+              key={zone.id}
+              data-map-zone={zone.id}
+              x={zone.bounds.minTileX}
+              y={zone.bounds.minTileZ}
+              width={zone.bounds.maxTileX - zone.bounds.minTileX + 1}
+              height={zone.bounds.maxTileZ - zone.bounds.minTileZ + 1}
+              fill={zone.color}
+              fillOpacity={0.12}
+              stroke={zone.color}
+              strokeOpacity={0.65}
+              strokeWidth={Math.max(0.25, span / 350)}
+            >
+              <title>{zone.name}</title>
+            </rect>
+          )
+        )}
       <path
         d={path}
         fill="#cfc29a"
@@ -134,6 +151,9 @@ function ExplorationMap({
       {[
         { ...spawn, id: "start", color: "#8cc9b4" },
         { ...destination, id: "destination", color: "#f0ce83" },
+        ...(checkpoint
+          ? [{ ...checkpoint, id: "save-point", color: "#77d6ee" }]
+          : []),
         { ...tile, id: "player", color: "#fff" },
       ]
         .filter(inView)
@@ -163,6 +183,7 @@ export function MapExplorationOverlay({
   const count = useWorldTrail((s) => s.visited.length)
   const jumpCount = useWorldTrail((s) => s.jumps.length)
   const complete = useGameplayRuntime((s) => s.allObjectivesComplete)
+  const checkpoint = useGameplayRuntime((s) => s.checkpointTile)
   const remaining =
     Math.hypot(
       ground.destination.tileX - tile.tileX,
@@ -207,6 +228,7 @@ export function MapExplorationOverlay({
             <span className="text-[#8cc9b4]">● Start</span>
             <span className="text-[#f0ce83]">● End</span>
             <span className="text-[#a9d4eb]">┄ Jump</span>
+            <span className="text-[#77d6ee]">● Save point</span>
           </div>
         </>
       )}
@@ -218,6 +240,14 @@ export function MapExplorationOverlay({
             {tile.tileX}, {tile.tileZ}
           </dd>
         </div>
+        {checkpoint && (
+          <div className="flex justify-between gap-2">
+            <dt>Save point</dt>
+            <dd data-checkpoint-position>
+              {checkpoint.tileX}, {checkpoint.tileZ}
+            </dd>
+          </div>
+        )}
         <div className="flex justify-between gap-2">
           <dt>Traveled</dt>
           <dd data-explore-distance>{Math.round(distance)} m</dd>

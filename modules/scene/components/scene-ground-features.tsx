@@ -1,88 +1,78 @@
 "use client"
 
 import {
+  gameplayGroundFeatureTiles,
   useGameplayGroundFeatures,
   useGameplayRuntime,
 } from "@modules/gameplay"
-import { VOXEL_UNIT, voxelTileToWorldPosition } from "@modules/voxel"
+import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
+import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
+import {
+  VOXEL_BLOCK,
+  VOXEL_UNIT,
+  type VoxelTileCoord,
+  voxelTileToWorldPosition,
+} from "@modules/voxel"
 import { type Group, useFrame } from "@workspace/three"
 import { useRef } from "react"
 
-const CORNERS = [-1, 1].flatMap((x) =>
-  [-1, 1].map((z) => ({ x, z, id: `${x}:${z}` }))
-)
-
-/** A flat, traversable anchor plate: no raised obstruction or extra collider. */
-function CheckpointPlate({
+/** Flush square water cells, visually distinct from dangerous deep water. */
+function SaveSpring({
   color,
   active,
-}: Readonly<{ color: string; active: boolean }>) {
+  tiles,
+  center,
+}: Readonly<{
+  color: string
+  active: boolean
+  tiles: readonly VoxelTileCoord[]
+  center: VoxelTileCoord
+}>) {
   const unit = VOXEL_UNIT.tileSizeMeters
-  const beacon = useRef<Group>(null)
+  const glint = useRef<Group>(null)
   useFrame(({ clock }) => {
-    if (beacon.current)
-      beacon.current.scale.setScalar(
-        active ? 1 + Math.sin(clock.elapsedTime * 2) * 0.06 : 1
-      )
+    if (active && glint.current)
+      glint.current.position.x = Math.sin(clock.elapsedTime * 1.8) * unit * 0.15
   })
   return (
     <>
-      <mesh position={[0, 0.018, 0]}>
-        <boxGeometry args={[unit * 0.98, 0.025, unit * 0.98]} />
-        <meshLambertMaterial color="#202a31" />
-      </mesh>
-      <mesh position={[0, 0.037, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[unit * 0.53, unit * 0.65, 4]} />
-        <meshBasicMaterial
-          color={color}
-          transparent
-          opacity={active ? 0.9 : 0.4}
-        />
-      </mesh>
-      <group ref={beacon} position={[0, 0.047, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, Math.PI / 4]}>
-          <ringGeometry args={[unit * 0.17, unit * 0.27, 4]} />
+      {tiles.map((tile) => {
+        const x = (tile.tileX - center.tileX) * unit,
+          z = (tile.tileZ - center.tileZ) * unit
+        return (
+          <group key={`${tile.tileX},${tile.tileZ}`} position={[x, 0, z]}>
+            <mesh position={[0, 0.012, 0]}>
+              <boxGeometry args={[unit * 0.995, 0.024, unit * 0.995]} />
+              <meshStandardMaterial
+                color={active ? "#428eae" : "#306b85"}
+                emissive="#174c64"
+                emissiveIntensity={active ? 0.45 : 0.18}
+                roughness={0.22}
+              />
+            </mesh>
+            <mesh position={[0, 0.027, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[unit * 0.87, unit * 0.87]} />
+              <meshBasicMaterial
+                color="#b4e5ee"
+                transparent
+                opacity={0.08}
+                depthWrite={false}
+              />
+            </mesh>
+          </group>
+        )
+      })}
+      <group ref={glint} position={[0, 0.039, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[unit * 0.5, unit * 0.055]} />
           <meshBasicMaterial
             color={color}
             transparent
-            opacity={active ? 0.98 : 0.5}
-          />
-        </mesh>
-        <mesh
-          rotation={[-Math.PI / 2, 0, Math.PI / 4]}
-          position={[0, 0.002, 0]}
-        >
-          <planeGeometry args={[unit * 0.17, unit * 0.17]} />
-          <meshBasicMaterial
-            color={color}
-            transparent
-            opacity={active ? 0.8 : 0.14}
+            opacity={active ? 0.9 : 0.32}
+            depthWrite={false}
           />
         </mesh>
       </group>
-      {CORNERS.map((corner) => (
-        <group
-          key={corner.id}
-          position={[corner.x * unit * 0.38, 0.046, corner.z * unit * 0.38]}
-        >
-          <mesh position={[-corner.x * unit * 0.06, 0, 0]}>
-            <boxGeometry args={[unit * 0.18, 0.018, unit * 0.035]} />
-            <meshBasicMaterial
-              color={color}
-              transparent
-              opacity={active ? 1 : 0.52}
-            />
-          </mesh>
-          <mesh position={[0, 0, -corner.z * unit * 0.06]}>
-            <boxGeometry args={[unit * 0.035, 0.018, unit * 0.18]} />
-            <meshBasicMaterial
-              color={color}
-              transparent
-              opacity={active ? 1 : 0.52}
-            />
-          </mesh>
-        </group>
-      ))}
     </>
   )
 }
@@ -122,9 +112,21 @@ function HazardPlate({ color }: Readonly<{ color: string }>) {
 export function SceneGroundFeatures() {
   const features = useGameplayGroundFeatures((s) => s.features)
   const checkpoint = useGameplayRuntime((s) => s.checkpointTile)
+  const { volume } = useSceneWorldSession()
+  useSceneWorldVoxelSync()
   return (
     <>
       {features.map((feature) => {
+        const tiles = gameplayGroundFeatureTiles(feature).filter(
+          (tile) =>
+            volume.getSolidTops(tile.tileX, tile.tileZ).includes(0) &&
+            volume.getBlockId({
+              cellX: tile.tileX,
+              cellY: 0,
+              cellZ: tile.tileZ,
+            }) === VOXEL_BLOCK.AIR
+        )
+        if (!tiles.length) return null
         const { x, z } = voxelTileToWorldPosition(feature.tile)
         const active =
           checkpoint?.tileX === feature.tile.tileX &&
@@ -132,7 +134,12 @@ export function SceneGroundFeatures() {
         return (
           <group key={feature.id} position={[x, 0, z]}>
             {feature.kind === "checkpoint" ? (
-              <CheckpointPlate color={feature.color} active={active} />
+              <SaveSpring
+                color={feature.color}
+                active={active}
+                tiles={tiles}
+                center={feature.tile}
+              />
             ) : (
               <HazardPlate color={feature.color} />
             )}

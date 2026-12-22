@@ -1,7 +1,11 @@
 "use client"
 
 import { VOXEL_UNIT } from "@modules/voxel"
-import { useWorldZones, type WorldZoneDefinition } from "@modules/world"
+import {
+  useWorldTrail,
+  useWorldZones,
+  type WorldZoneDefinition,
+} from "@modules/world"
 
 function ZoneBoundary({
   zone,
@@ -53,6 +57,8 @@ function ZoneBoundary({
 export function SceneWorldZones() {
   const definitions = useWorldZones((s) => s.definitions)
   const active = useWorldZones((s) => s.activeId)
+  const authored = useWorldTrail((s) => s.authored)
+  if (authored) return null
   return (
     <>
       {definitions.map((zone) => (

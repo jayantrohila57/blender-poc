@@ -24,6 +24,7 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import { GameCheckpointFeedback } from "@/components/game-checkpoint-feedback"
 import {
   GamePickupFeedback,
   GamePickupTestControls,
@@ -148,6 +149,7 @@ export function GameLevelClient({
       <ExplorationMapSlot ready={ready} ground={level.flatGround} />
       <GameZoneBanner />
       <GamePickupFeedback />
+      <GameCheckpointFeedback />
       <GameStoryEncounter />
       <GameChapterObjective level={level} ready={ready} />
       <GameChapterEnding

@@ -1,7 +1,12 @@
 "use client"
 
-import { environmentResolveLighting } from "@modules/environment"
+import {
+  environmentGetLevelAtmosphere,
+  environmentResolveLighting,
+  useEnvironmentLevelBiome,
+} from "@modules/environment"
 import { ScenePhysicsProvider } from "@modules/physics"
+import { usePlayerStore } from "@modules/player"
 import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
@@ -16,7 +21,7 @@ import {
   VOXEL_MATERIAL_ROLE,
   voxelResolveSurfaceColorForRole,
 } from "@modules/voxel"
-import { Canvas, type Mesh } from "@workspace/three"
+import { Canvas, type Group, type Mesh, useFrame } from "@workspace/three"
 import { lazy, Suspense, useMemo, useRef } from "react"
 
 const ScenePhysicsPlayfield = lazy(() =>
@@ -66,7 +71,13 @@ type SceneGameCanvasViewProps = Readonly<{
 export function SceneGameCanvasView({
   placement = "viewport",
 }: SceneGameCanvasViewProps) {
-  const gameEnvironment = useSceneCanvasStore((state) => state.gameEnvironment)
+  const baseEnvironment = useSceneCanvasStore((state) => state.gameEnvironment)
+  const biome = useEnvironmentLevelBiome((s) => s.biome)
+  const atmosphere = environmentGetLevelAtmosphere(biome)
+  const gameEnvironment = useMemo(
+    () => ({ ...baseEnvironment, ...atmosphere?.tokens }),
+    [baseEnvironment, atmosphere]
+  )
   const playerMesh = useRef<Mesh>(null)
   const lighting = useMemo(
     () => environmentResolveLighting(gameEnvironment),
@@ -80,7 +91,11 @@ export function SceneGameCanvasView({
       tabIndex={-1}
     >
       <Canvas
-        dpr={[1, SCENE_RENDERING_CONFIGURATION.pixelRatioCap]}
+        dpr={[
+          1,
+          atmosphere?.maxPixelRatio ??
+            SCENE_RENDERING_CONFIGURATION.pixelRatioCap,
+        ]}
         gl={{ antialias: SCENE_RENDERING_CONFIGURATION.antialias }}
         orthographic
         shadows={lighting.directional.castShadow}
@@ -89,6 +104,9 @@ export function SceneGameCanvasView({
         <SceneRenderSettings />
         <SceneIsometricCamera playerMesh={playerMesh} />
         <SceneEnvironmentLighting lighting={lighting} />
+        {atmosphere?.playerLight && (
+          <ScenePlayerLantern {...atmosphere.playerLight} />
+        )}
         <Suspense fallback={null}>
           <SceneCanvasBackground color={gameEnvironment.canvasBackground} />
           <ScenePhysicsProvider>
@@ -112,5 +130,27 @@ export function SceneGameCanvasView({
         </Suspense>
       </Canvas>
     </div>
+  )
+}
+
+function ScenePlayerLantern({
+  color,
+  intensity,
+  distance,
+}: Readonly<{ color: string; intensity: number; distance: number }>) {
+  const ref = useRef<Group>(null)
+  useFrame(() => {
+    const p = usePlayerStore.getState().position
+    ref.current?.position.set(p.x, p.y + 2.5, p.z)
+  })
+  return (
+    <group ref={ref}>
+      <pointLight
+        color={color}
+        intensity={intensity}
+        distance={distance}
+        decay={2}
+      />
+    </group>
   )
 }
