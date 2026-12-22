@@ -26,4 +26,20 @@ export const GAME_PICKUP_REGISTRY = {
     color: "#8fcde7",
     shape: "gem",
   },
+  soulEcho: {
+    id: "soul-echo",
+    label: "Soul fragment",
+    pool: "xp",
+    amount: 30,
+    color: "#b3a4e8",
+    shape: "soul",
+  },
+  soulResolve: {
+    id: "soul-resolve",
+    label: "Soul fragment",
+    pool: "xp",
+    amount: 35,
+    color: "#b3a4e8",
+    shape: "soul",
+  },
 } as const satisfies Record<string, GameplayPickupDefinition>

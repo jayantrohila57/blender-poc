@@ -28,13 +28,20 @@ export function GamePickupFeedback() {
         style={{ color: latest.item.color }}
       >
         {latest.amount <= 0.01
-          ? `${latest.item.pool.toUpperCase()} full`
+          ? latest.item.pool === "xp"
+            ? "Already claimed"
+            : `${latest.item.pool.toUpperCase()} full`
           : `+${Math.round(latest.amount * 10) / 10} ${latest.item.pool.toUpperCase()}`}
       </strong>
       <span className="mt-0.5 block">
         {latest.item.label}
         {latest.amount <= 0.01 ? " used up" : ""}
       </span>
+      {latest.levelIncreased && (
+        <span className="mt-2 block border-t border-white/15 pt-2 font-semibold text-[#e6d4a8]">
+          Level {latest.levelIncreased} reached
+        </span>
+      )}
     </output>
   )
 }

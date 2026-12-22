@@ -66,6 +66,21 @@ export const GAME_LEVEL_REGISTRY = {
         item: GAME_CONTENT_REGISTRY.pickups.mana,
         tile: { tileX: 5, tileZ: 2 },
       },
+      {
+        id: "ground-soul-echo",
+        item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
+        tile: { tileX: 8, tileZ: -3 },
+      },
+      {
+        id: "ground-soul-silent",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 8, tileZ: 0 },
+      },
+      {
+        id: "ground-soul-resolve",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 8, tileZ: 3 },
+      },
     ],
     zones: [
       {

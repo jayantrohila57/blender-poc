@@ -1,6 +1,7 @@
 import { useGameplayPlayerAttributes } from "@modules/gameplay/stores/gameplay-player-attributes-store"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
 import {
+  gameplayAttributesGrantXp,
   gameplayAttributesHeal,
   gameplayAttributesRestoreEnergy,
   gameplayAttributesRestoreMana,
@@ -9,14 +10,14 @@ import type { PlayerFrame } from "@modules/player"
 import type { VoxelTileCoord } from "@modules/voxel"
 import { create } from "zustand"
 
-export type GameplayPickupPool = "hp" | "ep" | "mp"
+export type GameplayPickupPool = "hp" | "ep" | "mp" | "xp"
 export type GameplayPickupDefinition = Readonly<{
   id: string
   label: string
   pool: GameplayPickupPool
   amount: number
   color: string
-  shape: "cross" | "bolt" | "gem"
+  shape: "cross" | "bolt" | "gem" | "soul"
 }>
 export type GameplayPickupPlacement = Readonly<{
   id: string
@@ -32,6 +33,7 @@ type PickupNotice = Readonly<{
   placementId: string
   item: GameplayPickupDefinition
   amount: number
+  levelIncreased?: number
 }>
 type PickupState = Readonly<{
   placements: readonly GameplayPickupPlacement[]
@@ -78,12 +80,29 @@ const restorePool = {
 function tryCollect(placement: GameplayPickupPlacement) {
   if (consumed.has(placement.id)) return
   const state = useGameplayPlayerAttributes.getState()
-  const pool = state[placement.item.pool]
-  const amount = Math.min(placement.item.amount, pool.max - pool.current)
   // Instant use, including an overflow that restores zero when already full.
   if (state.lifecycle !== "alive") return
   consumed.add(placement.id)
-  restorePool[placement.item.pool](amount, `pickup:${placement.item.id}`)
+  const { pool, id } = placement.item
+  const reason = `pickup:${id}`
+  let amount: number
+  if (pool === "xp") {
+    amount = gameplayAttributesGrantXp(
+      placement.item.amount,
+      `pickup:${placement.id}`,
+      reason
+    )
+      ? placement.item.amount
+      : 0
+  } else {
+    const resource = state[pool]
+    amount = Math.max(
+      0,
+      Math.min(placement.item.amount, resource.max - resource.current)
+    )
+    restorePool[pool](amount, reason)
+  }
+  const level = useGameplayPlayerAttributes.getState().level
   useGameplayPickups.setState({
     collectedIds: [...consumed],
     latest: {
@@ -91,6 +110,7 @@ function tryCollect(placement: GameplayPickupPlacement) {
       placementId: placement.id,
       item: placement.item,
       amount,
+      levelIncreased: level > state.level ? level : undefined,
     },
   })
   gameplayPublish({

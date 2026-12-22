@@ -63,6 +63,23 @@ function PickupShape({
         </mesh>
       </group>
     )
+  if (shape === "soul")
+    return (
+      <group>
+        <mesh rotation={[0, Math.PI / 4, 0]}>
+          <octahedronGeometry args={[size * 0.23, 0]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={0.85}
+          />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[size * 0.33, size * 0.018, 4, 8]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+      </group>
+    )
   return (
     <mesh rotation={[0, Math.PI / 4, 0]}>
       <octahedronGeometry args={[size * 0.27, 0]} />
