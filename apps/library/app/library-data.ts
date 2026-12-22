@@ -38,9 +38,8 @@ export function libraryCategory(entry: AssetCatalogueEntry): string {
 export const libraryCategories = [
   {
     id: "blocks",
-    label: "Blocks",
-    description:
-      "Terrain, construction and fluid blocks used by the movement engine.",
+    label: "Terrain & surfaces",
+    description: "Grass, dirt, stone, sand, ice, mud and bedrock.",
     group: "World",
   },
   {
