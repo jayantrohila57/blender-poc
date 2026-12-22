@@ -1,6 +1,6 @@
 # Persistence and lifecycle
 
-**Status:** **Partial** — `GameplayPlayerStateDocumentV1` serialize/restore in `modules/gameplay` (`gameplay-player-state-serialize.ts`). World session JSON exists (`world-serialize-session-document.ts`). Cloud / disk persistence **not implemented**.
+**Status:** **Partial** — `GameplayPlayerStateDocumentV1` serialize/restore in `modules/gameplay` (`gameplay-player-state-serialize.ts`). World session JSON exists (`world-serialize-session-document.ts`). Browser persistence is now implemented for the first adventure via Dexie/IndexedDB; see [game routing and persistence](../game/game-routing-and-persistence.md). Cloud sync and incremental terrain chunks are not implemented.
 
 ## Lifecycle axes
 

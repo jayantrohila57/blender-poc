@@ -1,6 +1,6 @@
 # Cube — routing, game lifecycle and offline saves
 
-**Status:** Proposed implementation contract, 2026-12-22. Applies to the sole active Game app. See [playable-adventure-plan.md](./playable-adventure-plan.md). The current build has a minimalist isometric landing, title menu, full-screen sandbox/level play with compact HUD and optional diagnostics, and simplified responsive settings under /game. Save-backed New Game, Continue, adventure routes and IndexedDB remain pending.
+**Status:** First persistent adventure loop implemented on 2026-12-22. Title, New Game, Continue, Load Game, portable backups, checkpoint save/restore, local gameplay display preferences and camera zoom now use the browser's Dexie-backed IndexedDB. The playable adventure currently uses the registered sandbox fixture; authored story regions and incremental chunk saves remain planned.
 
 ## Player routes
 
@@ -50,6 +50,8 @@ Keep the adapter generic in `packages/indexed-db` or an equivalent storage wrapp
 
 ## IndexedDB schema (Cube, schema v1)
 
+The current database implements `saves`, `snapshots` and `settings`; `regions` and `chunks` below describe a future scale-up migration, not competing live stores.
+
 | Table | Key / indexes | Contents |
 | --- | --- | --- |
 | `saves` | `id`, `updatedAt`, `lastPlayedAt` | Save name, created/updated timestamps, current region ID, seed, content/save format versions, active snapshot ID, completion summary |
@@ -86,6 +88,13 @@ importSave(file: File): Promise<SaveSummary>
 - On failure: show a friendly retry/recovery message, offer the previous verified checkpoint or export; do not delete/replace user data automatically. Disable Continue when no valid save exists. Treat unknown save IDs as a recoverable redirect to the load screen.
 - Serialize concurrent writes per save; prevent two tabs overwriting each other's active adventure. Use a per-save Web Lock where supported, with a clear read-only/close-other-tab fallback and revision checks in the save transaction.
 - Use browser storage estimates and optionally request persistent storage when the player has made progress. Local data is origin/browser scoped and can be cleared by the user or browser; offer export/import backup. Offline-first saving does not itself guarantee the application bundle is cached for offline reload.
+
+## Implementation checkpoint
+
+- Save slots have an active and previous checkpoint pointer, atomic revision-checked writes, validated backup import/export and safe deletion. The first save is created after a settled player pose. Each checkpoint captures the existing world document, player progression/attributes, equipped/unlocked abilities, stable pose, checkpoint, objectives and resource counts. Temporary modifiers and status instances are intentionally cleared on restore.
+- Autosave captures dirty stable state periodically and after major progression events. Save-and-return waits for the durable write. Web Locks prevent concurrent play where supported; revision checks reject conflicting writes otherwise.
+- Current camera and HUD preferences persist through IndexedDB, while the pre-existing keybinding and theme preference mechanisms remain unchanged until their migration. A small world snapshot is written as a structured document, not a giant per-frame JSON copy.
+- Browser verification covered save/reload restoring a changed voxel and player tile, independent slots, export/import, rename, HUD preference reload, previous-checkpoint recovery from deliberately corrupted test data, confirmed deletion and multi-tab exclusion.
 
 ## Implementation sequence
 

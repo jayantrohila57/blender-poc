@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-/** Presentation-only session preferences. Hook into the future save manager for persistence. */
+/** Presentation-only preferences. Persistence is handled by the game's IndexedDB bridge. */
 type GameUiPreferences = {
   showResourceHud: boolean
   showControlHints: boolean

@@ -9,11 +9,19 @@ export function GameSceneMenu({
   resetLabel = "Reset level",
   onToggleDiagnostics,
   diagnosticsOpen,
+  onSave,
+  onReturn,
+  onSettings,
+  saving = false,
 }: Readonly<{
   onReset: () => void
   resetLabel?: string
   onToggleDiagnostics?: () => void
   diagnosticsOpen?: boolean
+  onSave?: () => void
+  onReturn?: () => void
+  onSettings?: () => void
+  saving?: boolean
 }>) {
   return (
     <div className="absolute top-4 right-4 z-30 sm:top-6 sm:right-6">
@@ -30,19 +38,52 @@ export function GameSceneMenu({
           className="cube-overlay absolute top-full right-0 mt-2 flex w-48 flex-col gap-1 p-2 text-sm"
           aria-label="Game menu"
         >
-          <Link href={GAME_ROUTES.home} className="cube-menu-item px-3 py-2">
-            Return to title
-          </Link>
-          <Link
-            href={GAME_ROUTES.settings}
-            className="cube-menu-item px-3 py-2"
-          >
-            Settings
-          </Link>
+          {onSave && (
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={saving}
+              className="cube-menu-item px-3 py-2 text-left disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save checkpoint"}
+            </button>
+          )}
+          {onReturn ? (
+            <button
+              type="button"
+              onClick={onReturn}
+              disabled={saving}
+              className="cube-menu-item px-3 py-2 text-left disabled:opacity-50"
+            >
+              Save & return to title
+            </button>
+          ) : (
+            <Link href={GAME_ROUTES.home} className="cube-menu-item px-3 py-2">
+              Return to title
+            </Link>
+          )}
+          {onSettings ? (
+            <button
+              type="button"
+              onClick={onSettings}
+              disabled={saving}
+              className="cube-menu-item px-3 py-2 text-left disabled:opacity-50"
+            >
+              Save & settings
+            </button>
+          ) : (
+            <Link
+              href={GAME_ROUTES.settings}
+              className="cube-menu-item px-3 py-2"
+            >
+              Settings
+            </Link>
+          )}
           <button
             type="button"
             className="cube-menu-item px-3 py-2 text-left"
             onClick={onReset}
+            disabled={saving}
           >
             {resetLabel}
           </button>

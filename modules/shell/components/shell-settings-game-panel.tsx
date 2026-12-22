@@ -74,8 +74,7 @@ export function ShellSettingsGamePanel() {
         </div>
       </SettingsSection>
       <p className="text-muted-foreground text-xs">
-        These presentation options apply for this session. Persistent game
-        settings will be added with local IndexedDB saves.
+        These presentation options are saved to this browser.
       </p>
     </div>
   )

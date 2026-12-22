@@ -1,0 +1,179 @@
+import {
+  abilityRestoreSessionDocument,
+  abilitySerializeSessionDocument,
+} from "@modules/abilities"
+import {
+  gameplayQueuePlayerResetPolicy,
+  gameplayRestorePlayerStateDocument,
+  gameplaySerializePlayerStateDocument,
+  useGameplayRuntime,
+} from "@modules/gameplay"
+import {
+  playerRequestRespawn,
+  playerSetInputBlocked,
+  usePlayerStore,
+} from "@modules/player"
+import { resourcesRuntimeReset, useResourcesRuntime } from "@modules/resources"
+import {
+  worldIsSessionGameplayBlocked,
+  worldLoadSessionDocument,
+  worldPeekGameSession,
+  worldSerializeActiveSessionDocument,
+} from "@modules/world"
+import {
+  GAME_SAVE_VERSION,
+  type GameSaveSnapshot,
+  type LoadedGameSave,
+} from "./game-save.types"
+import { gameSaveCheckpoint } from "./game-save-manager"
+
+function stableFrame() {
+  if (worldIsSessionGameplayBlocked() || !worldPeekGameSession()) return null
+  const frame = usePlayerStore.getState()
+  if (
+    (frame.motion.phase !== "idle" && frame.motion.phase !== "blocked") ||
+    frame.supportTopYMeters === null
+  )
+    return null
+  const player = gameplaySerializePlayerStateDocument()
+  if (player.session.lifecycle !== "alive" || player.session.hp.current <= 0)
+    return null
+  return { frame, player }
+}
+
+/** Snapshot only settled poses; do not serialize ephemeral physics/timers. */
+export function gameCaptureCheckpoint(
+  levelId: string
+): GameSaveSnapshot | null {
+  const stable = stableFrame()
+  if (!stable) return null
+  const world = worldSerializeActiveSessionDocument()
+  if (!world) return null
+  const { frame, player } = stable
+  const gameplay = useGameplayRuntime.getState()
+  const { blocks, collectibles } = useResourcesRuntime.getState()
+  return {
+    version: GAME_SAVE_VERSION,
+    levelId,
+    world,
+    player: {
+      ...player,
+      session: {
+        ...player.session,
+        modifiers: [],
+        statusEffects: [],
+        lastDamageAtMs: null,
+        lifecycle: "alive",
+      },
+    },
+    abilities: abilitySerializeSessionDocument(),
+    pose: {
+      tile: { ...frame.tilePosition },
+      centerY: frame.position.y,
+      orientation: { ...frame.orientationQuaternion },
+    },
+    checkpoint: gameplay.checkpointTile,
+    objectives: gameplay.objectives,
+    resources: { blocks, collectibles },
+  }
+}
+
+/** Restore durable stores only after world hooks have reset the session. */
+export function gameRestoreCheckpoint(snapshot: GameSaveSnapshot) {
+  playerSetInputBlocked(true)
+  gameplayQueuePlayerResetPolicy("lab_deterministic")
+  const result = worldLoadSessionDocument(snapshot.world)
+  if (!result.ok) throw new Error(`Cannot restore world: ${result.reason}`)
+  const player = gameplayRestorePlayerStateDocument(
+    snapshot.player,
+    result.sessionGeneration
+  )
+  if (!player.ok) throw new Error("Cannot restore player progression.")
+  abilityRestoreSessionDocument(snapshot.abilities)
+  useGameplayRuntime.setState({
+    checkpointTile: snapshot.checkpoint,
+    objectives: snapshot.objectives,
+    allObjectivesComplete:
+      snapshot.objectives.length > 0 &&
+      snapshot.objectives.every((o) => o.completed),
+  })
+  resourcesRuntimeReset(result.sessionGeneration)
+  useResourcesRuntime.setState(snapshot.resources)
+  if (
+    !playerRequestRespawn(
+      snapshot.pose.tile,
+      snapshot.pose.orientation,
+      snapshot.pose.centerY
+    )
+  )
+    throw new Error("Cannot restore the saved position.")
+}
+
+function currentStamp(): string | null {
+  const stable = stableFrame(),
+    session = worldPeekGameSession()
+  if (!stable || !session) return null
+  const { frame, player } = stable
+  const resources = useResourcesRuntime.getState()
+  const gameplay = useGameplayRuntime.getState()
+  return JSON.stringify([
+    session.getSessionGeneration(),
+    session.getRevision(),
+    frame.tilePosition,
+    frame.position.y,
+    frame.orientationQuaternion,
+    player.progression,
+    player.session.hp,
+    player.session.ep,
+    player.session.mp,
+    abilitySerializeSessionDocument(),
+    resources.blocks,
+    resources.collectibles,
+    gameplay.checkpointTile,
+    gameplay.objectives,
+  ])
+}
+
+export type GameSaveOutcome = "saved" | "unchanged" | "not-ready"
+
+/** One serialized write at a time. Dirty detection avoids writing whole worlds when nothing changed. */
+export function gameCreateSaveController(loaded: LoadedGameSave) {
+  let revision = loaded.summary.revision
+  let recovered = loaded.recovered
+  let stamp: string | null = null
+  let pending: Promise<GameSaveOutcome> | null = null
+  async function save(force = false): Promise<GameSaveOutcome> {
+    while (pending) {
+      const result = await pending
+      if (!force) return result
+    }
+    const nextStamp = currentStamp()
+    if (nextStamp === null) return "not-ready"
+    if (!force && stamp === nextStamp) return "unchanged"
+    const snapshot = gameCaptureCheckpoint(loaded.summary.levelId)
+    if (!snapshot) return "not-ready"
+    const write = gameSaveCheckpoint(
+      loaded.summary.id,
+      revision,
+      snapshot,
+      recovered
+    ).then((summary) => {
+      revision = summary.revision
+      recovered = false
+      stamp = nextStamp
+      return "saved" as const
+    })
+    pending = write
+    try {
+      return await write
+    } finally {
+      if (pending === write) pending = null
+    }
+  }
+  return {
+    save,
+    waitForPending: async () => {
+      await pending
+    },
+  }
+}

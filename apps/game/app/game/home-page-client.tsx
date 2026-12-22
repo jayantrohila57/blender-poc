@@ -2,16 +2,57 @@
 
 import { GAME_LEVEL_REGISTRY } from "@assets/registry"
 import {
+  type GameSaveSummary,
+  gameListSaves,
+  gameLoadSave,
+} from "@modules/save"
+import {
   ArrowLeftIcon,
   ArrowRightIcon,
   BoxIcon,
   Settings2Icon,
 } from "lucide-react"
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { CubeWorldArt } from "@/components/cube-world-art"
 import { GAME_ROUTES } from "@/lib/game-routes"
 
+async function readTitleSaves() {
+  const saves = await gameListSaves()
+  for (const save of saves) {
+    try {
+      await gameLoadSave(save.id)
+      return { count: saves.length, recent: save }
+    } catch {
+      /* Try another slot. */
+    }
+  }
+  return { count: saves.length, recent: null }
+}
+
 export function HomePageClient() {
+  const [recent, setRecent] = useState<GameSaveSummary | null>(null)
+  const [count, setCount] = useState(0)
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    let cancelled = false
+    void readTitleSaves()
+      .then((result) => {
+        if (cancelled) return
+        setCount(result.count)
+        setRecent(result.recent)
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e))
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
   return (
     <main className="cube-cinematic relative flex min-h-svh flex-1 flex-col overflow-hidden">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 sm:px-10">
@@ -37,12 +78,41 @@ export function HomePageClient() {
             </h1>
           </div>
           <nav className="flex flex-col gap-2" aria-label="Game menu">
+            {recent && (
+              <Link
+                href={GAME_ROUTES.play(recent.id)}
+                className="cube-action flex min-h-14 items-center justify-between gap-4 px-5 font-semibold"
+              >
+                Continue <ArrowRightIcon className="size-4" />
+              </Link>
+            )}
             <Link
-              href={GAME_ROUTES.level("sandbox")}
-              className="cube-action flex min-h-14 items-center justify-between gap-4 px-5 font-semibold transition-colors"
+              href={GAME_ROUTES.new}
+              className={`${recent ? "cube-menu-item" : "cube-action"} flex min-h-14 items-center justify-between gap-4 px-5 font-semibold`}
             >
-              Play sandbox <ArrowRightIcon className="size-4" />
+              New game <ArrowRightIcon className="size-4" />
             </Link>
+            {count > 0 && (
+              <Link
+                href={GAME_ROUTES.saves}
+                className="cube-menu-item flex min-h-12 items-center justify-between gap-4 px-5"
+              >
+                Load game <ArrowRightIcon className="size-4" />
+              </Link>
+            )}
+            {loading && (
+              <p
+                className="px-5 text-xs text-[var(--cube-muted)]"
+                role="status"
+              >
+                Checking local saves…
+              </p>
+            )}
+            {error && (
+              <p className="px-5 text-xs text-[#e5a69c]" role="alert">
+                {error}
+              </p>
+            )}
             <Link
               href={GAME_ROUTES.settings}
               className="cube-menu-item flex min-h-12 items-center justify-between gap-4 px-5"
@@ -76,7 +146,7 @@ export function HomePageClient() {
         </div>
       </div>
       <footer className="mx-auto w-full max-w-7xl px-6 py-4 text-xs text-[var(--cube-muted)] sm:px-10">
-        Development preview · Saves are not enabled yet
+        Development preview · Saves stored on this device
       </footer>
     </main>
   )

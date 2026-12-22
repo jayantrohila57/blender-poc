@@ -49,6 +49,7 @@ export {
   type SceneMetrics,
   useSceneMetrics,
 } from "@modules/scene/stores/scene-metrics"
+export { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 export type {
   SceneChunkAppearance,
   SceneChunkMaterialGroup,

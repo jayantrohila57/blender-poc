@@ -98,7 +98,7 @@ export function SceneViewportSettingsPanel() {
         </div>
       </SettingsSection>
       <p className="text-muted-foreground text-xs">
-        Camera distance applies to the current session.
+        Camera distance is saved to this browser.
       </p>
     </div>
   )

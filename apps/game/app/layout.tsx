@@ -5,6 +5,7 @@ import "@workspace/ui/globals.css"
 import "./cube.css"
 import { ThemeProvider } from "@modules/theme"
 import { cn } from "@workspace/ui/lib/utils"
+import { GamePreferencesBridge } from "@/components/game-preferences-bridge"
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -59,6 +60,7 @@ export default function RootLayout({
     >
       <body className="relative">
         <ThemeProvider>
+          <GamePreferencesBridge />
           <div className="relative isolate flex h-svh min-h-0 w-full flex-col">
             {children}
           </div>
