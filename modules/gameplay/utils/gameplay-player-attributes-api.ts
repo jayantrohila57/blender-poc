@@ -9,6 +9,7 @@ import type {
   GameplayStatusEffectInstance,
 } from "@modules/gameplay/gameplay-player-attributes.types"
 import {
+  gameplayGetLevelResourceDefaults,
   gameplayPlayerAttributesInitialState,
   gameplayResolveResourceCapacity,
   useGameplayPlayerAttributes,
@@ -369,15 +370,21 @@ export function gameplayAttributesReviveAfterRespawn(): void {
     state.ep.current <= 0
       ? state.statusEffects.filter((entry) => entry.effectId === "exhausted")
       : []
+  const respawnHp =
+    gameplayGetLevelResourceDefaults()?.initial?.hp ?? state.hp.max
   useGameplayPlayerAttributes.setState({
     lifecycle: "alive",
-    hp: clampResource(state.hp, state.hp.max),
+    hp: clampResource(state.hp, respawnHp),
     lastDamageAtMs: null,
     modifiers: [],
     statusEffects,
   })
   gameplayPublish({ kind: "player.respawned", detail: "checkpoint" })
-  publishResource("health.changed", "respawn", state.hp.max - state.hp.current)
+  publishResource(
+    "health.changed",
+    "respawn",
+    Math.min(state.hp.max, respawnHp) - state.hp.current
+  )
 }
 
 export function gameplayAttributesResetToDefaults(): void {

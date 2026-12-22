@@ -13,9 +13,9 @@ export function gameplayApplyFallDamage(fallDistanceMeters: number): void {
   gameplayApplyDamage(damage, "fall")
 }
 
-export function gameplayApplyHazardDamage(reason: string): void {
+export function gameplayApplyHazardDamage(reason: string, amount = 1): void {
   gameplayPublish({ kind: "player.hazard", detail: reason })
-  gameplayApplyDamage(1, reason)
+  gameplayApplyDamage(amount, reason)
 }
 
 function gameplayApplyDamage(amount: number, reason: string): void {

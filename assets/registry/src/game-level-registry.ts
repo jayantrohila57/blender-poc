@@ -1,5 +1,6 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
 import type {
+  GameplayGroundFeature,
   GameplayLevelResourceDefaults,
   GameplayPickupPlacement,
 } from "@modules/gameplay"
@@ -25,6 +26,7 @@ export type GameLevelProfile = Readonly<{
   flatGround?: WorldFlatGroundProfile
   zones?: readonly WorldZoneDefinition[]
   pickups?: readonly GameplayPickupPlacement[]
+  groundFeatures?: readonly GameplayGroundFeature[]
 }>
 
 const { world, player } = GAME_CONTENT_REGISTRY
@@ -82,6 +84,28 @@ export const GAME_LEVEL_REGISTRY = {
         id: "ground-soul-resolve",
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
         tile: { tileX: 8, tileZ: 3 },
+      },
+    ],
+    groundFeatures: [
+      {
+        id: "ground-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 11, tileZ: 0 },
+        color: "#91c4bd",
+      },
+      {
+        id: "ground-hazard-1",
+        kind: "hazard",
+        tile: { tileX: 12, tileZ: 0 },
+        color: "#da8577",
+        damage: 1,
+      },
+      {
+        id: "ground-hazard-2",
+        kind: "hazard",
+        tile: { tileX: 13, tileZ: 0 },
+        color: "#da8577",
+        damage: 1,
       },
     ],
     zones: [

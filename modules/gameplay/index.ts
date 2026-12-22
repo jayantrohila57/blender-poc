@@ -57,6 +57,11 @@ export {
   gameplaySubscribeEvents,
 } from "@modules/gameplay/utils/gameplay-event-log"
 export {
+  type GameplayGroundFeature,
+  gameplayGroundFeaturesReset,
+  useGameplayGroundFeatures,
+} from "@modules/gameplay/utils/gameplay-ground-features"
+export {
   gameplayLoadHazardStripScenario,
   gameplayLoadReachDestinationScenario,
 } from "@modules/gameplay/utils/gameplay-load-objective-scenario"

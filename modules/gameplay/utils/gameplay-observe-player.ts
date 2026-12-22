@@ -1,6 +1,7 @@
 import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayHasCapability } from "@modules/gameplay/utils/gameplay-capabilities"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
+import { gameplayGroundFeaturesObserve } from "@modules/gameplay/utils/gameplay-ground-features"
 import { gameplayApplyHazardDamage } from "@modules/gameplay/utils/gameplay-hazards"
 import {
   gameplayObserveMotionTransitions,
@@ -33,7 +34,11 @@ export function gameplayObservePlayerFrame(
   const world = worldAcquireRollValidationContext(session)
   const { tilePosition, motion } = frame
 
-  if (gameplayObserveMotionTransitions(motion)) return
+  if (gameplayObserveMotionTransitions(motion)) {
+    gameplayGroundFeaturesObserve(frame)
+    return
+  }
+  gameplayGroundFeaturesObserve(frame)
   worldZoneObserve(tilePosition)
   gameplayPickupObserve(frame)
 

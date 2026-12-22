@@ -27,6 +27,7 @@ export function gameplayTriggerDeathRespawn(reason: string): void {
 export function gameplayOnPlayerRespawnIdle(): void {
   if (!awaitingRespawnIdle) return
   awaitingRespawnIdle = false
+  handledForGeneration = null
   gameplayAttributesReviveAfterRespawn()
   playerSetInputBlocked(false)
 }
