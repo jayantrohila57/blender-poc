@@ -76,6 +76,7 @@ export function gameplayRegisterWorldHooks(): () => void {
     before()
     after()
     landing()
+    gameplayResetDeathLatch()
     unregisterResourceActions()
     unregisterTuningSync()
     registered = false

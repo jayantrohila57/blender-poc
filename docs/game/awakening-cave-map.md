@@ -59,3 +59,6 @@ Connections should be at least 3 tiles wide in normal passages; give obstacles a
 4. **Threshold and polish:** accessible gate, lighting and sound, chapter-end transition. No outside world art until the cave itself works.
 
 Do not add extra systems, enemies, or procedural terrain while this opening is being tested. Preserve the existing movement and save modules; registry data should own zone IDs, locations, rewards, and dialogue.
+## Death presentation
+
+At zero HP the cube turns warm red, and a red laser grid erases its volume from top to bottom. After the roughly 1.85-second sequence, the existing blue scanner rematerializes it at the last checkpoint. Input stays locked during the transition; XP and collected items are preserved. Reduced motion skips the scan.

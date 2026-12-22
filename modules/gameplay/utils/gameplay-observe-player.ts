@@ -1,5 +1,6 @@
 import { useGameplayRuntime } from "@modules/gameplay/stores/gameplay-runtime-store"
 import { gameplayHasCapability } from "@modules/gameplay/utils/gameplay-capabilities"
+import { gameplayDeathStep } from "@modules/gameplay/utils/gameplay-death"
 import { gameplayPublish } from "@modules/gameplay/utils/gameplay-event-log"
 import { gameplayGroundFeaturesObserve } from "@modules/gameplay/utils/gameplay-ground-features"
 import { gameplayApplyHazardDamage } from "@modules/gameplay/utils/gameplay-hazards"
@@ -29,6 +30,7 @@ export function gameplayObservePlayerFrame(
   const generation = session.getSessionGeneration()
   if (useGameplayRuntime.getState().sessionGeneration !== generation) return
 
+  if (gameplayDeathStep(PHYSICS_WORLD.fixedTimestepSeconds)) return
   gameplayAttributesRegenStep(PHYSICS_WORLD.fixedTimestepSeconds)
 
   const world = worldAcquireRollValidationContext(session)

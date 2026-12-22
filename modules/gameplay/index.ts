@@ -52,6 +52,10 @@ export {
   useGameplayRuntime,
 } from "@modules/gameplay/stores/gameplay-runtime-store"
 export {
+  gameplayDeathProgress,
+  useGameplayDeathSequence,
+} from "@modules/gameplay/utils/gameplay-death"
+export {
   type GameplayDialogue,
   type GameplayEncounter,
   gameplayCompleteEncounter,

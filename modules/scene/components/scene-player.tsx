@@ -1,5 +1,6 @@
 "use client"
 
+import { useGameplayDeathSequence } from "@modules/gameplay"
 import {
   PLAYER_PHYSICS,
   playerInputPreferencesLoadFromStorage,
@@ -9,6 +10,7 @@ import {
   usePlayerStore,
   usePlayerTouchInputListeners,
 } from "@modules/player"
+import { ScenePlayerDeath } from "@modules/scene/components/scene-player-death"
 import { ScenePlayerSummon } from "@modules/scene/components/scene-player-summon"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
@@ -40,7 +42,9 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
   const session = useSceneWorldSession()
   const syncState = useSceneWorldVoxelSync()
-  const visible = usePlayerStore((state) => state.motion.phase !== "respawning")
+  const spawned = usePlayerStore((state) => state.motion.phase !== "respawning")
+  const dying = useGameplayDeathSequence((s) => s.active !== null)
+  const visible = spawned && !dying
 
   useEffect(() => {
     playerInputPreferencesLoadFromStorage()
@@ -53,6 +57,7 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
 
   return (
     <>
+      <ScenePlayerDeath color={color} texture={texture} />
       <ScenePlayerSummon
         visible={visible}
         playerMesh={mesh}
