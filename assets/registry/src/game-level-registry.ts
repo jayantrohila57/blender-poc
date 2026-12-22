@@ -1,5 +1,6 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
 import type {
+  GameplayEncounter,
   GameplayGroundFeature,
   GameplayLevelResourceDefaults,
   GameplayPickupPlacement,
@@ -11,6 +12,7 @@ import type {
   WorldZoneDefinition,
 } from "@modules/world"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
+import { GAME_GOD_DIALOGUES } from "./game-encounter-registry"
 
 /** Level authoring data; mandatory recovery/gravity states are not user-selectable abilities. */
 export type GameLevelProfile = Readonly<{
@@ -27,6 +29,7 @@ export type GameLevelProfile = Readonly<{
   zones?: readonly WorldZoneDefinition[]
   pickups?: readonly GameplayPickupPlacement[]
   groundFeatures?: readonly GameplayGroundFeature[]
+  encounters?: readonly GameplayEncounter[]
 }>
 
 const { world, player } = GAME_CONTENT_REGISTRY
@@ -84,6 +87,17 @@ export const GAME_LEVEL_REGISTRY = {
         id: "ground-soul-resolve",
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
         tile: { tileX: 8, tileZ: 3 },
+      },
+    ],
+    encounters: [
+      {
+        id: "ground-god",
+        name: "World God Cube",
+        tile: { tileX: 10, tileZ: 3 },
+        radius: 2,
+        color: "#e5d5a4",
+        dialogues: GAME_GOD_DIALOGUES,
+        lockedLine: "Our connection is too weak.",
       },
     ],
     groundFeatures: [

@@ -3,6 +3,7 @@
 import { SceneExplorationTrail } from "@modules/scene/components/scene-exploration-trail"
 import { SceneGroundFeatures } from "@modules/scene/components/scene-ground-features"
 import { SceneResourcePickups } from "@modules/scene/components/scene-resource-pickups"
+import { SceneStoryEncounters } from "@modules/scene/components/scene-story-encounters"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { SceneWorldZones } from "@modules/scene/components/scene-world-zones"
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
@@ -39,6 +40,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
       <SceneWorldZones />
       <SceneResourcePickups />
       <SceneGroundFeatures />
+      <SceneStoryEncounters />
       <SceneExplorationTrail />
       {lines ? (
         <lineSegments geometry={lines} renderOrder={1}>

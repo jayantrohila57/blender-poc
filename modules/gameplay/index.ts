@@ -52,6 +52,15 @@ export {
   useGameplayRuntime,
 } from "@modules/gameplay/stores/gameplay-runtime-store"
 export {
+  type GameplayDialogue,
+  type GameplayEncounter,
+  gameplayCompleteEncounter,
+  gameplayEncounterDialogue,
+  gameplayEncounterInRange,
+  gameplayEncountersReset,
+  useGameplayEncounters,
+} from "@modules/gameplay/utils/gameplay-encounters"
+export {
   gameplayPeekEvents,
   gameplayPublish,
   gameplaySubscribeEvents,
