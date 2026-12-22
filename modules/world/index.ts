@@ -65,6 +65,7 @@ export { worldResolveBlockInstanceAppearance } from "@modules/world/utils/world-
 export { worldResolveSessionSpawn } from "@modules/world/utils/world-resolve-session-spawn"
 export { worldSeedFlatPlayfieldFloor } from "@modules/world/utils/world-seed-flat-playfield-floor"
 export {
+  worldBuildDocument,
   worldSerializeDefaultSeededSessionDocument,
   worldSerializeSessionDocument,
   worldStringifySessionDocument,

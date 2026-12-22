@@ -54,7 +54,12 @@ const Inspectors = dynamic(
 export function GameLevelClient({
   levelId,
   adventure,
-}: Readonly<{ levelId: string; adventure?: LoadedGameSave }>) {
+  onRegionAdvanced,
+}: Readonly<{
+  levelId: string
+  adventure?: LoadedGameSave
+  onRegionAdvanced?: (save: LoadedGameSave) => void
+}>) {
   const router = useRouter()
   const level = gameLevelById(levelId)
   const { ready, status, reset } = useGameWorldSession(
@@ -71,7 +76,7 @@ export function GameLevelClient({
   const touchVisible = useGameTouchVisible(Boolean(level?.flatGround))
   const touchPosition = usePlayerInputPreferences().touchPad.position
   const unlockedIds = useAbilitiesRuntime((s) => s.unlockedIds)
-  const { save, saveBusy, saveNotice, reload } = useAdventureSave(
+  const { save, saveBusy, saveNotice, reload, advance } = useAdventureSave(
     adventure,
     ready
   )
@@ -92,6 +97,13 @@ export function GameLevelClient({
   }
   async function saveAndGo(path: string) {
     if (await save(true)) router.push(path)
+  }
+  async function advanceChapter(nextId: string) {
+    const next = gameLevelById(nextId)
+    if (!next?.flatGround) throw new Error("The next region is not ready.")
+    if (onRegionAdvanced) {
+      onRegionAdvanced(await advance(next.id, next.flatGround))
+    } else router.push(GAME_ROUTES.level(next.id))
   }
   if (!level) return <main>Unknown level</main>
   const abilities = Object.values(
@@ -136,7 +148,11 @@ export function GameLevelClient({
       <GameZoneBanner />
       <GamePickupFeedback />
       <GameStoryEncounter />
-      <GameChapterEnding enabled={Boolean(level.flatGround?.authored)} />
+      <GameChapterEnding
+        chapter={level.chapter}
+        onContinue={advanceChapter}
+        preview={!adventure}
+      />
       <GameSceneMenu
         diagnosticsOpen={inspect}
         onToggleDiagnostics={() => setInspect((v) => !v)}

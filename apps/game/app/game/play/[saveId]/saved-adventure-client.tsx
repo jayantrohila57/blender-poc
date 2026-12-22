@@ -72,9 +72,10 @@ export function SavedAdventureClient({ saveId }: Readonly<{ saveId: string }>) {
     )
   return (
     <GameLevelClient
-      key={loaded.summary.id}
+      key={`${loaded.summary.id}:${loaded.summary.levelId}`}
       levelId={loaded.summary.levelId}
       adventure={loaded}
+      onRegionAdvanced={setLoaded}
     />
   )
 }

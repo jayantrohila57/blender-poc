@@ -6,6 +6,7 @@ import {
   gameLoadSave,
   type LoadedGameSave,
 } from "@modules/save"
+import type { WorldFlatGroundProfile } from "@modules/world"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 export function useAdventureSave(
@@ -84,5 +85,9 @@ export function useAdventureSave(
     const current = await gameLoadSave(adventure.summary.id)
     return current.snapshot
   }, [adventure, controller])
-  return { save, saveBusy, saveNotice, reload }
+  async function advance(levelId: string, ground: WorldFlatGroundProfile) {
+    if (!controller || !ready) throw new Error("Adventure is not ready.")
+    return await controller.advance(levelId, ground)
+  }
+  return { save, saveBusy, saveNotice, reload, advance }
 }

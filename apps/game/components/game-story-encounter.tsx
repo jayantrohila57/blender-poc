@@ -1,5 +1,6 @@
 "use client"
 
+import type { GameLevelProfile } from "@assets/registry"
 import {
   gameplayCompleteEncounter,
   gameplayEncounterDialogue,
@@ -89,22 +90,63 @@ export function GameStoryEncounter() {
   )
 }
 
-export function GameChapterEnding({ enabled }: Readonly<{ enabled: boolean }>) {
+export function GameChapterEnding({
+  chapter,
+  onContinue,
+  preview,
+}: Readonly<{
+  chapter: GameLevelProfile["chapter"]
+  onContinue: (levelId: string) => Promise<void>
+  preview: boolean
+}>) {
   const complete = useGameplayRuntime((s) => s.allObjectivesComplete)
-  if (!enabled || !complete) return null
+  const phase = usePlayerStore((s) => s.motion.phase)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  if (!chapter || !complete) return null
+  async function enter() {
+    if (!chapter?.nextLevelId || busy) return
+    const release = playerAcquireInputBlock()
+    setBusy(true)
+    setError("")
+    try {
+      await onContinue(chapter.nextLevelId)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setBusy(false)
+    } finally {
+      release()
+    }
+  }
   return (
     <section
-      role="status"
-      className="cube-overlay pointer-events-none absolute top-24 left-1/2 z-30 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 p-4 text-center"
+      aria-label="Chapter complete"
+      className="cube-overlay absolute top-24 left-1/2 z-30 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 p-4 text-center"
     >
       <p className="text-xs tracking-widest text-[#d4c397]">
-        CHAPTER I COMPLETE
+        CHAPTER {chapter.number} COMPLETE
       </p>
-      <h2 className="mt-2 text-lg font-semibold">The Threshold</h2>
-      <p className="mt-1 text-xs text-white/65">
-        Your journey has only just begun. The world beyond the cave remains
-        unknown.
-      </p>
+      <h2 className="mt-2 text-lg font-semibold">{chapter.title}</h2>
+      <p className="mt-1 text-xs text-white/65">{chapter.ending}</p>
+      {chapter.nextLevelId && (
+        <button
+          disabled={busy || (phase !== "idle" && phase !== "blocked")}
+          type="button"
+          onClick={() => void enter()}
+          className="cube-action mt-4 min-h-10 w-full px-4 py-2 text-sm disabled:opacity-50"
+        >
+          {busy
+            ? "Entering…"
+            : preview
+              ? "Preview next region"
+              : (chapter.nextLabel ?? "Continue")}
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="mt-2 text-xs text-[#efa89b]">
+          {error}
+        </p>
+      )}
     </section>
   )
 }

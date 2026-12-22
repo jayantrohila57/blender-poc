@@ -13,6 +13,12 @@ import type {
 } from "@modules/world"
 
 export const GAME_SAVE_VERSION = 1 as const
+export type GameCompletedRegion = Readonly<{
+  levelId: string
+  trail?: WorldTrailDocument
+  zones?: WorldZoneDocument
+  pickups?: GameplayPickupDocument
+}>
 export type GameSaveSnapshot = Readonly<{
   version: typeof GAME_SAVE_VERSION
   levelId: string
@@ -30,6 +36,7 @@ export type GameSaveSnapshot = Readonly<{
   zones?: WorldZoneDocument
   pickups?: GameplayPickupDocument
   resources: Readonly<{ blocks: number; collectibles: number }>
+  completedRegions?: readonly GameCompletedRegion[]
 }>
 
 export type GameSaveSummary = {

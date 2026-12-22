@@ -22,6 +22,13 @@ import { GAME_GOD_DIALOGUES } from "./game-encounter-registry"
 export type GameLevelProfile = Readonly<{
   id: string
   label: string
+  chapter?: Readonly<{
+    number: number
+    title: string
+    ending: string
+    nextLevelId?: string
+    nextLabel?: string
+  }>
   biome: EnvironmentBiomeId
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
@@ -163,6 +170,14 @@ export const GAME_LEVEL_REGISTRY = {
   "awakening-cave": {
     id: "awakening-cave",
     label: "The Awakening",
+    chapter: {
+      number: 1,
+      title: "The Threshold",
+      ending:
+        "You have uncovered enough to leave the cave. The world beyond awaits.",
+      nextLevelId: "first-valley",
+      nextLabel: "Step outside",
+    },
     biome: "caves",
     blocks: [
       VOXEL_BLOCK.AIR,
@@ -261,6 +276,110 @@ export const GAME_LEVEL_REGISTRY = {
         dialogues: [GAME_GOD_DIALOGUES[1]],
         lockedLine:
           "Our connection is still weak. Gather the three soul fragments and return at Level 2.",
+      },
+    ],
+  },
+  "first-valley": {
+    id: "first-valley",
+    label: "The First Valley",
+    chapter: {
+      number: 2,
+      title: "The Quiet Clearing",
+      ending:
+        "You've discovered your first landmark beyond the cave. Take a moment to look around.",
+    },
+    biome: "valleys",
+    blocks: [
+      VOXEL_BLOCK.AIR,
+      VOXEL_BLOCK.GRASS,
+      VOXEL_BLOCK.STONE,
+      VOXEL_BLOCK.BEDROCK,
+      VOXEL_BLOCK.SAND,
+      VOXEL_BLOCK.PLATFORM,
+    ],
+    movements: ["rolling", "jumping"],
+    abilities: [],
+    abilityUnlocks: { 2: ["enhanced-jump"], 3: ["strength-surge"] },
+    attributes: player.levelOneResources,
+    movementOverrides: {
+      rollSpeed: 9,
+      gravity: 24,
+      jumpHeight: 1.25,
+      allowDrops: false,
+    },
+    flatGround: {
+      bounds: {
+        minTileX: -1000,
+        maxTileX: 999,
+        minTileZ: -1000,
+        maxTileZ: 999,
+      },
+      spawn: { tileX: 50, tileZ: 0 },
+      destination: { tileX: 128, tileZ: 0 },
+      block: VOXEL_BLOCK.GRASS,
+      chunkRadius: 2,
+      spawnPad: {
+        radius: 1,
+        block: VOXEL_BLOCK.STONE,
+        centerBlock: VOXEL_BLOCK.BEDROCK,
+      },
+    },
+    zones: [
+      {
+        id: "valley-mouth",
+        name: "Cave Mouth",
+        description: "For the first time, you see the sky.",
+        bounds: { minTileX: 46, maxTileX: 55, minTileZ: -5, maxTileZ: 5 },
+        color: "#d8c299",
+      },
+      {
+        id: "valley-meadow",
+        name: "Open Meadow",
+        description: "There is no prescribed path. Explore and discover.",
+        bounds: { minTileX: 65, maxTileX: 95, minTileZ: -20, maxTileZ: 20 },
+        color: "#92b8a5",
+      },
+      {
+        id: "valley-clearing",
+        name: "Quiet Clearing",
+        description: "A place to recover before the next discovery.",
+        bounds: { minTileX: 122, maxTileX: 134, minTileZ: -6, maxTileZ: 6 },
+        color: "#d8c299",
+      },
+    ],
+    pickups: [
+      {
+        id: "valley-vitality",
+        item: GAME_CONTENT_REGISTRY.pickups.vitality,
+        tile: { tileX: 56, tileZ: 2 },
+      },
+      {
+        id: "valley-stamina",
+        item: GAME_CONTENT_REGISTRY.pickups.stamina,
+        tile: { tileX: 75, tileZ: -4 },
+      },
+      {
+        id: "valley-mana",
+        item: GAME_CONTENT_REGISTRY.pickups.mana,
+        tile: { tileX: 84, tileZ: 4 },
+      },
+      {
+        id: "valley-soul-1",
+        item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
+        tile: { tileX: 72, tileZ: 6 },
+      },
+      {
+        id: "valley-soul-2",
+        item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
+        tile: { tileX: 92, tileZ: -7 },
+      },
+    ],
+    groundFeatures: [
+      {
+        id: "valley-checkpoint",
+        kind: "checkpoint",
+        tile: { tileX: 50, tileZ: 0 },
+        color: "#91c4bd",
       },
     ],
   },

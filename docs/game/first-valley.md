@@ -1,0 +1,7 @@
+# Chapter II — The First Valley (foundation)
+
+The Awakening cave's registered chapter ending unlocks the **Step outside** action only after its threshold objective has completed. Chapter II opens at world tile (50, 0), just beyond the cave coordinate footprint, and has a 2,000 × 2,000 m streamed grass surface. The starting waypoint, open meadow and quiet clearing are independently discoverable. The first outdoor exploration destination is (128, 0). Terrain detail, creatures and elemental interactions are deliberately deferred until the next gameplay tests.
+
+The chapter transition keeps the same IndexedDB save ID and atomically writes the completed source checkpoint and destination checkpoint. HP/EP/MP (including current values), XP, level, unlocked and equipped abilities, earned story flags and resources are preserved. The previous region's trail, jumps, discovered zones and consumed pickup IDs are carried in completed-region history. The new region starts with a new checkpoint, local map and pickup placements. Reload restores the current region, not the previous cave. If the active transition checkpoint is invalid, the completed source checkpoint can be recovered without mutating the original records until a new save is made.
+
+Verified the full cave-to-valley flow through the real saved-game route in the ChatGPT browser: level 2, 3/6 HP, 28/28 EP, 1/14 MP and Enhanced Jump carried forward. A valley vitality shard increased HP to 4/6. Reload restored the same save, region, tile (56, 2), stats, ability and 8 m traveled.

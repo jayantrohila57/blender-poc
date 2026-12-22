@@ -17,7 +17,7 @@ import type {
   WorldVoxelVolume,
 } from "@modules/world/world-voxel.types"
 
-function worldBuildDocument(
+export function worldBuildDocument(
   volume: WorldVoxelVolume,
   bounds: WorldPlayableTileBounds,
   configuredSpawnTile: VoxelTileCoord

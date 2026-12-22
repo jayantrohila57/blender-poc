@@ -175,6 +175,21 @@ function validPickups(value: unknown): boolean {
       new Set(value.collectedIds).size === value.collectedIds.length)
   )
 }
+function validCompletedRegions(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.length <= 128 &&
+      value.every(
+        (entry) =>
+          record(entry) &&
+          typeof entry.levelId === "string" &&
+          validTrail(entry.trail) &&
+          validZones(entry.zones) &&
+          validPickups(entry.pickups)
+      ))
+  )
+}
 function validPose(value: unknown): boolean {
   return (
     record(value) &&
@@ -203,6 +218,7 @@ export function gameValidateSnapshot(
     !validTrail(raw.trail) ||
     !validZones(raw.zones) ||
     !validPickups(raw.pickups) ||
+    !validCompletedRegions(raw.completedRegions) ||
     (raw.checkpoint !== null && !tile(raw.checkpoint)) ||
     !Array.isArray(raw.objectives) ||
     !raw.objectives.every(validObjective) ||

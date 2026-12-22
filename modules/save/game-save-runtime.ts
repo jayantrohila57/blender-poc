@@ -15,7 +15,11 @@ import {
   usePlayerStore,
 } from "@modules/player"
 import { resourcesRuntimeReset, useResourcesRuntime } from "@modules/resources"
+import { VOXEL_CUBE_BODY } from "@modules/voxel"
 import {
+  type WorldFlatGroundProfile,
+  worldBuildDocument,
+  worldBuildFlatGround,
   worldIsSessionGameplayBlocked,
   worldLoadSessionDocument,
   worldPeekGameSession,
@@ -25,10 +29,11 @@ import {
 } from "@modules/world"
 import {
   GAME_SAVE_VERSION,
+  type GameCompletedRegion,
   type GameSaveSnapshot,
   type LoadedGameSave,
 } from "./game-save.types"
-import { gameSaveCheckpoint } from "./game-save-manager"
+import { gameAdvanceRegion, gameSaveCheckpoint } from "./game-save-manager"
 
 function stableFrame() {
   if (worldIsSessionGameplayBlocked() || !worldPeekGameSession()) return null
@@ -46,7 +51,8 @@ function stableFrame() {
 
 /** Snapshot only settled poses; do not serialize ephemeral physics/timers. */
 export function gameCaptureCheckpoint(
-  levelId: string
+  levelId: string,
+  completedRegions?: readonly GameCompletedRegion[]
 ): GameSaveSnapshot | null {
   const stable = stableFrame()
   if (!stable) return null
@@ -58,6 +64,7 @@ export function gameCaptureCheckpoint(
   return {
     version: GAME_SAVE_VERSION,
     levelId,
+    completedRegions,
     world,
     player: {
       ...player,
@@ -115,6 +122,54 @@ export function gameRestoreCheckpoint(snapshot: GameSaveSnapshot) {
     throw new Error("Cannot restore the saved position.")
 }
 
+/** Pure destination snapshot builder: no live-session mutation before the save commits. */
+export function gameBuildRegionCheckpoint(
+  source: GameSaveSnapshot,
+  levelId: string,
+  ground: WorldFlatGroundProfile
+): GameSaveSnapshot {
+  const built = worldBuildFlatGround(ground)
+  return {
+    ...source,
+    levelId,
+    completedRegions: [
+      ...(source.completedRegions ?? []),
+      {
+        levelId: source.levelId,
+        trail: source.trail,
+        zones: source.zones,
+        pickups: source.pickups,
+      },
+    ],
+    world: worldBuildDocument(
+      built.volume,
+      built.bounds,
+      built.configuredSpawnTile
+    ),
+    pose: {
+      tile: { ...ground.spawn },
+      centerY: VOXEL_CUBE_BODY.cubeHalfExtentMeters,
+      orientation: { x: 0, y: 0, z: 0, w: 1 },
+    },
+    checkpoint: { ...ground.spawn },
+    objectives: [
+      {
+        definition: {
+          id: "ground-destination",
+          kind: "reach_tile",
+          title: "Reach destination",
+          tile: ground.destination,
+          requiredFlag: ground.authored?.gate?.requiredFlag,
+        },
+        completed: false,
+      },
+    ],
+    trail: { visited: [{ ...ground.spawn }], distanceMeters: 0, jumps: [] },
+    zones: undefined,
+    pickups: undefined,
+  }
+}
+
 function currentStamp(): string | null {
   const stable = stableFrame(),
     session = worldPeekGameSession()
@@ -151,16 +206,27 @@ export function gameCreateSaveController(loaded: LoadedGameSave) {
   let recovered = loaded.recovered
   let stamp: string | null = null
   let pending: Promise<GameSaveOutcome> | null = null
+  let advancing = false
   async function save(force = false): Promise<GameSaveOutcome> {
     while (pending) {
       const result = await pending
       if (!force) return result
     }
+    if (advancing) return "not-ready"
     const nextStamp = currentStamp()
     if (nextStamp === null) return "not-ready"
     if (!force && stamp === nextStamp) return "unchanged"
-    const snapshot = gameCaptureCheckpoint(loaded.summary.levelId)
+    const snapshot = gameCaptureCheckpoint(
+      loaded.summary.levelId,
+      loaded.snapshot?.completedRegions
+    )
     if (!snapshot) return "not-ready"
+    return writeCheckpoint(snapshot, nextStamp)
+  }
+  async function writeCheckpoint(
+    snapshot: GameSaveSnapshot,
+    nextStamp: string
+  ): Promise<GameSaveOutcome> {
     const write = gameSaveCheckpoint(
       loaded.summary.id,
       revision,
@@ -179,8 +245,45 @@ export function gameCreateSaveController(loaded: LoadedGameSave) {
       if (pending === write) pending = null
     }
   }
+  async function advance(
+    levelId: string,
+    ground: WorldFlatGroundProfile
+  ): Promise<LoadedGameSave> {
+    if (advancing) throw new Error("Already entering the next region.")
+    advancing = true
+    try {
+      await pending
+      const source = gameCaptureCheckpoint(
+        loaded.summary.levelId,
+        loaded.snapshot?.completedRegions
+      )
+      if (!source) throw new Error("Stop moving before leaving the region.")
+      if (recovered) {
+        const restored = await gameSaveCheckpoint(
+          loaded.summary.id,
+          revision,
+          source,
+          true
+        )
+        revision = restored.revision
+        recovered = false
+      }
+      const destination = gameBuildRegionCheckpoint(source, levelId, ground)
+      const summary = await gameAdvanceRegion(
+        loaded.summary.id,
+        revision,
+        source,
+        destination
+      )
+      return { summary, snapshot: destination, recovered: false }
+    } catch (error) {
+      advancing = false
+      throw error
+    }
+  }
   return {
     save,
+    advance,
     waitForPending: async () => {
       await pending
     },
