@@ -24,6 +24,10 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import {
+  GamePickupFeedback,
+  GamePickupTestControls,
+} from "@/components/game-pickup-feedback"
 import { GamePlayHud } from "@/components/game-play-hud"
 import { GameSceneMenu } from "@/components/game-scene-menu"
 import { GameZoneBanner } from "@/components/game-zone-banner"
@@ -126,6 +130,7 @@ export function GameLevelClient({
       {ready && showResourceHud && <GamePlayHud label={level.label} />}
       <ExplorationMapSlot ready={ready} ground={level.flatGround} />
       <GameZoneBanner />
+      <GamePickupFeedback />
       <GameSceneMenu
         diagnosticsOpen={inspect}
         onToggleDiagnostics={() => setInspect((v) => !v)}
@@ -188,6 +193,7 @@ export function GameLevelClient({
             Tile {tile.tileX}, {tile.tileZ} · {phase} · {rollSpeed} m/s
           </p>
           <GamePoseDiagnostic />
+          <GamePickupTestControls />
           <p className="text-muted-foreground text-xs">{status}</p>
           <p className="py-2 text-xs">
             Movements:{" "}

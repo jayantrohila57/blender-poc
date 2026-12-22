@@ -13,6 +13,7 @@ export type GameplayEventKind =
   | "player.exhausted"
   | "player.respawned"
   | "checkpoint.activate"
+  | "pickup.collected"
   | "objective.completed"
   | "objective.failed"
   | "health.changed"

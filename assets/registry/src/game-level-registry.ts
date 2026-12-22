@@ -1,4 +1,5 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
+import type { GameplayPickupPlacement } from "@modules/gameplay"
 import type { PlayerMovementState, PlayerTuning } from "@modules/player"
 import { VOXEL_BLOCK, VOXEL_UNIT, type VoxelBlockId } from "@modules/voxel"
 import type {
@@ -19,6 +20,7 @@ export type GameLevelProfile = Readonly<{
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
   zones?: readonly WorldZoneDefinition[]
+  pickups?: readonly GameplayPickupPlacement[]
 }>
 
 const { world, player } = GAME_CONTENT_REGISTRY
@@ -49,6 +51,23 @@ export const GAME_LEVEL_REGISTRY = {
       jumpHeight: 1.25,
       allowDrops: false,
     },
+    pickups: [
+      {
+        id: "ground-vitality-1",
+        item: GAME_CONTENT_REGISTRY.pickups.vitality,
+        tile: { tileX: 5, tileZ: -2 },
+      },
+      {
+        id: "ground-stamina-1",
+        item: GAME_CONTENT_REGISTRY.pickups.stamina,
+        tile: { tileX: 4, tileZ: 0 },
+      },
+      {
+        id: "ground-mana-1",
+        item: GAME_CONTENT_REGISTRY.pickups.mana,
+        tile: { tileX: 5, tileZ: 2 },
+      },
+    ],
     zones: [
       {
         id: "awakening-site",

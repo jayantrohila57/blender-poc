@@ -163,6 +163,18 @@ function validZones(value: unknown): boolean {
       new Set(value.discoveredIds).size === value.discoveredIds.length)
   )
 }
+function validPickups(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (record(value) &&
+      Array.isArray(value.collectedIds) &&
+      value.collectedIds.length <= 100000 &&
+      value.collectedIds.every(
+        (id) => typeof id === "string" && id.length <= 128
+      ) &&
+      new Set(value.collectedIds).size === value.collectedIds.length)
+  )
+}
 function validPose(value: unknown): boolean {
   return (
     record(value) &&
@@ -190,6 +202,7 @@ export function gameValidateSnapshot(
     !validPose(raw.pose) ||
     !validTrail(raw.trail) ||
     !validZones(raw.zones) ||
+    !validPickups(raw.pickups) ||
     (raw.checkpoint !== null && !tile(raw.checkpoint)) ||
     !Array.isArray(raw.objectives) ||
     !raw.objectives.every(validObjective) ||

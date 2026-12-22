@@ -1,5 +1,6 @@
 import type { AbilitySessionDocumentV1 } from "@modules/abilities"
 import type {
+  GameplayPickupDocument,
   GameplayPlayerStateDocumentV1,
   GameplayRuntimeState,
 } from "@modules/gameplay"
@@ -27,6 +28,7 @@ export type GameSaveSnapshot = Readonly<{
   objectives: GameplayRuntimeState["objectives"]
   trail?: WorldTrailDocument
   zones?: WorldZoneDocument
+  pickups?: GameplayPickupDocument
   resources: Readonly<{ blocks: number; collectibles: number }>
 }>
 

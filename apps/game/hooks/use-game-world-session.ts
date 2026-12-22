@@ -15,7 +15,12 @@ function startSession(
   if (snapshot) {
     session.stopGround()
     gameRestoreCheckpoint(snapshot)
-    session.startGround(snapshot.pose.tile, snapshot.trail, snapshot.zones)
+    session.startGround(
+      snapshot.pose.tile,
+      snapshot.trail,
+      snapshot.zones,
+      snapshot.pickups
+    )
     return { ready: true, message: "Adventure restored" }
   }
   const result = session.reset()

@@ -17,3 +17,5 @@ export {
   GAME_LIBRARY_ENTRIES,
   gameLibraryEntryById,
 } from "./game-library-catalogue"
+
+export { GAME_PICKUP_REGISTRY } from "./game-pickup-registry"

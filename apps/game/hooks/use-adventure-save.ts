@@ -63,7 +63,8 @@ export function useAdventureSave(
       if (
         latest.kind === "checkpoint.activate" ||
         latest.kind === "objective.completed" ||
-        latest.kind === "ability.unlocked"
+        latest.kind === "ability.unlocked" ||
+        latest.kind === "pickup.collected"
       ) {
         window.clearTimeout(milestoneTimer)
         milestoneTimer = window.setTimeout(attempt, 450)

@@ -3,6 +3,7 @@ import {
   abilitySerializeSessionDocument,
 } from "@modules/abilities"
 import {
+  gameplayPickupSnapshot,
   gameplayQueuePlayerResetPolicy,
   gameplayRestorePlayerStateDocument,
   gameplaySerializePlayerStateDocument,
@@ -79,6 +80,7 @@ export function gameCaptureCheckpoint(
     resources: { blocks, collectibles },
     trail: worldTrailSnapshot(),
     zones: worldZoneSnapshot(),
+    pickups: gameplayPickupSnapshot(),
   }
 }
 
@@ -137,6 +139,7 @@ function currentStamp(): string | null {
     gameplay.objectives,
     worldTrailSnapshot(),
     worldZoneSnapshot(),
+    gameplayPickupSnapshot(),
   ])
 }
 

@@ -34,10 +34,13 @@ import {
   VOXEL_UNIT,
 } from "@modules/voxel"
 
+import { GAME_PICKUP_REGISTRY } from "./game-pickup-registry"
+
 /** Shared read-only registry of production domain definitions. No app state or copies of domain rules. */
 export const GAME_CONTENT_REGISTRY = {
   assets: ASSET_CATALOGUE_ENTRIES,
   cases: ASSET_CASE_REGISTRY,
+  pickups: GAME_PICKUP_REGISTRY,
   world: {
     blocks: VOXEL_BLOCK_BY_ID,
     materials: VOXEL_MATERIAL_BY_ID,

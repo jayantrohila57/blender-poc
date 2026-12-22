@@ -8,6 +8,7 @@ import {
 } from "@modules/gameplay/utils/gameplay-observe-player-motion"
 import { gameplayObserveTileEnter } from "@modules/gameplay/utils/gameplay-observe-player-tile"
 import { gameplayAttributesRegenStep } from "@modules/gameplay/utils/gameplay-player-attributes-regen"
+import { gameplayPickupObserve } from "@modules/gameplay/utils/gameplay-resource-pickups"
 import { PHYSICS_WORLD } from "@modules/physics"
 import type { PlayerStore } from "@modules/player/stores/player-store"
 import type { VoxelTileCoord } from "@modules/voxel"
@@ -34,6 +35,7 @@ export function gameplayObservePlayerFrame(
 
   if (gameplayObserveMotionTransitions(motion)) return
   worldZoneObserve(tilePosition)
+  gameplayPickupObserve(frame)
 
   // Airborne column crossings are not floor contact: defer hazards, checkpoints and objectives until landing.
   if (

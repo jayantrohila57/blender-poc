@@ -4,8 +4,11 @@ import {
   environmentGetBiomeDefinition,
 } from "@modules/environment"
 import {
+  type GameplayPickupDocument,
+  type GameplayPickupPlacement,
   gameplayAttributesResetToDefaults,
   gameplayInstallObjectives,
+  gameplayPickupsReset,
   gameplayQueuePlayerResetPolicy,
   gameplayRegisterWorldHooks,
   gameplaySetLevelResourceDefaults,
@@ -45,6 +48,7 @@ type GamePrototypeLevelRules = Readonly<{
   movementOverrides?: Partial<PlayerTuning>
   flatGround?: WorldFlatGroundProfile
   zones?: readonly WorldZoneDefinition[]
+  pickups?: readonly GameplayPickupPlacement[]
 }>
 
 /** Scope registered content rules to the mounted level session. */
@@ -67,11 +71,13 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     unsubscribeGround = undefined
     worldTrailReset()
     worldZoneReset()
+    gameplayPickupsReset()
   }
   function startGround(
     center?: VoxelTileCoord,
     savedTrail?: WorldTrailDocument,
-    savedZones?: WorldZoneDocument
+    savedZones?: WorldZoneDocument,
+    savedPickups?: GameplayPickupDocument
   ) {
     const ground = profile.flatGround
     if (!ground) return
@@ -81,6 +87,7 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     const initial = center ?? ground.spawn
     worldTrailReset(ground.spawn, savedTrail)
     worldZoneReset(profile.zones, initial, savedZones, savedTrail?.visited)
+    gameplayPickupsReset(profile.pickups, savedPickups)
     unsubscribeGround = gamePrototypeBindGroundTraversal(
       session,
       ground,

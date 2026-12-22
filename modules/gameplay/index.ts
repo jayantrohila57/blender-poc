@@ -105,6 +105,15 @@ export {
   gameplaySerializePlayerStateDocument,
 } from "@modules/gameplay/utils/gameplay-player-state-serialize"
 export {
+  type GameplayPickupDefinition,
+  type GameplayPickupDocument,
+  type GameplayPickupPlacement,
+  gameplayPickupObserve,
+  gameplayPickupSnapshot,
+  gameplayPickupsReset,
+  useGameplayPickups,
+} from "@modules/gameplay/utils/gameplay-resource-pickups"
+export {
   gameplayApplyScenarioAttributeProfile,
   gameplayClearScenarioAttributeSession,
   gameplayPeekActiveScenarioId,

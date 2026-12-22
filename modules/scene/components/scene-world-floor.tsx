@@ -1,6 +1,7 @@
 "use client"
 
 import { SceneExplorationTrail } from "@modules/scene/components/scene-exploration-trail"
+import { SceneResourcePickups } from "@modules/scene/components/scene-resource-pickups"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { SceneWorldZones } from "@modules/scene/components/scene-world-zones"
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
@@ -35,6 +36,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
     <Suspense fallback={null}>
       <SceneVoxelBlocks />
       <SceneWorldZones />
+      <SceneResourcePickups />
       <SceneExplorationTrail />
       {lines ? (
         <lineSegments geometry={lines} renderOrder={1}>
