@@ -12,11 +12,13 @@ import {
 import { ScenePlayerSummon } from "@modules/scene/components/scene-player-summon"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
+import { useScenePickupFlash } from "@modules/scene/hooks/scene-use-pickup-flash"
 import { sceneCreatePlayerSurface } from "@modules/scene/utils/scene-player-surface"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
   CuboidCollider,
   type Mesh,
+  type MeshLambertMaterial,
   type RapierRigidBody,
   RigidBody,
 } from "@workspace/three"
@@ -30,6 +32,8 @@ type ScenePlayerProps = Readonly<{
 export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
   const texture = useMemo(sceneCreatePlayerSurface, [])
   useEffect(() => () => texture.dispose(), [texture])
+  const material = useRef<MeshLambertMaterial>(null)
+  useScenePickupFlash(material, color)
   const ownMesh = useRef<Mesh>(null)
   const mesh = playerMesh ?? ownMesh
   const bodyRef = useRef<RapierRigidBody>(null)
@@ -70,7 +74,12 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
           <boxGeometry
             args={[footprintMeters, footprintMeters, footprintMeters]}
           />
-          <meshLambertMaterial color={color} map={texture} />
+          <meshLambertMaterial
+            ref={material}
+            color={color}
+            map={texture}
+            emissiveIntensity={0}
+          />
         </mesh>
       </RigidBody>
     </>
