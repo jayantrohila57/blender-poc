@@ -17,6 +17,7 @@ import {
   usePlayerTouchPadVisible,
   usePlayerTuning,
 } from "@modules/player"
+import { useGameUiPreferences } from "@modules/shell"
 import { ChevronDownIcon, MenuIcon } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
@@ -48,6 +49,8 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
   const tile = usePlayerStore((s) => s.tilePosition)
   const phase = usePlayerStore((s) => s.motion.phase)
   const rollSpeed = usePlayerTuning((s) => s.rollSpeed)
+  const showResourceHud = useGameUiPreferences((s) => s.showResourceHud)
+  const showControlHints = useGameUiPreferences((s) => s.showControlHints)
   const touchVisible = usePlayerTouchPadVisible()
   const touchPosition = usePlayerInputPreferences().touchPad.position
   const unlockedIds = useAbilitiesRuntime((s) => s.unlockedIds)
@@ -90,7 +93,7 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
           {status}
         </div>
       )}
-      {ready && <GamePlayHud label={level.label} />}
+      {ready && showResourceHud && <GamePlayHud label={level.label} />}
       <div className="absolute top-4 right-4 z-30 sm:top-6 sm:right-6">
         <details className="group relative">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-white/15 bg-[#111913]/90 px-3 text-sm font-medium shadow-lg backdrop-blur-sm hover:bg-[#273329] [&::-webkit-details-marker]:hidden">
@@ -178,7 +181,7 @@ export function GameLevelClient({ levelId }: Readonly<{ levelId: string }>) {
               ))}
             </div>
           )}
-          {!touchVisible && (
+          {!touchVisible && showControlHints && (
             <p className="hidden rounded bg-[#111913]/70 px-3 py-1.5 text-xs text-[#c0c8bb] md:block">
               WASD / arrow keys to move{showJump ? " · Space to jump" : ""}
             </p>
