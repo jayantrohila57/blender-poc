@@ -1,6 +1,6 @@
 # Game documentation
 
-Shared game runtime and Lab Game Prototype documentation for Phase GAME.01.
+Shared game runtime and historical Lab Game Prototype documentation. The active project now has only the Game app; see the proposed playable adventure plan for the next steps.
 
 | Document | Purpose |
 | --- | --- |
@@ -11,4 +11,5 @@ Shared game runtime and Lab Game Prototype documentation for Phase GAME.01.
 | [game-configuration.md](./game-configuration.md) | Prototype config contracts |
 | [system-integration-matrix.md](./system-integration-matrix.md) | Module responsibilities |
 | [game-verification-matrix.md](./game-verification-matrix.md) | Manual checks |
-| [game-roadmap.md](./game-roadmap.md) | Next steps toward `apps/game` |
+| [game-roadmap.md](./game-roadmap.md) | Historical GAME.01 integration roadmap |
+| [playable-adventure-plan.md](./playable-adventure-plan.md) | Proposed first complete adventure and phased build order |
