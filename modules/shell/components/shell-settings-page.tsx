@@ -13,6 +13,7 @@ import {
   TabsPanel,
   TabsTab,
 } from "@workspace/ui/components/tabs"
+import { useIsMobile } from "@workspace/ui/hooks/use-media-query"
 import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { type ReactNode, Suspense } from "react"
@@ -99,6 +100,7 @@ function resolveSettingsTab(value: string | null): ShellSettingsTab {
 function ShellSettingsPageContent() {
   const searchParams = useSearchParams()
   const activeTab = resolveSettingsTab(searchParams.get("tab"))
+  const mobile = useIsMobile()
 
   return (
     <div
@@ -113,19 +115,19 @@ function ShellSettingsPageContent() {
       </header>
       <div className="min-h-0 flex-1 overflow-hidden">
         <Tabs
-          className="flex h-full min-h-0 flex-row gap-0"
+          className="flex h-full min-h-0 flex-col gap-0 md:flex-row"
           defaultValue={activeTab}
           key={activeTab}
-          orientation="vertical"
+          orientation={mobile ? "horizontal" : "vertical"}
         >
-          <div className="border-border flex w-40 shrink-0 flex-col border-r px-2 py-3">
+          <div className="border-border flex w-full shrink-0 border-b px-2 py-2 md:w-40 md:flex-col md:border-r md:border-b-0 md:py-3">
             <TabsList
-              className="h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0"
+              className="h-auto w-full items-stretch gap-0.5 overflow-x-auto bg-transparent p-0 md:flex-col"
               variant="underline"
             >
               {SHELL_SETTINGS_TABS.map((tab) => (
                 <TabsTab
-                  className="w-full justify-start px-2"
+                  className="shrink-0 justify-center px-2 text-xs md:w-full md:justify-start md:text-sm"
                   key={tab}
                   value={tab}
                 >
@@ -135,7 +137,7 @@ function ShellSettingsPageContent() {
             </TabsList>
           </div>
           <ScrollArea className="min-h-0 min-w-0 flex-1" overscrollContain>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <ShellSettingsTabPanels />
             </div>
           </ScrollArea>

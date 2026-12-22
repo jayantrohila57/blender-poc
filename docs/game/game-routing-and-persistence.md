@@ -1,6 +1,6 @@
 # Cube — routing, game lifecycle and offline saves
 
-**Status:** Proposed implementation contract, 2026-12-22. Applies to the sole active Game app. See [playable-adventure-plan.md](./playable-adventure-plan.md). The current build has the landing launcher and existing Game routes under /game, but does not yet have persistent IndexedDB saves or the player-facing title flow.
+**Status:** Proposed implementation contract, 2026-12-22. Applies to the sole active Game app. See [playable-adventure-plan.md](./playable-adventure-plan.md). The current build has a minimalist isometric landing, title menu, full-screen sandbox/level play with compact HUD and optional diagnostics, and simplified responsive settings under /game. Save-backed New Game, Continue, adventure routes and IndexedDB remain pending.
 
 ## Player routes
 

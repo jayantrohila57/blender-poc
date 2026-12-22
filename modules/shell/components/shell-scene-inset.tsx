@@ -30,12 +30,23 @@ const GameplayPlayerHud = dynamic(
   { ssr: false }
 )
 
-export function ShellSceneInset() {
+export function ShellSceneInset({
+  showHud = true,
+  gameTouchControls = false,
+  showJumpControl = true,
+}: Readonly<{
+  showHud?: boolean
+  gameTouchControls?: boolean
+  showJumpControl?: boolean
+}>) {
   return (
     <div className="relative h-full min-h-0 w-full flex-1">
       <SceneGameCanvas placement="inset" />
-      <GameplayPlayerHud />
-      <PlayerTouchDirectionalPad />
+      {showHud && <GameplayPlayerHud />}
+      <PlayerTouchDirectionalPad
+        gameAppearance={gameTouchControls}
+        showJump={showJumpControl}
+      />
     </div>
   )
 }

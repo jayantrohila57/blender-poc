@@ -40,9 +40,11 @@ const DIRECTION_ICONS = {
 function PlayerTouchDirectionButton({
   controlSizeClassName,
   direction,
+  gameAppearance = false,
 }: Readonly<{
   controlSizeClassName: string
   direction: PlayerAction
+  gameAppearance?: boolean
 }>) {
   const Icon = DIRECTION_ICONS[direction]
 
@@ -78,7 +80,9 @@ function PlayerTouchDirectionButton({
       aria-label={PLAYER_TOUCH_DIRECTION_LABELS[direction]}
       className={cn(
         controlSizeClassName,
-        "bg-sidebar/90 text-sidebar-foreground border-sidebar-border touch-manipulation shadow-sm backdrop-blur-sm select-none"
+        gameAppearance
+          ? "touch-manipulation border-white/20 bg-[#111913]/85 text-[#eef0e7] shadow-sm backdrop-blur-sm select-none hover:bg-[#273329]"
+          : "bg-sidebar/90 text-sidebar-foreground border-sidebar-border touch-manipulation shadow-sm backdrop-blur-sm select-none"
       )}
       data-slot={PLAYER_TOUCH_DIRECTION_SLOTS[direction]}
       onLostPointerCapture={onLostPointerCapture}
@@ -94,7 +98,10 @@ function PlayerTouchDirectionButton({
   )
 }
 
-export function PlayerTouchDirectionalPad() {
+export function PlayerTouchDirectionalPad({
+  gameAppearance = false,
+  showJump = true,
+}: Readonly<{ gameAppearance?: boolean; showJump?: boolean }> = {}) {
   const visible = usePlayerTouchPadVisible()
   const preferences = usePlayerInputPreferences()
   const controlSizeClassName = playerTouchPadControlSizeClassName(
@@ -124,14 +131,17 @@ export function PlayerTouchDirectionalPad() {
       )}
       data-slot="player-touch-pad"
     >
-      <PlayerTouchDirectionButton
-        direction="jump"
-        controlSizeClassName={cn(
-          controlSizeClassName,
-          "pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] touch-none rounded-full",
-          preferences.touchPad.position === "right" ? "left-4" : "right-4"
-        )}
-      />
+      {showJump && (
+        <PlayerTouchDirectionButton
+          gameAppearance={gameAppearance}
+          direction="jump"
+          controlSizeClassName={cn(
+            controlSizeClassName,
+            "pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] touch-none rounded-full",
+            preferences.touchPad.position === "right" ? "left-4" : "right-4"
+          )}
+        />
+      )}
       <div
         className={cn(
           "pointer-events-auto grid touch-none grid-cols-3 grid-rows-3 place-items-center select-none",
@@ -141,21 +151,25 @@ export function PlayerTouchDirectionalPad() {
       >
         <span />
         <PlayerTouchDirectionButton
+          gameAppearance={gameAppearance}
           controlSizeClassName={controlSizeClassName}
           direction="up"
         />
         <span />
         <PlayerTouchDirectionButton
+          gameAppearance={gameAppearance}
           controlSizeClassName={controlSizeClassName}
           direction="left"
         />
         <span />
         <PlayerTouchDirectionButton
+          gameAppearance={gameAppearance}
           controlSizeClassName={controlSizeClassName}
           direction="right"
         />
         <span />
         <PlayerTouchDirectionButton
+          gameAppearance={gameAppearance}
           controlSizeClassName={controlSizeClassName}
           direction="down"
         />
