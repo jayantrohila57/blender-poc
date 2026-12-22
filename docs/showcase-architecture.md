@@ -30,3 +30,6 @@ Meshing uses production `sceneChunkBuildMeshes` via `showcaseBuildRenderState`.
 ## Availability
 
 All catalogue block and material preview entries with surface colour receive a showcase definition. UI catalogue entries keep specialized non-voxel layouts.
+## Audit changes in progress
+
+The viewport grid size is independent of the scene size. Opacity applies to batches using the selected material, so blocks sharing that material are affected together. Scene statistics count occupied cells, unique occupied horizontal coordinates and faces adjacent to air. The two catalogue materials without a matching voxel block are shown as unavailable instead of exposing an invalid showcase. See `showcase-verification-matrix.md` for the manual audit status.

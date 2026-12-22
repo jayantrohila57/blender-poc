@@ -47,10 +47,12 @@ export function showcaseBuildSceneVolume(
   const gridSize = input.gridSize
   const builder =
     SHOWCASE_PRESET_BUILDERS[preset] ?? SHOWCASE_PRESET_BUILDERS.single
+  const defaultCompanion = mixedCompanionBlock(materialId)
   builder({
     volume,
     primary,
-    companion: mixedCompanionBlock(materialId),
+    companion:
+      defaultCompanion === primary ? VOXEL_BLOCK.DIRT : defaultCompanion,
     gridSize,
     half: Math.floor(gridSize / 2),
   })

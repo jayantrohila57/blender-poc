@@ -12,12 +12,13 @@ import {
   showcaseComputeStatistics,
   showcaseDefaultConfiguration,
   showcaseDefinitionByAssetId,
+  showcaseResolveMaterialId,
   showcaseResolveSelection,
   showcaseSelectionToSearchParams,
 } from "@assets/showcase"
 import { VOXEL_BLOCK_BY_ID, VOXEL_BLOCK_IDS } from "@modules/voxel"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useMemo, useRef } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { ShowcaseAssetProperties } from "./showcase-asset-properties"
 import { ShowcaseConfiguration } from "./showcase-configuration"
 import { ShowcaseModeTabs } from "./showcase-mode-tabs"
@@ -96,7 +97,7 @@ function useShowcaseSelection(definition: ShowcaseDefinition): {
       const from = searchParams.get("from")
       if (from) params.set("from", from)
       const query = params.toString()
-      router.replace(query ? `${pathname}?${query}` : pathname, {
+      router.push(query ? `${pathname}?${query}` : pathname, {
         scroll: false,
       })
     },
@@ -170,21 +171,22 @@ function ShowcaseWorkspaceBody({
   definition: ShowcaseDefinition
   from?: string
 }>) {
-  const { selection, setMode, setVariant, setConfiguration } =
+  const { selection, setMode, setVariant, setConfiguration, reset } =
     useShowcaseSelection(definition)
+  const [resetVersion, setResetVersion] = useState(0)
 
   const { renderState, volume } = useMemo(() => {
     const nextVolume = showcaseBuildSceneVolume({
       definition,
       mode: selection.mode,
       variant: selection.variant,
-      gridSize: selection.configuration.gridSize,
+      gridSize: showcaseDefaultConfiguration(definition).gridSize,
     })
     return {
       volume: nextVolume,
       renderState: showcaseBuildRenderState(nextVolume),
     }
-  }, [definition, selection])
+  }, [definition, selection.mode, selection.variant])
 
   const statistics = useMemo(
     () =>
@@ -209,6 +211,13 @@ function ShowcaseWorkspaceBody({
         showGrid={selection.configuration.showGrid}
         gridSize={selection.configuration.gridSize}
         opacityMultiplier={selection.configuration.previewOpacity}
+        selectedMaterialId={showcaseResolveMaterialId(definition.target)}
+        resetVersion={resetVersion}
+        onResetCamera={() =>
+          setConfiguration({
+            camera: showcaseDefaultConfiguration(definition).camera,
+          })
+        }
       />
       <ShowcaseModeTabs
         definition={definition}
@@ -226,6 +235,16 @@ function ShowcaseWorkspaceBody({
         configuration={selection.configuration}
         onConfigurationChange={setConfiguration}
       />
+      <button
+        type="button"
+        onClick={() => {
+          reset()
+          setResetVersion((version) => version + 1)
+        }}
+        className="text-muted-foreground hover:text-foreground self-start text-sm underline underline-offset-4"
+      >
+        Reset showcase
+      </button>
       <ShowcaseStatistics statistics={statistics} />
       <ShowcaseAssetProperties
         assetId={assetId}

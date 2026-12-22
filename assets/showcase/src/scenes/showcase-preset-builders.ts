@@ -75,8 +75,8 @@ function presetMixed({
   companion,
   gridSize,
 }: ShowcasePresetContext) {
-  fillHorizontal(volume, gridSize, 0, primary, (x, z) => (x + z) % 2 === 0)
-  fillHorizontal(volume, gridSize, 0, companion, (x, z) => (x + z) % 2 !== 0)
+  fillHorizontal(volume, gridSize, 0, primary, (x) => x < 0)
+  fillHorizontal(volume, gridSize, 0, companion, (x) => x >= 0)
 }
 
 function presetStepped({

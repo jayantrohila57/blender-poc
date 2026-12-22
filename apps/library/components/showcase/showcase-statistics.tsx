@@ -10,7 +10,7 @@ export function ShowcaseStatistics({ statistics }: ShowcaseStatisticsProps) {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <h2 className="text-sm font-medium">Scene statistics</h2>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
         {statistics.rows.map((row) => (
           <span key={row.id} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>

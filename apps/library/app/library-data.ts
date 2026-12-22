@@ -5,8 +5,32 @@ import {
   type AssetCatalogueEntry,
 } from "@assets/catalogue"
 
+const blockCategories = {
+  "gameplay-objects": [
+    "hazard",
+    "crate",
+    "switch",
+    "door",
+    "plate",
+    "collectible",
+    "checkpoint",
+    "destination",
+    "platform",
+  ],
+  "construction-blocks": ["wood", "glass"],
+  "fluid-blocks": ["water", "current", "waterfall"],
+  "nature-blocks": ["leaves", "flower", "torch"],
+} as const
+
+const blockCategoryById = new Map<string, string>(
+  Object.entries(blockCategories).flatMap(([category, ids]) =>
+    ids.map((id) => [`block:${id}`, category] as const)
+  )
+)
+
 export function libraryCategory(entry: AssetCatalogueEntry): string {
-  if (entry.id.startsWith("block:")) return "blocks"
+  if (entry.id.startsWith("block:"))
+    return blockCategoryById.get(entry.id) ?? "blocks"
   if (entry.id.startsWith("material:")) return "materials"
   return entry.category
 }
@@ -15,14 +39,41 @@ export const libraryCategories = [
   {
     id: "blocks",
     label: "Blocks",
-    description: "Voxel blocks available in Cube.",
+    description:
+      "Terrain, construction and fluid blocks used by the movement engine.",
+    group: "World",
+  },
+  {
+    id: "construction-blocks",
+    label: "Construction blocks",
+    description: "Solid building blocks for structures, bridges and platforms.",
+    group: "World",
+  },
+  {
+    id: "fluid-blocks",
+    label: "Fluids",
+    description:
+      "Water, currents and waterfalls for swimming and fluid interaction.",
+    group: "World",
+  },
+  {
+    id: "nature-blocks",
+    label: "Scenery & lighting",
+    description: "Foliage, flowers and environmental light sources.",
     group: "World",
   },
   {
     id: "materials",
     label: "Materials",
-    description: "Voxel surface materials.",
+    description:
+      "Visual appearance and opacity, separate from block behaviour.",
     group: "World",
+  },
+  {
+    id: "gameplay-objects",
+    label: "Gameplay objects",
+    description: "Interactive blocks, hazards, checkpoints and objectives.",
+    group: "Gameplay",
   },
   ...(Object.keys(ASSET_CATALOGUE_CATEGORIES) as AssetCatalogueCategoryId[])
     .filter((id) => id !== "blocks-materials")

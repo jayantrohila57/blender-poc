@@ -134,7 +134,7 @@ export function LibraryList({
               <li key={entry.id}>
                 <Link
                   href={assetHref(entry.id, from)}
-                  className="group focus-visible:ring-ring bg-card flex h-full flex-col overflow-hidden rounded-xl border transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:outline-none"
+                  className="group focus-visible:ring-ring bg-card hover:border-foreground/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <div className="bg-muted/40 flex aspect-[16/10] items-center justify-center border-b">
                     {typeof swatch === "string" ? (

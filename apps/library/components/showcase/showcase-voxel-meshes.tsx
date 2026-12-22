@@ -1,6 +1,7 @@
 "use client"
 
 import type { SceneChunkMaterialGroup } from "@modules/scene/utils/scene-chunk.types"
+import type { VoxelMaterialId } from "@modules/voxel"
 import {
   BufferAttribute,
   BufferGeometry,
@@ -66,11 +67,13 @@ function ShowcaseMaterialGroup({
 type ShowcaseVoxelMeshesProps = Readonly<{
   batches: readonly SceneChunkMaterialGroup[]
   opacityMultiplier?: number
+  selectedMaterialId: VoxelMaterialId
 }>
 
 export function ShowcaseVoxelMeshes({
   batches,
   opacityMultiplier = 1,
+  selectedMaterialId,
 }: ShowcaseVoxelMeshesProps) {
   return (
     <>
@@ -78,7 +81,11 @@ export function ShowcaseVoxelMeshes({
         <ShowcaseMaterialGroup
           key={batch.appearance.batchKey}
           batch={batch}
-          opacityMultiplier={opacityMultiplier}
+          opacityMultiplier={
+            batch.appearance.materialId === selectedMaterialId
+              ? opacityMultiplier
+              : 1
+          }
         />
       ))}
     </>

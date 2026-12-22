@@ -84,7 +84,7 @@ export function ShowcaseConfiguration({
           ))}
         </ToggleGroup>
 
-        {conditions.weather.length > 0 ? (
+        {conditions.weather.length > 1 ? (
           <>
             <Label>Weather</Label>
             <Select
@@ -109,7 +109,7 @@ export function ShowcaseConfiguration({
           </>
         ) : null}
 
-        <Label>Grid size</Label>
+        <Label>Viewport grid size</Label>
         <Select
           value={String(configuration.gridSize)}
           onValueChange={(value) =>

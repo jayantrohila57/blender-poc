@@ -1,6 +1,7 @@
 import { ASSET_PRODUCTION_ENTRIES } from "@assets/catalogue"
 import {
   VOXEL_BLOCK_BY_ID,
+  VOXEL_BLOCK_IDS,
   VOXEL_MATERIAL_BY_ID,
   type VoxelBlockId,
   type VoxelMaterialId,
@@ -45,6 +46,13 @@ for (const entry of ASSET_PRODUCTION_ENTRIES) {
     const materialId = entry.id.slice(9) as VoxelMaterialId
     const material = VOXEL_MATERIAL_BY_ID[materialId]
     if (!material.surfaceColor) continue
+    if (
+      !VOXEL_BLOCK_IDS.some(
+        (id) =>
+          id !== "air" && VOXEL_BLOCK_BY_ID[id].visual.materialId === materialId
+      )
+    )
+      continue
     registry.set(entry.id, buildMaterialShowcase(entry.id, materialId))
     continue
   }

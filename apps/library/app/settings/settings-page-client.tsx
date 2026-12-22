@@ -11,9 +11,5 @@ const ShellSettingsPage = dynamic(
 )
 
 export function SettingsPageClient() {
-  return (
-    <>
-      <ShellSettingsPage />
-    </>
-  )
+  return <ShellSettingsPage />
 }

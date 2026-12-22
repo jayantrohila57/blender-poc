@@ -52,7 +52,11 @@ const groupNames: Record<string, string> = {
   "Design System": "Design System",
 }
 const categoryIcons: Record<string, typeof BoxesIcon> = {
-  blocks: BoxesIcon,
+  blocks: MountainIcon,
+  "construction-blocks": BoxesIcon,
+  "fluid-blocks": GlobeIcon,
+  "nature-blocks": TreesIcon,
+  "gameplay-objects": ZapIcon,
   materials: PaletteIcon,
   "terrain-environments": MountainIcon,
   "vegetation-structures": TreesIcon,

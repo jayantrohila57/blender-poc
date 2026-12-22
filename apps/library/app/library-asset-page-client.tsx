@@ -31,7 +31,7 @@ const ShowcaseWorkspace = dynamic(
 
 function AssetPreview({ id, from }: { id: string; from?: string }) {
   if (showcaseHasShowcase(id)) {
-    return <ShowcaseWorkspace assetId={id} from={from} />
+    return <ShowcaseWorkspace key={id} assetId={id} from={from} />
   }
 
   return (
@@ -64,6 +64,10 @@ function AssetPreview({ id, from }: { id: string; from?: string }) {
               ]}
             />
           </div>
+        </div>
+      ) : id.startsWith("material:") ? (
+        <div className="bg-muted/30 text-muted-foreground flex min-h-64 items-center justify-center rounded-xl border p-6 text-center text-sm">
+          This material has no registered voxel block for a showcase preview.
         </div>
       ) : (
         <div className="bg-muted/30 text-muted-foreground flex min-h-64 items-center justify-center rounded-xl border p-6 text-center text-sm">

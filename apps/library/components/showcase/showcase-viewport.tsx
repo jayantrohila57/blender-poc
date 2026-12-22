@@ -12,6 +12,7 @@ import {
   sceneFitOrthographicFrustum,
 } from "@modules/scene"
 import type { SceneChunkMaterialGroup } from "@modules/scene/utils/scene-chunk.types"
+import type { VoxelMaterialId } from "@modules/voxel"
 import { VOXEL_UNIT } from "@modules/voxel"
 import type { OrthographicCamera } from "@workspace/three"
 import { Canvas, useThree } from "@workspace/three"
@@ -28,6 +29,9 @@ type ShowcaseViewportProps = Readonly<{
   showGrid: boolean
   gridSize: number
   opacityMultiplier: number
+  selectedMaterialId: VoxelMaterialId
+  onResetCamera: () => void
+  resetVersion: number
 }>
 
 function ShowcaseCameraRig({
@@ -75,6 +79,11 @@ function ShowcaseCameraRig({
         ]
     }
 
+    camera.up.set(
+      0,
+      cameraMode === "top" ? 0 : 1,
+      cameraMode === "top" ? -1 : 0
+    )
     camera.position.set(...position)
     camera.lookAt(targetX, targetY, targetZ)
     camera.zoom = zoom
@@ -97,14 +106,22 @@ export function ShowcaseViewport({
   showGrid,
   gridSize,
   opacityMultiplier,
+  selectedMaterialId,
+  onResetCamera,
+  resetVersion,
 }: ShowcaseViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(70)
+  const [zoom, setZoom] = useState(1)
+  useEffect(() => {
+    if (resetVersion > 0) setZoom(1)
+  }, [resetVersion])
   const gridSpanMeters = gridSize * VOXEL_UNIT.tileSizeMeters
 
   const handleWheel = useCallback((event: WheelEvent) => {
     event.preventDefault()
-    setZoom((value) => Math.min(140, Math.max(20, value - event.deltaY * 0.05)))
+    setZoom((value) =>
+      Math.min(4, Math.max(0.4, value * Math.exp(-event.deltaY * 0.001)))
+    )
   }, [])
 
   useEffect(() => {
@@ -125,8 +142,9 @@ export function ShowcaseViewport({
   }, [])
 
   const resetZoom = useCallback(() => {
-    setZoom(70)
-  }, [])
+    setZoom(1)
+    onResetCamera()
+  }, [onResetCamera])
 
   return (
     <div
@@ -135,7 +153,7 @@ export function ShowcaseViewport({
     >
       <Canvas
         orthographic
-        camera={{ near: 0.1, far: 2000, zoom: 70 }}
+        camera={{ near: 0.1, far: 2000, zoom: 1 }}
         gl={{ antialias: true }}
       >
         <color attach="background" args={[lighting.backgroundColor]} />
@@ -161,6 +179,7 @@ export function ShowcaseViewport({
         <ShowcaseVoxelMeshes
           batches={batches}
           opacityMultiplier={opacityMultiplier}
+          selectedMaterialId={selectedMaterialId}
         />
       </Canvas>
       <div className="text-muted-foreground pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-3 py-2 text-xs">
@@ -191,13 +210,14 @@ function ViewportControls({
         onClick={resetZoom}
       >
         <RotateCcw className="size-3.5" />
-        Reset
+        Reset camera
       </Button>
       <Button
         type="button"
         variant="ghost"
         size="sm"
         className="h-7 px-2"
+        aria-label="Toggle fullscreen"
         onClick={onFullscreen}
       >
         <Maximize2 className="size-3.5" />
