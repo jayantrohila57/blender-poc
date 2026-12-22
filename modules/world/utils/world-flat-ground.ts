@@ -1,0 +1,106 @@
+import {
+  VOXEL_BLOCK,
+  VOXEL_CHUNK_SIZE,
+  type VoxelBlockId,
+  type VoxelTileCoord,
+  voxelChunkCoord,
+  voxelChunkKey,
+} from "@modules/voxel"
+import { createWorldVoxelVolume } from "@modules/world/utils/world-create-voxel-volume"
+import type { WorldPlayableTileBounds } from "@modules/world/utils/world-derive-playable-tile-bounds"
+import { worldTileToFloorCellCoord } from "@modules/world/utils/world-tile-floor-cell"
+import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
+import type { WorldVoxelVolume } from "@modules/world/world-voxel.types"
+
+export type WorldFlatGroundProfile = Readonly<{
+  bounds: WorldPlayableTileBounds
+  spawn: VoxelTileCoord
+  destination: VoxelTileCoord
+  block: VoxelBlockId
+  chunkRadius: number
+}>
+
+export function worldFlatGroundChunkKey(tile: VoxelTileCoord) {
+  return voxelChunkKey(voxelChunkCoord(worldTileToFloorCellCoord(tile)))
+}
+
+function desiredChunks(
+  profile: WorldFlatGroundProfile,
+  center: VoxelTileCoord
+) {
+  const chunk = voxelChunkCoord(worldTileToFloorCellCoord(center))
+  const keys = new Set([worldFlatGroundChunkKey(profile.spawn)])
+  for (
+    let x = chunk.cellX - profile.chunkRadius;
+    x <= chunk.cellX + profile.chunkRadius;
+    x++
+  ) {
+    for (
+      let z = chunk.cellZ - profile.chunkRadius;
+      z <= chunk.cellZ + profile.chunkRadius;
+      z++
+    ) {
+      keys.add(voxelChunkKey({ cellX: x, cellY: chunk.cellY, cellZ: z }))
+    }
+  }
+  return keys
+}
+
+function fillChunk(
+  volume: WorldVoxelVolume,
+  profile: WorldFlatGroundProfile,
+  key: string
+) {
+  const [cx = 0, , cz = 0] = key.split(",").map(Number)
+  const { bounds, spawn, destination, block } = profile
+  const edge = VOXEL_CHUNK_SIZE
+  for (
+    let x = Math.max(bounds.minTileX, cx * edge);
+    x <= Math.min(bounds.maxTileX, cx * edge + edge - 1);
+    x++
+  ) {
+    for (
+      let z = Math.max(bounds.minTileZ, cz * edge);
+      z <= Math.min(bounds.maxTileZ, cz * edge + edge - 1);
+      z++
+    ) {
+      const id =
+        x === spawn.tileX && z === spawn.tileZ
+          ? VOXEL_BLOCK.BEDROCK
+          : x === destination.tileX && z === destination.tileZ
+            ? VOXEL_BLOCK.SAND
+            : block
+      volume.placeBlock({ cellX: x, cellY: WORLD_FLOOR_CELL_Y, cellZ: z }, id)
+    }
+  }
+}
+
+/** Deterministic ground-only streaming. Keep spawn support and discard unloaded unmodified terrain. */
+export function worldSyncFlatGroundWindow(
+  volume: WorldVoxelVolume,
+  profile: WorldFlatGroundProfile,
+  center: VoxelTileCoord
+) {
+  const desired = desiredChunks(profile, center)
+  const chunks = volume.getChunks()
+  const present = new Set(chunks.map((chunk) => chunk.key))
+  volume.batch(() => {
+    for (const chunk of chunks) {
+      if (desired.has(chunk.key)) {
+        volume.setChunkLoaded(chunk.key, true)
+      } else {
+        const cells: Parameters<WorldVoxelVolume["removeBlock"]>[0][] = []
+        volume.forEachChunkCell(chunk.key, (cell) => cells.push(cell))
+        for (const cell of cells) volume.removeBlock(cell)
+      }
+    }
+    for (const key of desired)
+      if (!present.has(key)) fillChunk(volume, profile, key)
+  })
+}
+
+export function worldBuildFlatGround(profile: WorldFlatGroundProfile) {
+  const volume = createWorldVoxelVolume()
+  worldSyncFlatGroundWindow(volume, profile, profile.spawn)
+  return { volume, bounds: profile.bounds, configuredSpawnTile: profile.spawn }
+}

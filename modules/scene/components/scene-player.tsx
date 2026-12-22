@@ -11,6 +11,7 @@ import {
 } from "@modules/player"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
+import { sceneCreatePlayerSurface } from "@modules/scene/utils/scene-player-surface"
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
   CuboidCollider,
@@ -18,7 +19,7 @@ import {
   type RapierRigidBody,
   RigidBody,
 } from "@workspace/three"
-import { type RefObject, useEffect, useRef } from "react"
+import { type RefObject, useEffect, useMemo, useRef } from "react"
 
 type ScenePlayerProps = Readonly<{
   color: string
@@ -26,6 +27,8 @@ type ScenePlayerProps = Readonly<{
 }>
 
 export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
+  const texture = useMemo(sceneCreatePlayerSurface, [])
+  useEffect(() => () => texture.dispose(), [texture])
   const bodyRef = useRef<RapierRigidBody>(null)
   const footprintMeters = VOXEL_UNIT.cubeFootprintMeters
   const session = useSceneWorldSession()
@@ -57,7 +60,7 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
         <boxGeometry
           args={[footprintMeters, footprintMeters, footprintMeters]}
         />
-        <meshLambertMaterial color={color} />
+        <meshLambertMaterial color={color} map={texture} />
       </mesh>
     </RigidBody>
   )

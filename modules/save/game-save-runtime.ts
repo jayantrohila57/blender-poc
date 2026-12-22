@@ -19,6 +19,7 @@ import {
   worldLoadSessionDocument,
   worldPeekGameSession,
   worldSerializeActiveSessionDocument,
+  worldTrailSnapshot,
 } from "@modules/world"
 import {
   GAME_SAVE_VERSION,
@@ -75,6 +76,7 @@ export function gameCaptureCheckpoint(
     checkpoint: gameplay.checkpointTile,
     objectives: gameplay.objectives,
     resources: { blocks, collectibles },
+    trail: worldTrailSnapshot(),
   }
 }
 
@@ -131,6 +133,7 @@ function currentStamp(): string | null {
     resources.collectibles,
     gameplay.checkpointTile,
     gameplay.objectives,
+    worldTrailSnapshot(),
   ])
 }
 

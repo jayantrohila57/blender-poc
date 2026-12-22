@@ -126,6 +126,16 @@ function validObjective(value: unknown): boolean {
     ? integer(d.collectTarget, 1)
     : (d.kind === "reach_tile" || d.kind === "visit_checkpoint") && tile(d.tile)
 }
+function validTrail(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (record(value) &&
+      numeric(value.distanceMeters, 0, Number.MAX_SAFE_INTEGER) &&
+      Array.isArray(value.visited) &&
+      value.visited.length <= 4_000_000 &&
+      value.visited.every(tile))
+  )
+}
 function validPose(value: unknown): boolean {
   return (
     record(value) &&
@@ -151,6 +161,7 @@ export function gameValidateSnapshot(
     !validPlayer(raw.player) ||
     !validAbilities(raw.abilities) ||
     !validPose(raw.pose) ||
+    !validTrail(raw.trail) ||
     (raw.checkpoint !== null && !tile(raw.checkpoint)) ||
     !Array.isArray(raw.objectives) ||
     !raw.objectives.every(validObjective) ||

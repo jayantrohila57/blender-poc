@@ -1,4 +1,5 @@
 export { MapExpanded } from "@modules/map/components/map-expanded"
+export { MapExplorationOverlay } from "@modules/map/components/map-exploration-overlay"
 export { MapGameplayViewportShell } from "@modules/map/components/map-gameplay-viewport-shell"
 export { MapLabShell } from "@modules/map/components/map-lab-shell"
 export { MapMinimap } from "@modules/map/components/map-minimap"

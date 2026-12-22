@@ -5,7 +5,7 @@ import type {
 } from "@modules/gameplay"
 import type { PlayerOrientationQuaternion } from "@modules/player"
 import type { VoxelTileCoord } from "@modules/voxel"
-import type { WorldSessionDocument } from "@modules/world"
+import type { WorldSessionDocument, WorldTrailDocument } from "@modules/world"
 
 export const GAME_SAVE_VERSION = 1 as const
 export type GameSaveSnapshot = Readonly<{
@@ -21,6 +21,7 @@ export type GameSaveSnapshot = Readonly<{
   }>
   checkpoint: GameplayRuntimeState["checkpointTile"]
   objectives: GameplayRuntimeState["objectives"]
+  trail?: WorldTrailDocument
   resources: Readonly<{ blocks: number; collectibles: number }>
 }>
 

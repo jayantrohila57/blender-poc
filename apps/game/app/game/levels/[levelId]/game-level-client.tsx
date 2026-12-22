@@ -10,6 +10,7 @@ import {
   useAbilitiesLifecycleTick,
   useAbilitiesRuntime,
 } from "@modules/abilities"
+import { MapExplorationOverlay } from "@modules/map"
 import {
   usePlayerInputPreferences,
   usePlayerStore,
@@ -18,6 +19,7 @@ import {
 } from "@modules/player"
 import type { LoadedGameSave } from "@modules/save"
 import { useGameUiPreferences } from "@modules/shell"
+import type { WorldFlatGroundProfile } from "@modules/world"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -57,7 +59,7 @@ export function GameLevelClient({
   const rollSpeed = usePlayerTuning((s) => s.rollSpeed)
   const showResourceHud = useGameUiPreferences((s) => s.showResourceHud)
   const showControlHints = useGameUiPreferences((s) => s.showControlHints)
-  const touchVisible = usePlayerTouchPadVisible()
+  const touchVisible = useGameTouchVisible(Boolean(level?.flatGround))
   const touchPosition = usePlayerInputPreferences().touchPad.position
   const unlockedIds = useAbilitiesRuntime((s) => s.unlockedIds)
   const { save, saveBusy, saveNotice, reload } = useAdventureSave(
@@ -102,6 +104,7 @@ export function GameLevelClient({
           showHud={false}
           gameTouchControls
           showJumpControl={showJump}
+          forceTouchControls={Boolean(level.flatGround)}
         />
       ) : (
         <div
@@ -120,6 +123,7 @@ export function GameLevelClient({
         </div>
       )}
       {ready && showResourceHud && <GamePlayHud label={level.label} />}
+      <ExplorationMapSlot ready={ready} ground={level.flatGround} />
       <GameSceneMenu
         diagnosticsOpen={inspect}
         onToggleDiagnostics={() => setInspect((v) => !v)}
@@ -130,7 +134,7 @@ export function GameLevelClient({
       {saveNotice && (
         <p
           role="status"
-          className="cube-overlay pointer-events-none absolute top-20 right-4 z-20 max-w-[calc(100%-2rem)] px-3 py-2 text-xs text-[var(--cube-muted)] sm:right-6"
+          className="cube-overlay pointer-events-none absolute top-4 left-1/2 z-20 max-w-[calc(100%-2rem)] -translate-x-1/2 px-3 py-2 text-xs text-[var(--cube-muted)]"
         >
           {saveNotice}
         </p>
@@ -225,4 +229,16 @@ function MovementHint({
       WASD / arrow keys to move{showJump ? " · Space to jump" : ""}
     </p>
   )
+}
+
+function ExplorationMapSlot({
+  ready,
+  ground,
+}: Readonly<{ ready: boolean; ground?: WorldFlatGroundProfile }>) {
+  return ready && ground ? <MapExplorationOverlay ground={ground} /> : null
+}
+
+function useGameTouchVisible(forceVisible: boolean) {
+  const preferred = usePlayerTouchPadVisible()
+  return preferred || forceVisible
 }

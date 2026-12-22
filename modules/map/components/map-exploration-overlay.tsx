@@ -1,0 +1,177 @@
+"use client"
+
+import { useGameplayRuntime } from "@modules/gameplay"
+import { usePlayerStore } from "@modules/player"
+import { VOXEL_UNIT } from "@modules/voxel"
+import { useWorldTrail, type WorldFlatGroundProfile } from "@modules/world"
+import { useMemo, useState } from "react"
+
+type MapView = "local" | "region" | "world"
+const nextView: Record<MapView, MapView> = {
+  local: "region",
+  region: "world",
+  world: "local",
+}
+
+function ExplorationMap({
+  ground,
+  view,
+}: Readonly<{ ground: WorldFlatGroundProfile; view: MapView }>) {
+  const tile = usePlayerStore((s) => s.tilePosition)
+  const visited = useWorldTrail((s) => s.visited)
+  const { bounds, spawn, destination } = ground
+  const minX = Math.min(spawn.tileX, destination.tileX, tile.tileX)
+  const maxX = Math.max(spawn.tileX, destination.tileX, tile.tileX)
+  const minZ = Math.min(spawn.tileZ, destination.tileZ, tile.tileZ)
+  const maxZ = Math.max(spawn.tileZ, destination.tileZ, tile.tileZ)
+  const frames = {
+    world: {
+      span: bounds.maxTileX - bounds.minTileX + 1,
+      cx: (bounds.minTileX + bounds.maxTileX + 1) / 2,
+      cz: (bounds.minTileZ + bounds.maxTileZ + 1) / 2,
+    },
+    region: {
+      span: Math.max(maxX - minX, maxZ - minZ, 40) + 24,
+      cx: (minX + maxX) / 2,
+      cz: (minZ + maxZ) / 2,
+    },
+    local: { span: 40, cx: tile.tileX, cz: tile.tileZ },
+  }
+  const { span, cx, cz } = frames[view]
+  const x = cx - span / 2
+  const z = cz - span / 2
+  const radius = span / 70
+  const path = useMemo(
+    () =>
+      visited
+        .filter(
+          (p) =>
+            p.tileX >= x &&
+            p.tileX < x + span &&
+            p.tileZ >= z &&
+            p.tileZ < z + span
+        )
+        .map((p) => `M${p.tileX} ${p.tileZ}h1v1h-1z`)
+        .join(""),
+    [visited, x, z, span]
+  )
+  const inView = (p: typeof tile) =>
+    p.tileX >= x && p.tileX < x + span && p.tileZ >= z && p.tileZ < z + span
+  return (
+    <svg
+      viewBox={`${x} ${z} ${span} ${span}`}
+      role="img"
+      aria-label={`${view} exploration map with trail and destination`}
+      className="aspect-square w-full rounded-md border border-white/10 bg-[#252c29]"
+    >
+      <title>Exploration map</title>
+      <rect
+        x={bounds.minTileX}
+        y={bounds.minTileZ}
+        width={bounds.maxTileX - bounds.minTileX + 1}
+        height={bounds.maxTileZ - bounds.minTileZ + 1}
+        fill="#414943"
+      />
+      <path
+        d={path}
+        fill="#cfc29a"
+        stroke="#cfc29a"
+        strokeWidth={Math.max(0.1, span / 350)}
+      />
+      {[
+        { ...spawn, id: "start", color: "#8cc9b4" },
+        { ...destination, id: "destination", color: "#f0ce83" },
+        { ...tile, id: "player", color: "#fff" },
+      ]
+        .filter(inView)
+        .map((p) => (
+          <circle
+            key={p.id}
+            cx={p.tileX + 0.5}
+            cy={p.tileZ + 0.5}
+            r={radius}
+            fill={p.color}
+            stroke="#171c18"
+            strokeWidth={radius * 0.28}
+          />
+        ))}
+    </svg>
+  )
+}
+
+/** Sparse explored tiles only: never enumerate the full four-million-cell map. */
+export function MapExplorationOverlay({
+  ground,
+}: Readonly<{ ground: WorldFlatGroundProfile }>) {
+  const [view, setView] = useState<MapView>("region")
+  const [visible, setVisible] = useState(true)
+  const tile = usePlayerStore((s) => s.tilePosition)
+  const distance = useWorldTrail((s) => s.distanceMeters)
+  const count = useWorldTrail((s) => s.visited.length)
+  const complete = useGameplayRuntime((s) => s.allObjectivesComplete)
+  const remaining =
+    Math.hypot(
+      ground.destination.tileX - tile.tileX,
+      ground.destination.tileZ - tile.tileZ
+    ) * VOXEL_UNIT.tileSizeMeters
+  return (
+    <aside
+      className="absolute top-18 right-4 z-20 w-[min(10rem,42vw)] rounded-lg border border-white/15 bg-[#151b17]/90 p-2 text-xs text-[#f0f2eb] shadow-lg sm:top-20 sm:right-6 sm:w-52"
+      aria-label="Exploration progress"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          aria-expanded={visible}
+          onClick={() => setVisible((v) => !v)}
+          className="min-h-8 font-medium focus-visible:outline-2"
+        >
+          Map {visible ? "−" : "+"}
+        </button>
+        {visible && (
+          <button
+            type="button"
+            onClick={() => setView((v) => nextView[v])}
+            aria-label={`Map view: ${view}. Switch to ${nextView[view]}`}
+            className="min-h-8 rounded border border-white/20 px-2 text-[10px] hover:bg-white/10"
+          >
+            {view === "world" ? "2 km" : view === "local" ? "40 m" : "Region"}
+          </button>
+        )}
+      </div>
+      {visible && (
+        <>
+          <ExplorationMap ground={ground} view={view} />
+          <div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-[10px] text-[#c0cbc0]">
+            <span>● You</span>
+            <span className="text-[#8cc9b4]">● Start</span>
+            <span className="text-[#f0ce83]">● End</span>
+          </div>
+        </>
+      )}
+      <dl className="mt-2 grid gap-1 border-t border-white/10 pt-2 text-[10px] tabular-nums">
+        <div className="flex justify-between gap-2">
+          <dt>Position</dt>
+          <dd data-explore-position>
+            {tile.tileX}, {tile.tileZ}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt>Traveled</dt>
+          <dd data-explore-distance>{Math.round(distance)} m</dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt>Remaining</dt>
+          <dd data-explore-remaining>{Math.round(remaining)} m</dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt>Explored tiles</dt>
+          <dd data-explore-count>{count}</dd>
+        </div>
+      </dl>
+      <p className="mt-2 rounded bg-white/5 p-1.5 text-[10px]" role="status">
+        {complete ? "Destination reached" : "Explore freely · No time limit"}
+      </p>
+    </aside>
+  )
+}

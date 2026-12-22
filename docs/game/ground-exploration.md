@@ -1,0 +1,9 @@
+# Ground exploration milestone
+
+The first playable test is a 2 km × 2 km coordinate grid centered on the origin. New adventures start at (0,0), with a test destination at (128,0), deliberately 128 meters away to test repeated streaming transitions without waiting for a full kilometer traversal. No time limit, path constraints, story, enemies, or obstacles.
+
+The world is flat stone, generated deterministically in 16×16 chunks around the player. Only the nearby 5×5 chunks and the spawn chunk are allocated, instead of eagerly materializing four million voxels. Traversal uses the production voxel collision system, not a separate demo.
+
+Visited tiles leave non-colliding footprints on the ground. The sparse exploration record and cumulative traveled distance are saved in IndexedDB alongside player position and world state. The local, region and full overview maps show the player, start, destination, and discovered trail, and report distance remaining. The cave narrative is deferred until this traversal loop works.
+
+The movement pad is always visible in this test, including desktop. It uses the existing device-neutral touch/keyboard controller; jump is disabled for this ground-only milestone.

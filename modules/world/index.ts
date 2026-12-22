@@ -21,6 +21,12 @@ export { worldDeriveTileCount } from "@modules/world/utils/world-derive-tile-cou
 export { worldDeserializeSessionDocument } from "@modules/world/utils/world-deserialize-session-document"
 export { worldEnumeratePlayableTiles } from "@modules/world/utils/world-enumerate-playable-tiles"
 export {
+  type WorldFlatGroundProfile,
+  worldBuildFlatGround,
+  worldFlatGroundChunkKey,
+  worldSyncFlatGroundWindow,
+} from "@modules/world/utils/world-flat-ground"
+export {
   type WorldAtomicSessionReplacementRequest,
   type WorldAtomicSessionReplacementResult,
   worldAttachGameSession,
@@ -80,6 +86,13 @@ export {
   worldTileToFloorCellCoord,
   worldTileToSpawnBodyCellCoord,
 } from "@modules/world/utils/world-tile-floor-cell"
+export {
+  useWorldTrail,
+  type WorldTrailDocument,
+  worldTrailRecord,
+  worldTrailReset,
+  worldTrailSnapshot,
+} from "@modules/world/utils/world-trail"
 export { worldValidateSessionDocument } from "@modules/world/utils/world-validate-session-document"
 export { worldValidatePlayerSpawnClearance } from "@modules/world/utils/world-validate-spawn-clearance"
 export { worldValidateSpawnTile } from "@modules/world/utils/world-validate-spawn-tile"

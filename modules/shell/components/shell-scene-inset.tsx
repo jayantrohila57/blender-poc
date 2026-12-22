@@ -34,10 +34,12 @@ export function ShellSceneInset({
   showHud = true,
   gameTouchControls = false,
   showJumpControl = true,
+  forceTouchControls = false,
 }: Readonly<{
   showHud?: boolean
   gameTouchControls?: boolean
   showJumpControl?: boolean
+  forceTouchControls?: boolean
 }>) {
   return (
     <div className="relative h-full min-h-0 w-full flex-1">
@@ -46,6 +48,7 @@ export function ShellSceneInset({
       <PlayerTouchDirectionalPad
         gameAppearance={gameTouchControls}
         showJump={showJumpControl}
+        forceVisible={forceTouchControls}
       />
     </div>
   )

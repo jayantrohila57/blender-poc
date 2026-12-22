@@ -1,6 +1,7 @@
 import type { EnvironmentBiomeId } from "@modules/environment"
 import type { PlayerMovementState, PlayerTuning } from "@modules/player"
-import { VOXEL_BLOCK, type VoxelBlockId } from "@modules/voxel"
+import { VOXEL_BLOCK, VOXEL_UNIT, type VoxelBlockId } from "@modules/voxel"
+import type { WorldFlatGroundProfile } from "@modules/world"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
 
 /** Level authoring data; mandatory recovery/gravity states are not user-selectable abilities. */
@@ -13,12 +14,44 @@ export type GameLevelProfile = Readonly<{
   abilities: readonly string[]
   attributes: Readonly<{ hp: number; ep: number; mp: number }>
   movementOverrides?: Partial<PlayerTuning>
+  flatGround?: WorldFlatGroundProfile
 }>
 
 const { world, player } = GAME_CONTENT_REGISTRY
 
 /** The free sandbox and an authored example of restricted level progression. */
 export const GAME_LEVEL_REGISTRY = {
+  "ground-exploration": {
+    id: "ground-exploration",
+    label: "Ground exploration",
+    biome: "caves",
+    blocks: [
+      VOXEL_BLOCK.AIR,
+      VOXEL_BLOCK.STONE,
+      VOXEL_BLOCK.BEDROCK,
+      VOXEL_BLOCK.SAND,
+    ],
+    movements: ["rolling"],
+    abilities: [],
+    attributes: {
+      hp: player.attributes.hp.max,
+      ep: player.attributes.ep.max,
+      mp: player.attributes.mp.max,
+    },
+    movementOverrides: { rollSpeed: 6, allowDrops: false },
+    flatGround: {
+      bounds: {
+        minTileX: -1000 / VOXEL_UNIT.tileSizeMeters,
+        maxTileX: 1000 / VOXEL_UNIT.tileSizeMeters - 1,
+        minTileZ: -1000 / VOXEL_UNIT.tileSizeMeters,
+        maxTileZ: 1000 / VOXEL_UNIT.tileSizeMeters - 1,
+      },
+      spawn: { tileX: 0, tileZ: 0 },
+      destination: { tileX: 128, tileZ: 0 },
+      block: VOXEL_BLOCK.STONE,
+      chunkRadius: 2,
+    },
+  },
   sandbox: {
     id: "sandbox",
     label: "Sandbox",

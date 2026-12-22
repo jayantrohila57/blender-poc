@@ -1,5 +1,6 @@
 "use client"
 
+import { SceneExplorationTrail } from "@modules/scene/components/scene-exploration-trail"
 import { useSceneWorldSession } from "@modules/scene/components/scene-world-rig"
 import { SCENE_CANVAS_LAYOUT } from "@modules/scene/scene.constants"
 import { sceneChunkPlayfieldGrid } from "@modules/scene/utils/scene-chunk-playfield"
@@ -32,6 +33,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
   return (
     <Suspense fallback={null}>
       <SceneVoxelBlocks />
+      <SceneExplorationTrail />
       {lines ? (
         <lineSegments geometry={lines} renderOrder={1}>
           <lineBasicMaterial color={gridColor} linewidth={1} />

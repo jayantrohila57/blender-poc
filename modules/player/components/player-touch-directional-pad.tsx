@@ -101,8 +101,14 @@ function PlayerTouchDirectionButton({
 export function PlayerTouchDirectionalPad({
   gameAppearance = false,
   showJump = true,
-}: Readonly<{ gameAppearance?: boolean; showJump?: boolean }> = {}) {
-  const visible = usePlayerTouchPadVisible()
+  forceVisible = false,
+}: Readonly<{
+  gameAppearance?: boolean
+  showJump?: boolean
+  forceVisible?: boolean
+}> = {}) {
+  const preferredVisible = usePlayerTouchPadVisible()
+  const visible = forceVisible || preferredVisible
   const preferences = usePlayerInputPreferences()
   const controlSizeClassName = playerTouchPadControlSizeClassName(
     preferences.touchPad.size

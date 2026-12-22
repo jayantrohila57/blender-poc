@@ -5,6 +5,7 @@ import {
 } from "@modules/environment"
 import {
   gameplayAttributesResetToDefaults,
+  gameplayInstallObjectives,
   gameplayQueuePlayerResetPolicy,
   gameplayRegisterWorldHooks,
   gameplaySetLevelResourceDefaults,
@@ -14,15 +15,24 @@ import {
   type PlayerTuning,
   playerSetInputBlocked,
   playerSetLevelMovementPolicy,
+  usePlayerStore,
 } from "@modules/player"
-import type { VoxelBlockId } from "@modules/voxel"
+import type { VoxelBlockId, VoxelTileCoord } from "@modules/voxel"
 import {
+  type WorldFlatGroundProfile,
+  type WorldTrailDocument,
   worldAttachGameSession,
   worldAttemptAtomicSessionReplacement,
+  worldBuildFlatGround,
   worldDetachGameSession,
+  worldFlatGroundChunkKey,
   worldIsSessionGameplayBlocked,
+  worldPeekGameSession,
   worldSetLevelBlockPolicy,
   worldSubscribeSessionLifecycle,
+  worldSyncFlatGroundWindow,
+  worldTrailRecord,
+  worldTrailReset,
 } from "@modules/world"
 
 type GamePrototypeLevelRules = Readonly<{
@@ -32,6 +42,7 @@ type GamePrototypeLevelRules = Readonly<{
   abilities: readonly string[]
   attributes: Readonly<{ hp: number; ep: number; mp: number }>
   movementOverrides?: Partial<PlayerTuning>
+  flatGround?: WorldFlatGroundProfile
 }>
 
 /** Scope registered content rules to the mounted level session. */
@@ -48,16 +59,75 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
   const unsubscribeLifecycle = worldSubscribeSessionLifecycle(() => {
     if (!worldIsSessionGameplayBlocked()) playerSetInputBlocked(false)
   })
+  let unsubscribeGround: (() => void) | undefined
+  function stopGround() {
+    unsubscribeGround?.()
+    unsubscribeGround = undefined
+    worldTrailReset()
+  }
+  function startGround(
+    center?: VoxelTileCoord,
+    savedTrail?: WorldTrailDocument
+  ) {
+    const ground = profile.flatGround
+    if (!ground) return
+    const session = worldPeekGameSession()
+    if (!session) return
+    unsubscribeGround?.()
+    const initial = center ?? ground.spawn
+    worldTrailReset(ground.spawn, savedTrail)
+    worldSyncFlatGroundWindow(session.volume, ground, initial)
+    let previous = initial
+    let chunk = worldFlatGroundChunkKey(initial)
+    unsubscribeGround = usePlayerStore.subscribe((state) => {
+      if (
+        worldPeekGameSession() !== session ||
+        state.motion.phase === "respawning" ||
+        state.supportTopYMeters === null
+      )
+        return
+      const tile = state.tilePosition
+      if (tile.tileX === previous.tileX && tile.tileZ === previous.tileZ) return
+      if (
+        Math.abs(tile.tileX - previous.tileX) +
+          Math.abs(tile.tileZ - previous.tileZ) ===
+        1
+      )
+        worldTrailRecord(previous, tile)
+      previous = tile
+      const next = worldFlatGroundChunkKey(tile)
+      if (chunk !== next) {
+        chunk = next
+        worldSyncFlatGroundWindow(session.volume, ground, tile)
+      }
+    })
+  }
   function reset() {
+    stopGround()
+
     playerSetInputBlocked(true)
     gameplayQueuePlayerResetPolicy("lab_deterministic")
-    const result = worldAttemptAtomicSessionReplacement({
-      kind: "seeded-reset",
-    })
+    const result = worldAttemptAtomicSessionReplacement(
+      profile.flatGround
+        ? { kind: "volume", ...worldBuildFlatGround(profile.flatGround) }
+        : { kind: "seeded-reset" }
+    )
+    if (result.ok && profile.flatGround) {
+      gameplayInstallObjectives([
+        {
+          id: "ground-destination",
+          kind: "reach_tile",
+          title: "Reach destination",
+          tile: profile.flatGround.destination,
+        },
+      ])
+      startGround()
+    }
     if (!result.ok) playerSetInputBlocked(false)
     return result
   }
   function dispose() {
+    stopGround()
     unsubscribeLifecycle()
     worldDetachGameSession()
     unregisterGameplay()
@@ -68,5 +138,5 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
     gameplayAttributesResetToDefaults()
     playerSetInputBlocked(false)
   }
-  return { reset, dispose }
+  return { reset, dispose, stopGround, startGround }
 }
