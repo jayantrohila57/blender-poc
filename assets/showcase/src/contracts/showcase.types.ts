@@ -6,7 +6,7 @@ export type ShowcaseWeatherId = "clear"
 
 export type ShowcaseCameraId = "isometric" | "top" | "front" | "side"
 
-export type ShowcaseGridSize = 7 | 10 | 14
+export type ShowcaseGridSize = 7 | 10 | 14 | 20
 
 export type ShowcaseModeId =
   | "individual"

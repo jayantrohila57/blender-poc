@@ -40,7 +40,7 @@ function isCameraId(value: string): value is ShowcaseCameraId {
 }
 
 function isGridSize(value: number): value is ShowcaseGridSize {
-  return value === 7 || value === 10 || value === 14
+  return value === 7 || value === 10 || value === 14 || value === 20
 }
 
 export function showcaseDefaultConfiguration(
@@ -52,9 +52,9 @@ export function showcaseDefaultConfiguration(
       ? "daylight"
       : (definition.conditions.lighting[0] ?? "daylight"),
     weather: definition.conditions.weather[0] ?? "clear",
-    gridSize: definition.conditions.gridSizes.includes(10)
-      ? 10
-      : (definition.conditions.gridSizes[0] ?? 10),
+    gridSize: definition.conditions.gridSizes.includes(20)
+      ? 20
+      : (definition.conditions.gridSizes[0] ?? 20),
     showGrid: definition.conditions.showGrid,
     previewOpacity: definition.conditions.previewOpacity ? 1 : 1,
   }

@@ -1,9 +1,9 @@
 import {
   ASSET_CATALOGUE_CATEGORIES,
-  ASSET_CATALOGUE_ENTRIES,
   type AssetCatalogueCategoryId,
   type AssetCatalogueEntry,
 } from "@assets/catalogue"
+import { GAME_CONTENT_REGISTRY } from "@assets/registry"
 
 const blockCategories = {
   "gameplay-objects": [
@@ -95,7 +95,7 @@ export const libraryCategories = [
 ]
   .map((category) => ({
     ...category,
-    entries: ASSET_CATALOGUE_ENTRIES.filter(
+    entries: GAME_CONTENT_REGISTRY.assets.filter(
       (entry) => libraryCategory(entry) === category.id
     ),
   }))

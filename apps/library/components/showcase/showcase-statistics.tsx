@@ -8,9 +8,9 @@ type ShowcaseStatisticsProps = Readonly<{
 
 export function ShowcaseStatistics({ statistics }: ShowcaseStatisticsProps) {
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <h2 className="text-sm font-medium">Scene statistics</h2>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm lg:grid-cols-4">
         {statistics.rows.map((row) => (
           <span key={row.id} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>
@@ -35,7 +35,7 @@ function ShowcaseDiagnosticsSection({
       <h3 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
         Rendering diagnostics
       </h3>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm lg:grid-cols-4">
         {diagnostics.map((row) => (
           <span key={row.id} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>

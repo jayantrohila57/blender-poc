@@ -7,7 +7,7 @@ const DEFAULT_CONDITIONS: ShowcaseConditionsDefinition = {
   lighting: ["daylight", "night", "morning", "evening"],
   weather: ["clear"],
   cameras: ["isometric", "top", "front", "side"],
-  gridSizes: [7, 10, 14],
+  gridSizes: [7, 10, 14, 20],
   showGrid: true,
   previewOpacity: true,
 }

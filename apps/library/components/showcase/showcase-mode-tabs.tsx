@@ -19,7 +19,7 @@ export function ShowcaseModeTabs({
       value={mode}
       onValueChange={(value) => onModeChange(value as ShowcaseModeId)}
     >
-      <TabsList className="w-full max-w-3xl flex-wrap justify-start">
+      <TabsList className="w-full flex-wrap justify-start">
         {definition.modes.map((item) => (
           <TabsTrigger key={item.id} value={item.id}>
             {item.label}

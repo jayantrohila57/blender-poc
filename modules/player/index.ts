@@ -41,6 +41,7 @@ export type {
   PlayerTouchPadSize,
   PlayerTouchPadVisibilityMode,
 } from "@modules/player/player-input-preferences.types"
+export { PLAYER_MOVEMENT_REGISTRY } from "@modules/player/player-movement-registry"
 export {
   PLAYER_MOTION_DEFAULTS,
   PLAYER_PHYSICS,

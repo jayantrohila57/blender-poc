@@ -33,3 +33,10 @@ All catalogue block and material preview entries with surface colour receive a s
 ## Audit changes in progress
 
 The viewport grid size is independent of the scene size. Opacity applies to batches using the selected material, so blocks sharing that material are affected together. Scene statistics count occupied cells, unique occupied horizontal coordinates and faces adjacent to air. The two catalogue materials without a matching voxel block are shown as unavailable instead of exposing an invalid showcase. See `showcase-verification-matrix.md` for the manual audit status.
+
+
+The Library preview uses the production isometric camera angles, default game zoom, 20 m grid, daytime lighting and renderer settings. Game scale resets to the shared baseline; Fit asset is an optional close inspection view. Grid size controls the reference grid only, not the scene. A wide viewport and side inspector keep the production property groups visible.
+
+## Shared playable case registry
+
+`ASSET_CASE_REGISTRY` is generated once from the shared asset definitions and authored mode/variant presets. Stable IDs combine asset, mode and variant. Library previews and Game/Lab playable cases both call `assetCaseBuildVolume` (Game/Lab through `assetCaseBuildPlayable`). The latter adds only a separate grass entry platform and publishes the same registered cells into the production world session. Camera/lighting/opacity remain presentation settings; they never alter gameplay block definitions. Links from each showcase let you open the exact case in Lab or Game. The production voxel registry remains authoritative for materials and physics.

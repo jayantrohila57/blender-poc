@@ -6,6 +6,7 @@ import {
   MapIcon,
   SparklesIcon,
   TreePineIcon,
+  UserRoundIcon,
 } from "lucide-react"
 
 export const LAB_PRIMARY_NAV_ITEMS: readonly ShellSidebarNavItem[] = [
@@ -21,6 +22,13 @@ export const LAB_PRIMARY_NAV_ITEMS: readonly ShellSidebarNavItem[] = [
     tooltip: "Integrated playable prototype",
     icon: Gamepad2Icon,
     activePathPrefix: "/game-prototype",
+  },
+  {
+    href: "/player/movement",
+    label: "Player",
+    tooltip: "Movement, abilities and procedural animations",
+    icon: UserRoundIcon,
+    activePathPrefix: "/player",
   },
   {
     href: "/playground",

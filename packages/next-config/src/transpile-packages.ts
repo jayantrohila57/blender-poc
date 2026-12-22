@@ -10,4 +10,6 @@ export const CUBE_NEXT_TRANSPILE_PACKAGES = [
   "@features/inspector",
   "@features/property-editor",
   "@assets/catalogue",
+  "@assets/showcase",
+  "@assets/registry",
 ] as const

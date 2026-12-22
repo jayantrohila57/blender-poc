@@ -26,6 +26,12 @@ importers:
 
   apps/game:
     dependencies:
+      '@assets/registry':
+        specifier: workspace:*
+        version: link:../../assets/registry
+      '@assets/showcase':
+        specifier: workspace:*
+        version: link:../../assets/showcase
       '@cube/modules':
         specifier: workspace:*
         version: link:../../modules
@@ -96,6 +102,12 @@ importers:
       '@assets/catalogue':
         specifier: workspace:*
         version: link:../../assets/catalogue
+      '@assets/registry':
+        specifier: workspace:*
+        version: link:../../assets/registry
+      '@assets/showcase':
+        specifier: workspace:*
+        version: link:../../assets/showcase
       '@cube/modules':
         specifier: workspace:*
         version: link:../../modules
@@ -166,6 +178,9 @@ importers:
       '@assets/catalogue':
         specifier: workspace:*
         version: link:../../assets/catalogue
+      '@assets/registry':
+        specifier: workspace:*
+        version: link:../../assets/registry
       '@assets/showcase':
         specifier: workspace:*
         version: link:../../assets/showcase
@@ -252,6 +267,28 @@ importers:
       '@types/react':
         specifier: ^19
         version: 19.3.4
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  assets/registry:
+    dependencies:
+      '@assets/catalogue':
+        specifier: workspace:*
+        version: link:../catalogue
+      '@assets/showcase':
+        specifier: workspace:*
+        version: link:../showcase
+      '@cube/modules':
+        specifier: workspace:*
+        version: link:../../modules
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config

@@ -1,0 +1,11 @@
+{
+  "extends": "@workspace/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "paths": {
+      "@assets/catalogue": ["../catalogue/src/index.ts"],
+      "@assets/showcase": ["../showcase/src/index.ts"],
+      "@modules/*": ["../../modules/*"]
+    }
+  },
+  "include": ["src"]
+}

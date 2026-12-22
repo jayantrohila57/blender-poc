@@ -24,7 +24,7 @@ const ShowcaseWorkspace = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="bg-muted/30 aspect-square w-full max-w-3xl animate-pulse rounded-lg border" />
+      <div className="bg-muted/30 h-[min(65vh,48rem)] min-h-80 w-full animate-pulse rounded-lg border" />
     ),
   }
 )

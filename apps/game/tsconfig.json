@@ -3,6 +3,9 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./*"],
+      "@assets/catalogue": ["../../assets/catalogue/src/index.ts"],
+      "@assets/showcase": ["../../assets/showcase/src/index.ts"],
+      "@assets/registry": ["../../assets/registry/src/index.ts"],
       "@features/app-shell": ["../../features/app-shell/src/index.ts"],
       "@features/header": ["../../features/header/src/index.ts"],
       "@features/inspector": ["../../features/inspector/src/index.ts"],

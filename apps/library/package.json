@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@assets/registry": "workspace:*",
     "@assets/catalogue": "workspace:*",
     "@assets/showcase": "workspace:*",
     "@cube/modules": "workspace:*",

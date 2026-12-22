@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@assets/registry": "workspace:*",
+    "@assets/showcase": "workspace:*",
     "@assets/catalogue": "workspace:*",
     "@cube/modules": "workspace:*",
     "@features/app-shell": "workspace:*",

@@ -1,6 +1,11 @@
 "use client"
 
 import {
+  assetCaseBuildVolume,
+  assetCaseById,
+  assetCaseId,
+} from "@assets/registry"
+import {
   SHOWCASE_LIGHTING_PRESETS,
   type ShowcaseDefinition,
   type ShowcaseModeId,
@@ -8,7 +13,6 @@ import {
   type ShowcaseSelection,
   type ShowcaseVariantId,
   showcaseBuildRenderState,
-  showcaseBuildSceneVolume,
   showcaseComputeStatistics,
   showcaseDefaultConfiguration,
   showcaseDefinitionByAssetId,
@@ -175,18 +179,20 @@ function ShowcaseWorkspaceBody({
     useShowcaseSelection(definition)
   const [resetVersion, setResetVersion] = useState(0)
 
+  const registeredCaseId = assetCaseId(
+    definition.assetId,
+    selection.mode,
+    selection.variant
+  )
   const { renderState, volume } = useMemo(() => {
-    const nextVolume = showcaseBuildSceneVolume({
-      definition,
-      mode: selection.mode,
-      variant: selection.variant,
-      gridSize: showcaseDefaultConfiguration(definition).gridSize,
-    })
+    const entry = assetCaseById(registeredCaseId)
+    if (!entry) throw new Error("Registered asset case not found")
+    const nextVolume = assetCaseBuildVolume(entry)
     return {
       volume: nextVolume,
       renderState: showcaseBuildRenderState(nextVolume),
     }
-  }, [definition, selection.mode, selection.variant])
+  }, [registeredCaseId])
 
   const statistics = useMemo(
     () =>
@@ -202,55 +208,87 @@ function ShowcaseWorkspaceBody({
   const lighting = SHOWCASE_LIGHTING_PRESETS[selection.configuration.lighting]
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-6">
-      <ShowcaseViewport
-        batches={renderState.batches}
-        bounds={renderState.bounds}
-        camera={selection.configuration.camera}
-        lighting={lighting}
-        showGrid={selection.configuration.showGrid}
-        gridSize={selection.configuration.gridSize}
-        opacityMultiplier={selection.configuration.previewOpacity}
-        selectedMaterialId={showcaseResolveMaterialId(definition.target)}
-        resetVersion={resetVersion}
-        onResetCamera={() =>
-          setConfiguration({
-            camera: showcaseDefaultConfiguration(definition).camera,
-          })
-        }
-      />
-      <ShowcaseModeTabs
-        definition={definition}
-        mode={selection.mode}
-        onModeChange={setMode}
-      />
-      <ShowcaseVariantSelector
-        definition={definition}
-        mode={selection.mode}
-        variant={selection.variant}
-        onVariantChange={setVariant}
-      />
-      <ShowcaseConfiguration
-        definition={definition}
-        configuration={selection.configuration}
-        onConfigurationChange={setConfiguration}
-      />
-      <button
-        type="button"
-        onClick={() => {
-          reset()
-          setResetVersion((version) => version + 1)
-        }}
-        className="text-muted-foreground hover:text-foreground self-start text-sm underline underline-offset-4"
-      >
-        Reset showcase
-      </button>
-      <ShowcaseStatistics statistics={statistics} />
-      <ShowcaseAssetProperties
-        assetId={assetId}
-        from={from}
-        relatedAssetIds={relatedAssetIds(assetId)}
-      />
+    <div className="grid w-full min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]">
+      <section className="flex min-w-0 flex-col gap-3">
+        <ShowcaseModeTabs
+          definition={definition}
+          mode={selection.mode}
+          onModeChange={setMode}
+        />
+        <ShowcaseVariantSelector
+          definition={definition}
+          mode={selection.mode}
+          variant={selection.variant}
+          onVariantChange={setVariant}
+        />
+        <div className="flex h-[min(65vh,48rem)] min-h-80 flex-col">
+          <ShowcaseViewport
+            batches={renderState.batches}
+            bounds={renderState.bounds}
+            camera={selection.configuration.camera}
+            lighting={lighting}
+            showGrid={selection.configuration.showGrid}
+            gridSize={selection.configuration.gridSize}
+            opacityMultiplier={selection.configuration.previewOpacity}
+            selectedMaterialId={showcaseResolveMaterialId(definition.target)}
+            resetVersion={resetVersion}
+            onResetCamera={() =>
+              setConfiguration({
+                camera: showcaseDefaultConfiguration(definition).camera,
+              })
+            }
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+          <div>
+            <p className="font-medium">Registered case</p>
+            <p className="text-muted-foreground text-xs break-all">
+              {registeredCaseId}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              className="underline underline-offset-4"
+              href={`http://localhost:3001/asset-case/${encodeURIComponent(registeredCaseId)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Test in Lab
+            </a>
+            <a
+              className="underline underline-offset-4"
+              href={`http://localhost:3000/asset-case/${encodeURIComponent(registeredCaseId)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Play in Game
+            </a>
+          </div>
+        </div>
+        <ShowcaseStatistics statistics={statistics} />
+      </section>
+      <aside className="flex min-w-0 flex-col gap-4 xl:border-l xl:pl-4">
+        <ShowcaseAssetProperties
+          assetId={assetId}
+          from={from}
+          relatedAssetIds={relatedAssetIds(assetId)}
+        />
+        <ShowcaseConfiguration
+          definition={definition}
+          configuration={selection.configuration}
+          onConfigurationChange={setConfiguration}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            reset()
+            setResetVersion((version) => version + 1)
+          }}
+          className="text-muted-foreground hover:text-foreground self-start text-sm underline underline-offset-4"
+        >
+          Reset showcase
+        </button>
+      </aside>
     </div>
   )
 }

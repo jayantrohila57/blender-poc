@@ -101,3 +101,6 @@ Use **`validate` in CI loops**; treat **all three `build:*` scripts** as the mer
 - `apps/web` removed; replaced by `apps/game`, `apps/lab`, `apps/library`.
 - Shell chrome extracted to `@features/*`; thin game shell in `modules/shell`.
 - Inspector accordion / property rows live in `@features/inspector` and `@features/property-editor`.
+## Shared game registry
+
+`@assets/registry` is the common read-only catalogue for Game, Lab and Library. It references the authoritative domain registries for blocks/materials, biomes/terrain/structures, player movement phases/tuning, HP/EP/MP and regeneration, abilities, elements and status effects. `ASSET_CASE_REGISTRY` stores authored geometry cases as stable IDs. `GAME_LEVEL_REGISTRY` defines level configuration using selected IDs and attribute values; the default sandbox contains current capabilities. Level-specific runtime restrictions are a subsequent gameplay integration, not yet enforced by the registry alone.

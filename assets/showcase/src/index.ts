@@ -26,6 +26,15 @@ export type {
   ShowcaseWeatherId,
 } from "./contracts/showcase.types"
 export {
+  ASSET_CASE_REGISTRY,
+  type AssetCase,
+  assetCaseBuildPlayable,
+  assetCaseBuildVolume,
+  assetCaseById,
+  assetCaseId,
+  type PlayableAssetCase,
+} from "./registry/asset-case-registry"
+export {
   type ShowcaseMaterialProfile,
   showcaseMaterialProfile,
   showcaseModesForProfile,

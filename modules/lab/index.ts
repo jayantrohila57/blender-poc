@@ -1,4 +1,8 @@
 export { LabShell } from "@modules/lab/components/lab-shell"
+export {
+  LAB_PLAYER_ANIMATION_GROUPS,
+  LAB_PLAYER_MOVEMENT_GROUPS,
+} from "@modules/lab/lab-player-workspace"
 export type {
   LabManualVerification,
   LabScenario,

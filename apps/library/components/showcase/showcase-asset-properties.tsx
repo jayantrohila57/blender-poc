@@ -135,14 +135,14 @@ export function ShowcaseAssetProperties({
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <h2 className="text-sm font-medium">Asset properties</h2>
       <p className="text-muted-foreground text-xs">
         Read-only values from the production registry. Preview controls do not
         change game physics.
       </p>
       <PropertyGroupView title="Identity & appearance" rows={rows} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         {blockGroups.map((group) => (
           <PropertyGroupView key={group.title} {...group} />
         ))}

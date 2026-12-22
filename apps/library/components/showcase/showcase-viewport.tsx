@@ -6,10 +6,18 @@ import type {
   ShowcaseSceneBounds,
 } from "@assets/showcase"
 import {
+  ENVIRONMENT_DAYTIME_DEFAULT,
+  ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT,
+} from "@modules/environment"
+import {
   SCENE_ISOMETRIC_CAMERA,
+  SCENE_RENDERING_CONFIGURATION,
+  SCENE_VIEW_ZOOM,
   SceneGroundGrid,
+  SceneRenderSettings,
   sceneComputeIsometricCameraPosition,
   sceneFitOrthographicFrustum,
+  sceneResolveViewFrustumHeightMeters,
 } from "@modules/scene"
 import type { SceneChunkMaterialGroup } from "@modules/scene/utils/scene-chunk.types"
 import type { VoxelMaterialId } from "@modules/voxel"
@@ -68,7 +76,7 @@ function ShowcaseCameraRig({
         break
       default:
         position = sceneComputeIsometricCameraPosition(
-          span * 1.75,
+          SCENE_ISOMETRIC_CAMERA.distanceMeters,
           SCENE_ISOMETRIC_CAMERA.horizontalAngleRadians,
           SCENE_ISOMETRIC_CAMERA.elevationRadians
         )
@@ -86,11 +94,14 @@ function ShowcaseCameraRig({
     )
     camera.position.set(...position)
     camera.lookAt(targetX, targetY, targetZ)
-    camera.zoom = zoom
+    camera.zoom = 1
     sceneFitOrthographicFrustum(
       camera,
       size.width / Math.max(size.height, 1),
-      Math.max(span * 2.4, VOXEL_UNIT.tileSizeMeters * 6)
+      sceneResolveViewFrustumHeightMeters(
+        zoom,
+        SCENE_ISOMETRIC_CAMERA.frustumHeightMeters
+      )
     )
     camera.updateProjectionMatrix()
   }, [bounds, camera, cameraMode, size.height, size.width, zoom])
@@ -111,16 +122,19 @@ export function ShowcaseViewport({
   resetVersion,
 }: ShowcaseViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState<number>(SCENE_VIEW_ZOOM.default)
   useEffect(() => {
-    if (resetVersion > 0) setZoom(1)
+    if (resetVersion > 0) setZoom(SCENE_VIEW_ZOOM.default)
   }, [resetVersion])
   const gridSpanMeters = gridSize * VOXEL_UNIT.tileSizeMeters
 
   const handleWheel = useCallback((event: WheelEvent) => {
     event.preventDefault()
     setZoom((value) =>
-      Math.min(4, Math.max(0.4, value * Math.exp(-event.deltaY * 0.001)))
+      Math.min(
+        SCENE_VIEW_ZOOM.max,
+        Math.max(SCENE_VIEW_ZOOM.min, value * Math.exp(-event.deltaY * 0.001))
+      )
     )
   }, [])
 
@@ -142,20 +156,42 @@ export function ShowcaseViewport({
   }, [])
 
   const resetZoom = useCallback(() => {
-    setZoom(1)
+    setZoom(SCENE_VIEW_ZOOM.default)
     onResetCamera()
   }, [onResetCamera])
+
+  const fitAsset = useCallback(() => {
+    const span = bounds
+      ? Math.max(bounds.spanX, bounds.spanY, bounds.spanZ) *
+        VOXEL_UNIT.tileSizeMeters
+      : 1
+    setZoom(
+      Math.max(
+        0.25,
+        Math.min(
+          10,
+          SCENE_ISOMETRIC_CAMERA.frustumHeightMeters / Math.max(span * 2.4, 5)
+        )
+      )
+    )
+  }, [bounds])
 
   return (
     <div
       ref={containerRef}
-      className="bg-muted/30 relative aspect-square w-full max-w-3xl overflow-hidden rounded-lg border"
+      className="bg-muted/30 relative min-h-80 w-full flex-1 overflow-hidden rounded-lg border"
     >
       <Canvas
         orthographic
-        camera={{ near: 0.1, far: 2000, zoom: 1 }}
-        gl={{ antialias: true }}
+        camera={{
+          near: SCENE_ISOMETRIC_CAMERA.near,
+          far: SCENE_ISOMETRIC_CAMERA.far,
+          zoom: 1,
+        }}
+        dpr={[1, SCENE_RENDERING_CONFIGURATION.pixelRatioCap]}
+        gl={{ antialias: SCENE_RENDERING_CONFIGURATION.antialias }}
       >
+        <SceneRenderSettings />
         <color attach="background" args={[lighting.backgroundColor]} />
         <ShowcaseCameraRig bounds={bounds} cameraMode={camera} zoom={zoom} />
         <ambientLight
@@ -165,11 +201,15 @@ export function ShowcaseViewport({
         <directionalLight
           color={lighting.directionalColor}
           intensity={lighting.directionalIntensity}
-          position={[...lighting.directionalPosition]}
+          position={
+            lighting.id === "daylight"
+              ? [...ENVIRONMENT_LIGHTING_DAYTIME_DEFAULT.directional.position]
+              : [...lighting.directionalPosition]
+          }
         />
         {showGrid ? (
           <SceneGroundGrid
-            color="#777777"
+            color={ENVIRONMENT_DAYTIME_DEFAULT.tokens.grid}
             sizeMeters={gridSpanMeters}
             elevationMeters={
               bounds ? bounds.minCellY * VOXEL_UNIT.tileSizeMeters : 0
@@ -183,9 +223,13 @@ export function ShowcaseViewport({
         />
       </Canvas>
       <div className="text-muted-foreground pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-3 py-2 text-xs">
-        <span>1 m voxel scale</span>
+        <span className="rounded-md bg-black/60 px-2 py-1 text-white">
+          1 m voxel · {Math.round((zoom / SCENE_VIEW_ZOOM.default) * 100)}% game
+          zoom
+        </span>
         <ViewportControls
           resetZoom={resetZoom}
+          onFit={fitAsset}
           onFullscreen={toggleFullscreen}
         />
       </div>
@@ -195,9 +239,11 @@ export function ShowcaseViewport({
 
 function ViewportControls({
   resetZoom,
+  onFit,
   onFullscreen,
 }: Readonly<{
   resetZoom: () => void
+  onFit: () => void
   onFullscreen: () => void
 }>): ReactNode {
   return (
@@ -206,17 +252,26 @@ function ViewportControls({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-7 px-2"
+        className="h-7 bg-black/60 px-2 text-white hover:bg-white/15 hover:text-white"
         onClick={resetZoom}
       >
         <RotateCcw className="size-3.5" />
-        Reset camera
+        Game scale
       </Button>
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="h-7 px-2"
+        className="h-7 bg-black/60 px-2 text-white hover:bg-white/15 hover:text-white"
+        onClick={onFit}
+      >
+        Fit asset
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-7 bg-black/60 px-2 text-white hover:bg-white/15 hover:text-white"
         aria-label="Toggle fullscreen"
         onClick={onFullscreen}
       >

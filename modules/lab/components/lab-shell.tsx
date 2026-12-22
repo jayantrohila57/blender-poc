@@ -1,8 +1,10 @@
 "use client"
 
+import { LabFocusedScenarioSidebar } from "@modules/lab/components/lab-focused-scenario-sidebar"
 import { LabScenarioSidebar } from "@modules/lab/components/lab-scenario-sidebar"
 import { LabScenarioStatusPanel } from "@modules/lab/components/lab-scenario-status-panel"
 import { LabViewport } from "@modules/lab/components/lab-viewport"
+import type { LabFocusedScenarioGroup } from "@modules/lab/lab-player-workspace"
 import {
   LAB_SCENARIOS,
   labScenarioById,
@@ -25,9 +27,15 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 export function LabShell({
   inspectorPanel,
-}: Readonly<{ inspectorPanel: ReactNode }>) {
+  scenarioGroups,
+}: Readonly<{
+  inspectorPanel: ReactNode
+  scenarioGroups?: readonly LabFocusedScenarioGroup[]
+}>) {
   const [query, setQuery] = useState("")
-  const [selectedId, setSelectedId] = useState(LAB_SCENARIOS[0]?.id ?? "")
+  const [selectedId, setSelectedId] = useState(
+    scenarioGroups?.[0]?.ids[0] ?? LAB_SCENARIOS[0]?.id ?? ""
+  )
   const [message, setMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const pendingScenarioId = useRef<string | null>(null)
@@ -105,7 +113,12 @@ export function LabShell({
   }, [])
 
   useEffect(() => {
-    const initial = LAB_SCENARIOS.find((s) => s.runnable)
+    const initial = scenarioGroups
+      ? scenarioGroups
+          .flatMap((group) => group.ids)
+          .map(labScenarioById)
+          .find((scenario) => scenario?.runnable)
+      : LAB_SCENARIOS.find((s) => s.runnable)
     if (!initial) return
     const retry = window.setInterval(() => {
       if (worldIsSessionGameplayBlocked()) return
@@ -113,17 +126,26 @@ export function LabShell({
       void loadScenario(initial.id)
     }, 200)
     return () => window.clearInterval(retry)
-  }, [loadScenario])
+  }, [loadScenario, scenarioGroups])
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
-      <LabScenarioSidebar
-        disabled={loading}
-        onQueryChange={setQuery}
-        onSelect={(id) => void loadScenario(id)}
-        query={query}
-        selectedId={selectedId}
-      />
+      {scenarioGroups ? (
+        <LabFocusedScenarioSidebar
+          groups={scenarioGroups}
+          disabled={loading}
+          selectedId={selectedId}
+          onSelect={(id) => void loadScenario(id)}
+        />
+      ) : (
+        <LabScenarioSidebar
+          disabled={loading}
+          onQueryChange={setQuery}
+          onSelect={(id) => void loadScenario(id)}
+          query={query}
+          selectedId={selectedId}
+        />
+      )}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
           <div className="min-w-0 flex-1">

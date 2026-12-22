@@ -20,6 +20,7 @@ export { SceneMetricsInspector } from "@modules/scene/components/scene-metrics-i
 export { ScenePageClient } from "@modules/scene/components/scene-page-client"
 export { ScenePageSkeleton } from "@modules/scene/components/scene-page-skeleton"
 export { Player, ScenePlayer } from "@modules/scene/components/scene-player"
+export { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
 export {
   useSceneCanvasStoreClientReady,
   useSceneCanvasStorePlacement,
@@ -38,6 +39,8 @@ export type {
   SceneCanvasPlacement,
   SceneCanvasViewState,
 } from "@modules/scene/scene.types"
+export { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
+export { SCENE_VIEW_ZOOM } from "@modules/scene/scene-view.constants"
 export {
   type SceneCanvasStore,
   useSceneCanvasStore,
@@ -52,3 +55,4 @@ export {
   sceneFitOrthographicFrustum,
   sceneIsometricFrustumHeightMeters,
 } from "@modules/scene/utils/scene-isometric-camera"
+export { sceneResolveViewFrustumHeightMeters } from "@modules/scene/utils/scene-resolve-view-frustum-height"
