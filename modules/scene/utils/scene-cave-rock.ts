@@ -1,4 +1,5 @@
 import type { SceneChunkMesh } from "@modules/scene/utils/scene-chunk.types"
+import { sceneIsSpringFloorFace } from "@modules/scene/utils/scene-voxel-rendering"
 import type { VoxelMaterialId } from "@modules/voxel"
 import {
   BufferAttribute,
@@ -123,7 +124,11 @@ function triple(array: ArrayLike<number>, offset: number): Point {
 }
 /** Continuous world-space UVs and gently fractured, shared rock corners.
  * Raised exposed rock faces receive a central facet; floor cells remain flat. */
-export function sceneCreateCaveGeometry(mesh: SceneChunkMesh, rock: boolean) {
+export function sceneCreateCaveGeometry(
+  mesh: SceneChunkMesh,
+  rock: boolean,
+  springs: ReadonlySet<string> = new Set()
+) {
   const positions: number[] = [],
     uvs: number[] = [],
     colors: number[] = [],
@@ -135,6 +140,7 @@ export function sceneCreateCaveGeometry(mesh: SceneChunkMesh, rock: boolean) {
     colors.push(v, v, v)
   }
   for (let offset = 0; offset < mesh.positions.length; offset += 12) {
+    if (sceneIsSpringFloorFace(mesh, offset, springs)) continue
     const normal = triple(mesh.normals, offset)
     const corners = Array.from({ length: 4 }, (_, i) =>
       triple(mesh.positions, offset + i * 3)

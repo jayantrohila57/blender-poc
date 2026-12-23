@@ -1,6 +1,10 @@
 "use client"
 
 import { useEnvironmentLevelBiome } from "@modules/environment"
+import {
+  gameplayGroundFeatureTiles,
+  useGameplayGroundFeatures,
+} from "@modules/gameplay"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
 import {
   sceneCaveIsRock,
@@ -24,10 +28,12 @@ const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
   mesh,
   material,
   cave,
+  springs,
 }: Readonly<{
   mesh: SceneChunkMesh
   material: MeshLambertMaterial
   cave: boolean
+  springs: ReadonlySet<string>
 }>) {
   const geometry = useMemo(
     () =>
@@ -35,10 +41,11 @@ const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
         ? sceneCreateCaveGeometry(
             mesh,
             sceneCaveIsRock(mesh.appearance.materialId) ||
-              mesh.appearance.materialId === "voxel-glass"
+              mesh.appearance.materialId === "voxel-glass",
+            springs
           )
-        : sceneCreateVoxelGeometry(mesh),
-    [mesh, cave]
+        : sceneCreateVoxelGeometry(mesh, springs),
+    [mesh, cave, springs]
   )
   useEffect(() => () => geometry.dispose(), [geometry])
 
@@ -62,7 +69,8 @@ const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
 
 function SceneVoxelMaterialGroup({
   batch,
-}: Readonly<{ batch: SceneChunkMaterialGroup }>) {
+  springs,
+}: Readonly<{ batch: SceneChunkMaterialGroup; springs: ReadonlySet<string> }>) {
   const { color, opacity, materialId } = batch.appearance
   const underground = useEnvironmentLevelBiome((s) => s.biome === "caves")
   const cave = underground && Boolean(sceneCaveTint(materialId))
@@ -98,6 +106,7 @@ function SceneVoxelMaterialGroup({
           mesh={mesh}
           material={material}
           cave={cave || crystal}
+          springs={springs}
         />
       ))}
     </>
@@ -106,12 +115,24 @@ function SceneVoxelMaterialGroup({
 
 export function SceneVoxelBlocks() {
   const { batches } = useSceneWorldVoxelSync()
+  const features = useGameplayGroundFeatures((s) => s.features)
+  const springs = useMemo(
+    () =>
+      new Set(
+        features
+          .filter((feature) => feature.kind === "checkpoint")
+          .flatMap(gameplayGroundFeatureTiles)
+          .map((tile) => `${tile.tileX},${tile.tileZ}`)
+      ),
+    [features]
+  )
 
   return (
     <>
       {batches.map((batch) => (
         <SceneVoxelMaterialGroup
           batch={batch}
+          springs={springs}
           key={batch.appearance.batchKey}
         />
       ))}

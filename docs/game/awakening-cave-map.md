@@ -18,7 +18,7 @@ The three fragments total 100 XP and can be found in any order. Existing resourc
 
 ## Natural checkpoint springs
 
-Save points are clusters of **3, 6, or 8 flush square water cells** (compact, pool and wide footprint templates). Each cell overlays real solid floor, representing a shallow water surface, not a deep non-solid water voxel. Rolling onto any registered water cell or landing on it after a jump records the center safe tile, shows a ripple/glint and updates the map marker. Approaching or flying over without contact does not activate it. Deep water remains a terrain hazard. The spawn summon pad remains separate. IndexedDB saves the checkpoint via the existing milestone event.
+Save points are clusters of **6 or 7 square water cells** (compact, pool and wide footprint templates). Water is rendered just below the floor in a 0.65 m visual basin with submerged walls and a translucent surface. The underlying safe solid floor remains unchanged so touching any spring still saves without trapping a level-one player. Rolling onto any registered water cell or landing on it after a jump records the center safe tile, shows a ripple/glint and updates the map marker. Approaching or flying over without contact does not activate it. Deep water remains a terrain hazard. The spawn summon pad remains separate. IndexedDB saves the checkpoint via the existing milestone event.
 
 ## Ground and performance
 

@@ -1,5 +1,6 @@
 import { SCENE_RENDERING_CONFIGURATION } from "@modules/scene/scene-rendering.constants"
 import type { SceneChunkMesh } from "@modules/scene/utils/scene-chunk.types"
+import { VOXEL_UNIT } from "@modules/voxel"
 import {
   ACESFilmicToneMapping,
   BufferAttribute,
@@ -9,8 +10,36 @@ import {
   type WebGLRenderer,
 } from "@workspace/three"
 
+/** Render-only opening over a walkable spring; physical support stays intact. */
+export function sceneIsSpringFloorFace(
+  mesh: SceneChunkMesh,
+  offset: number,
+  springs: ReadonlySet<string>
+) {
+  if (
+    mesh.appearance.opacity < 1 ||
+    !springs.size ||
+    mesh.normals[offset + 1] !== 1 ||
+    mesh.positions[offset + 1] !== 0
+  )
+    return false
+  const unit = VOXEL_UNIT.tileSizeMeters
+  const x = Math.floor(
+    ((mesh.positions[offset] ?? 0) + (mesh.positions[offset + 6] ?? 0)) /
+      (2 * unit)
+  )
+  const z = Math.floor(
+    ((mesh.positions[offset + 2] ?? 0) + (mesh.positions[offset + 8] ?? 0)) /
+      (2 * unit)
+  )
+  return springs.has(`${x},${z}`)
+}
+
 /** Convert production chunk buffers into per-renderer, disposable geometry. */
-export function sceneCreateVoxelGeometry(mesh: SceneChunkMesh): BufferGeometry {
+export function sceneCreateVoxelGeometry(
+  mesh: SceneChunkMesh,
+  springs: ReadonlySet<string> = new Set()
+): BufferGeometry {
   const geometry = new BufferGeometry()
   geometry.name = mesh.name
   geometry.setAttribute("position", new BufferAttribute(mesh.positions, 3))
@@ -40,7 +69,13 @@ export function sceneCreateVoxelGeometry(mesh: SceneChunkMesh): BufferGeometry {
     }
   }
   geometry.setAttribute("uv", new BufferAttribute(uv, 2))
-  geometry.setIndex(new BufferAttribute(mesh.indices, 1))
+  const indices = springs.size
+    ? mesh.indices.filter(
+        (_, index) =>
+          !sceneIsSpringFloorFace(mesh, Math.floor(index / 6) * 12, springs)
+      )
+    : mesh.indices
+  geometry.setIndex(new BufferAttribute(indices, 1))
   return geometry
 }
 

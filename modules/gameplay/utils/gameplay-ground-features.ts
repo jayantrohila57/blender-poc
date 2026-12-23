@@ -22,6 +22,9 @@ const SPRING_SHAPES = {
     [0, 0],
     [1, 0],
     [0, 1],
+    [0, -1],
+    [1, -1],
+    [1, 1],
   ],
   pool: [
     [0, 0],
@@ -39,7 +42,6 @@ const SPRING_SHAPES = {
     [-1, -1],
     [0, 1],
     [1, 1],
-    [-1, 1],
   ],
 } as const
 export function gameplayGroundFeatureTiles(
