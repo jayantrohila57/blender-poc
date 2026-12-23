@@ -14,8 +14,7 @@ const ShellLabLayout = dynamic(
 )
 
 const MapLabShell = dynamic(
-  () =>
-    import("@modules/map").then((module) => ({ default: module.MapLabShell })),
+  () => import("@modules/map").then((module) => ({ default: module.MapLabShell })),
   {
     ssr: false,
     loading: () => (

@@ -1,11 +1,11 @@
 "use client"
 
-import { useMapPlayerTracking } from "@modules/map/hooks/map-use-player-tracking"
 import type { MapCameraViewportHint } from "@modules/map/map.types"
 import {
   mapDefaultCameraViewportAspect,
   mapDeriveCameraViewportHint,
 } from "@modules/map/utils/map-camera-viewport"
+import { useMapPlayerTracking } from "@modules/map/hooks/map-use-player-tracking"
 import { useSceneViewStore } from "@modules/scene/stores/scene-view-store"
 import { useMemo } from "react"
 

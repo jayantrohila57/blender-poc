@@ -3,8 +3,8 @@
 import { useMapCameraViewport } from "@modules/map/hooks/map-use-camera-viewport"
 import { useMapPlayerTracking } from "@modules/map/hooks/map-use-player-tracking"
 import { useMapRenderLoop } from "@modules/map/hooks/map-use-render-loop"
-import type { MapCoverageSize } from "@modules/map/map.types"
 import { useMapManager } from "@modules/map/stores/map-manager-context"
+import type { MapCoverageSize } from "@modules/map/map.types"
 import { cn } from "@workspace/ui/lib/utils"
 import { useEffect, useMemo, useRef } from "react"
 
@@ -38,7 +38,10 @@ export function MapMinimap({
       ...current,
       coverage,
       followPlayer: true,
-      pixelsPerTile: Math.max(4, Math.floor(160 / coverage)),
+      pixelsPerTile: Math.max(
+        4,
+        Math.floor(160 / coverage)
+      ),
     }
   }, [coverage, manager])
 
@@ -65,7 +68,7 @@ export function MapMinimap({
         aria-label="Minimap"
       />
       {diagnostics ? (
-        <output className="text-muted-foreground pointer-events-none absolute right-1 bottom-1 text-[10px]">
+        <output className="text-muted-foreground pointer-events-none absolute bottom-1 right-1 text-[10px]">
           rev {diagnostics.worldRevision}
         </output>
       ) : null}

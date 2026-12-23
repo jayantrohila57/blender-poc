@@ -3,24 +3,18 @@
 import { MapExpanded } from "@modules/map/components/map-expanded"
 import { MapMinimap } from "@modules/map/components/map-minimap"
 import { useMapSessionSync } from "@modules/map/hooks/map-use-session-sync"
-import {
-  MapManagerProvider,
-  useMapManager,
-} from "@modules/map/stores/map-manager-context"
+import { MAP_LAB_SCENARIOS, type MapLabScenarioId } from "@modules/map/utils/map-lab-scenarios"
 import { mapLabSeedDemoMarkers } from "@modules/map/utils/map-lab-demo-markers"
-import {
-  MAP_LAB_SCENARIOS,
-  type MapLabScenarioId,
-} from "@modules/map/utils/map-lab-scenarios"
+import { MapManagerProvider, useMapManager } from "@modules/map/stores/map-manager-context"
 import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
 import { SceneCanvasShellFallback } from "@modules/scene"
-import { VOXEL_BLOCK } from "@modules/voxel"
 import {
   worldAttachGameSession,
   worldAttemptAtomicSessionReplacement,
   worldDetachGameSession,
 } from "@modules/world"
 import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
+import { VOXEL_BLOCK } from "@modules/voxel"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import dynamic from "next/dynamic"
@@ -52,9 +46,7 @@ function MapLabShellInner() {
 
   const loadScenario = useCallback(
     (scenarioId: MapLabScenarioId) => {
-      const scenario = MAP_LAB_SCENARIOS.find(
-        (entry) => entry.id === scenarioId
-      )
+      const scenario = MAP_LAB_SCENARIOS.find((entry) => entry.id === scenarioId)
       if (!scenario) return
       const layout = scenario.build()
       const result = worldAttemptAtomicSessionReplacement({
@@ -70,9 +62,7 @@ function MapLabShellInner() {
       setActiveScenario(scenarioId)
       mapLabSeedDemoMarkers(manager, scenarioId)
       playerRequestRespawn(layout.spawn)
-      setStatus(
-        `Loaded “${scenario.title}” (session gen ${result.sessionGeneration})`
-      )
+      setStatus(`Loaded “${scenario.title}” (session gen ${result.sessionGeneration})`)
     },
     [manager]
   )
@@ -101,8 +91,8 @@ function MapLabShellInner() {
           <div>
             <h1 className="text-lg font-semibold">Map Lab</h1>
             <p className="text-muted-foreground text-sm">
-              Isolated map manager demos — markers are labelled demo data, not
-              gameplay objectives.
+              Isolated map manager demos — markers are labelled demo data, not gameplay
+              objectives.
             </p>
           </div>
           <MapMinimap coverage={20} className="w-36 shrink-0" />
@@ -128,12 +118,7 @@ function MapLabShellInner() {
             </Button>
           ))}
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onClick={mutateVoxel}
-        >
+        <Button type="button" size="sm" variant="secondary" onClick={mutateVoxel}>
           Dynamic voxel: place crate
         </Button>
         <Button

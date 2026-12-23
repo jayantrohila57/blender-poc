@@ -31,10 +31,7 @@ export function mapResolvePlayerYaw(
   motion: PlayerMotion
 ): number {
   if (motion.phase === "rolling" || motion.phase === "climbing") {
-    return (
-      mapYawFromInputDirection(motion.direction) ??
-      mapYawFromQuaternion(orientation)
-    )
+    return mapYawFromInputDirection(motion.direction) ?? mapYawFromQuaternion(orientation)
   }
   if (
     motion.phase === "jumping" ||

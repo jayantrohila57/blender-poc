@@ -1,13 +1,13 @@
+import { VOXEL_BLOCK } from "@modules/voxel"
+import { worldTileToFloorCellCoord } from "@modules/world/utils/world-tile-floor-cell"
 import type { MapLabVolumeLayout } from "@modules/map/utils/map-lab-volume-builders"
 import {
-  mapLabBounds,
   mapLabEmptyLayout,
   mapLabFillRect,
   mapLabLoadChunksNear,
   mapLabPlaceColumn,
+  mapLabBounds,
 } from "@modules/map/utils/map-lab-volume-builders"
-import { VOXEL_BLOCK } from "@modules/voxel"
-import { worldTileToFloorCellCoord } from "@modules/world/utils/world-tile-floor-cell"
 
 export type MapLabScenarioId =
   | "flat"
@@ -28,8 +28,7 @@ export const MAP_LAB_SCENARIOS: readonly MapLabScenario[] = [
   {
     id: "flat",
     title: "Flat terrain",
-    description:
-      "Open grass plate with demo markers only (not gameplay entities).",
+    description: "Open grass plate with demo markers only (not gameplay entities).",
     build() {
       const bounds = mapLabBounds(-12, 12, -12, 12)
       const layout = mapLabEmptyLayout(bounds, { tileX: 0, tileZ: 0 })
@@ -69,7 +68,9 @@ export const MAP_LAB_SCENARIOS: readonly MapLabScenario[] = [
       for (let tileZ = -3; tileZ <= 3; tileZ++) {
         if (tileZ === 0) continue
         for (let tileX = -6; tileX <= 6; tileX++) {
-          layout.volume.removeBlock(worldTileToFloorCellCoord({ tileX, tileZ }))
+          layout.volume.removeBlock(
+            worldTileToFloorCellCoord({ tileX, tileZ })
+          )
         }
       }
       for (let tileX = -6; tileX <= 6; tileX++) {
@@ -102,12 +103,7 @@ export const MAP_LAB_SCENARIOS: readonly MapLabScenario[] = [
           )
         }
       }
-      mapLabPlaceColumn(
-        layout.volume,
-        { tileX: -5, tileZ: 5 },
-        1,
-        VOXEL_BLOCK.HAZARD
-      )
+      mapLabPlaceColumn(layout.volume, { tileX: -5, tileZ: 5 }, 1, VOXEL_BLOCK.HAZARD)
       mapLabLoadChunksNear(layout.volume, layout.spawn, 2)
       return layout
     },
@@ -115,8 +111,7 @@ export const MAP_LAB_SCENARIOS: readonly MapLabScenario[] = [
   {
     id: "negative-chunks",
     title: "Negative coords & chunks",
-    description:
-      "Terrain spanning negative tiles; distant chunks left unloaded.",
+    description: "Terrain spanning negative tiles; distant chunks left unloaded.",
     build() {
       const bounds = mapLabBounds(-24, 4, -24, 4)
       const layout = mapLabEmptyLayout(bounds, { tileX: -4, tileZ: -4 })

@@ -2,16 +2,14 @@
 
 import type { MapDiagnostics, MapRenderRequest } from "@modules/map/map.types"
 import { useMapManager } from "@modules/map/stores/map-manager-context"
-import { type RefObject, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 
 type MapRenderLoopOptions = Readonly<{
   canvasRef: RefObject<HTMLCanvasElement | null>
   buildRequest: () => Omit<MapRenderRequest, "canvas"> | null
 }>
 
-export function useMapRenderLoop(
-  options: MapRenderLoopOptions
-): MapDiagnostics | null {
+export function useMapRenderLoop(options: MapRenderLoopOptions): MapDiagnostics | null {
   const manager = useMapManager()
   const [diagnostics, setDiagnostics] = useState<MapDiagnostics | null>(null)
   const buildRequestRef = useRef(options.buildRequest)

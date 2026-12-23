@@ -88,11 +88,7 @@ function mapPaintTerrain(
     for (let col = -radius; col <= radius; col++) {
       const tile = mapLocalCellToTile(col, row, centerTile)
       const cell = getCell(tile.tileX, tile.tileZ)
-      ctx.fillStyle = resolveTerrainColor(
-        cell,
-        configuration,
-        elevationBaseline
-      )
+      ctx.fillStyle = resolveTerrainColor(cell, configuration, elevationBaseline)
       ctx.fillRect(
         offsetX + (col + radius) * tilePx,
         offsetY + (row + radius) * tilePx,
