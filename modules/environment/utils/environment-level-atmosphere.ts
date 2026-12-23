@@ -21,7 +21,7 @@ export const ENVIRONMENT_LEVEL_ATMOSPHERES: Partial<
       directionalLightIntensity: 0.66,
       fog: "#0a0b10",
       fogDensity: 0.006,
-      grid: "transparent",
+      grid: "#a6a19a",
       selection: "#aacde4",
     },
   },

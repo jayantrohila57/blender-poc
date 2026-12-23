@@ -1,5 +1,6 @@
 "use client"
 
+import { useEnvironmentLevelBiome } from "@modules/environment"
 import { SceneEnvironmentDecorations } from "@modules/scene/components/scene-environment-decorations"
 import { SceneExplorationTrail } from "@modules/scene/components/scene-exploration-trail"
 import { SceneGroundFeatures } from "@modules/scene/components/scene-ground-features"
@@ -32,6 +33,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
   const { playableTileBounds } = session.getSpawnState()
   const sync = useSceneWorldVoxelSync()
   const authored = useWorldTrail((s) => s.authored)
+  const cave = useEnvironmentLevelBiome((s) => s.biome === "caves")
   const showGrid =
     SCENE_CANVAS_LAYOUT.groundGridVisible && gridColor !== "transparent"
   const authoredRevision = authored ? sync.revision : 0
@@ -60,7 +62,13 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
       <SceneExplorationTrail />
       {lines ? (
         <lineSegments geometry={lines} renderOrder={1}>
-          <lineBasicMaterial color={gridColor} linewidth={1} />
+          <lineBasicMaterial
+            color={gridColor}
+            linewidth={1}
+            transparent={cave}
+            opacity={cave ? 0.4 : 1}
+            depthWrite={!cave}
+          />
         </lineSegments>
       ) : null}
     </Suspense>
