@@ -35,35 +35,31 @@ varying vec3 vNormal;
 varying vec3 vView;
 void main() {
   float edge=pow(abs(dot(normalize(vNormal),normalize(vView))),1.4);
-  float height=smoothstep(0.0,0.17,vUv.y)*(1.0-smoothstep(0.88,1.0,vUv.y));
-  float bands=0.80+0.20*sin(vUv.x*44.0+vUv.y*1.5);
+  float height=smoothstep(0.0,0.24,vUv.y)*(1.0-smoothstep(0.94,1.0,vUv.y));
+  float bands=0.73+0.17*sin(vUv.x*58.0+vUv.y*2.1)+0.10*sin(vUv.x*123.0-vUv.y*1.4);
   gl_FragColor=vec4(lightColor,strength*edge*height*bands);
-}`
-const POOL = `
-uniform vec3 lightColor;
-uniform float strength;
-varying vec2 vUv;
-void main() {
-  float r=length((vUv-0.5)*2.0);
-  float alpha=pow(max(0.0,1.0-r),2.2)*strength;
-  gl_FragColor=vec4(lightColor,alpha);
 }`
 
 function LightShaft({ shaft }: Readonly<{ shaft: EnvironmentLightShaft }>) {
   const target = useRef<Object3D>(null)
   const light = useRef<SpotLight>(null)
-  const { position, rotation, length, origin, end } = useMemo(() => {
+  const { position, rotation, length, origin, end, filaments } = useMemo(() => {
     const tile = voxelTileToWorldPosition(shaft.tile)
     const end = new Vector3(tile.x, 0.035, tile.z)
     const origin = end
       .clone()
       .add(new Vector3(shaft.offset[0], shaft.height, shaft.offset[1]))
     const axis = origin.clone().sub(end)
+    const lateral = new Vector3(-axis.z, 0, axis.x).normalize()
+    const position = origin.clone().add(end).multiplyScalar(0.5)
     return {
+      filaments: [-0.36, 0.27].map((offset) =>
+        position.clone().addScaledVector(lateral, shaft.radius * offset)
+      ),
       origin,
       end,
       length: axis.length(),
-      position: origin.clone().add(end).multiplyScalar(0.5),
+      position,
       rotation: new Quaternion().setFromUnitVectors(
         new Vector3(0, 1, 0),
         axis.normalize()
@@ -73,21 +69,14 @@ function LightShaft({ shaft }: Readonly<{ shaft: EnvironmentLightShaft }>) {
   const beam = useMemo(
     () => ({
       lightColor: { value: new Color(shaft.color) },
-      strength: { value: 0.18 },
+      strength: { value: 0.135 },
     }),
     [shaft.color]
   )
   const core = useMemo(
     () => ({
       lightColor: { value: new Color(shaft.color) },
-      strength: { value: 0.065 },
-    }),
-    [shaft.color]
-  )
-  const pool = useMemo(
-    () => ({
-      lightColor: { value: new Color(shaft.color) },
-      strength: { value: 0.21 },
+      strength: { value: 0.105 },
     }),
     [shaft.color]
   )
@@ -96,8 +85,7 @@ function LightShaft({ shaft }: Readonly<{ shaft: EnvironmentLightShaft }>) {
     for (let i = 0; i < 32; i++) {
       const t = (i + 0.7) / 32
       const angle = i * 2.399963
-      const r =
-        (0.2 + Math.abs(Math.sin(i * 12.72)) * 0.7) * (1 - t) * shaft.radius
+      const r = (0.12 + Math.abs(Math.sin(i * 12.72)) * 0.55) * shaft.radius
       values.set(
         [Math.cos(angle) * r, (t - 0.5) * length, Math.sin(angle) * r],
         i * 3
@@ -115,15 +103,17 @@ function LightShaft({ shaft }: Readonly<{ shaft: EnvironmentLightShaft }>) {
         ref={light}
         position={origin}
         color={shaft.color}
-        intensity={shaft.intensity}
+        intensity={shaft.intensity * 1.65}
         distance={length + 8}
-        angle={Math.atan((shaft.radius * 1.35) / length)}
-        penumbra={0.85}
+        angle={Math.atan((shaft.radius * 2.3) / length)}
+        penumbra={1}
         decay={2}
         castShadow={false}
       />
       <mesh position={position} quaternion={rotation} renderOrder={4}>
-        <cylinderGeometry args={[0.18, shaft.radius, length, 24, 1, true]} />
+        <cylinderGeometry
+          args={[shaft.radius * 0.66, shaft.radius * 1.05, length, 24, 1, true]}
+        />
         <shaderMaterial
           uniforms={beam}
           vertexShader={VERTEX}
@@ -133,19 +123,33 @@ function LightShaft({ shaft }: Readonly<{ shaft: EnvironmentLightShaft }>) {
           blending={AdditiveBlending}
         />
       </mesh>
-      <mesh position={position} quaternion={rotation} renderOrder={4}>
-        <cylinderGeometry
-          args={[0.12, shaft.radius * 0.4, length, 16, 1, true]}
-        />
-        <shaderMaterial
-          uniforms={core}
-          vertexShader={VERTEX}
-          fragmentShader={BEAM}
-          transparent
-          depthWrite={false}
-          blending={AdditiveBlending}
-        />
-      </mesh>
+      {filaments.map((point, i) => (
+        <mesh
+          key={i === 0 ? "left" : "right"}
+          position={point}
+          quaternion={rotation}
+          renderOrder={4}
+        >
+          <cylinderGeometry
+            args={[
+              shaft.radius * (i === 0 ? 0.13 : 0.2),
+              shaft.radius * (i === 0 ? 0.22 : 0.29),
+              length,
+              16,
+              1,
+              true,
+            ]}
+          />
+          <shaderMaterial
+            uniforms={core}
+            vertexShader={VERTEX}
+            fragmentShader={BEAM}
+            transparent
+            depthWrite={false}
+            blending={AdditiveBlending}
+          />
+        </mesh>
+      ))}
       <points position={position} quaternion={rotation} renderOrder={4}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[dust, 3]} />
@@ -159,17 +163,6 @@ function LightShaft({ shaft }: Readonly<{ shaft: EnvironmentLightShaft }>) {
           blending={AdditiveBlending}
         />
       </points>
-      <mesh position={end} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
-        <planeGeometry args={[shaft.radius * 2.8, shaft.radius * 2.8]} />
-        <shaderMaterial
-          uniforms={pool}
-          vertexShader={VERTEX}
-          fragmentShader={POOL}
-          transparent
-          depthWrite={false}
-          blending={AdditiveBlending}
-        />
-      </mesh>
     </group>
   )
 }

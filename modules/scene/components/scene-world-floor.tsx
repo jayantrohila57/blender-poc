@@ -66,7 +66,7 @@ export function SceneWorldFloor({ gridColor }: SceneWorldFloorProps) {
             color={gridColor}
             linewidth={1}
             transparent={cave}
-            opacity={cave ? 0.4 : 1}
+            opacity={cave ? 0.25 : 1}
             depthWrite={!cave}
           />
         </lineSegments>

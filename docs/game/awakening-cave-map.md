@@ -38,8 +38,8 @@ The authored geometry is stored once in sparse chunks. A 3×3 horizontal chunk w
 
 ## Geological visual pass
 
-- Fourteen fixed overhead apertures are registered in the cave profile. Each has a warm or cool volumetric shaft, a narrow inner ray, subtle suspended dust, a real downward spotlight, and a soft contact pool. At most three neighboring sources render simultaneously, selected by local chunk; all are anchored to world coordinates. There is no player-following lantern or moving ground light.
+- Fourteen fixed overhead apertures are registered in the cave profile. Each has slanted warm or cool diffuse haze, two narrow parallel light filaments, subtle suspended dust and broad soft illumination; no hard circular contact pool. At most three neighboring sources render simultaneously, selected by local chunk; all are anchored to world coordinates. There is no player-following lantern or moving ground light.
 - Cave stone, bedrock and mineral deposits use shared world-space texture coordinates, seamless layered grain and varied mineral shading. Elevated rock faces have weathered, deterministic corners and central facets. These are purely visual; voxel collision and ground support are unchanged.
 - Pebbles and flowstone render as angular rock meshes; small crystals use tapered prisms. Cave glass formations use stronger mineral tint and restrained emissive color.
-- A faint depth-tested silhouette reveals the player only where it is occluded by rock, so darkness and fixed light sources do not make navigation unusable.
+- Dim ambient and directional lighting preserve dark, unlit passages with a readable low-contrast one-metre grid. A faint depth-tested silhouette reveals the player only where it is occluded by rock, so darkness and fixed light sources do not make navigation unusable.
 - Verified at the awakening site, winding cave passage and Crystal Hollow (153 m traversed, soul fragment collected and save spring activated). No browser runtime errors; switching to First Valley restored ordinary outdoor lighting. All 14 workspace typechecks and the 650-file Biome check passed.
