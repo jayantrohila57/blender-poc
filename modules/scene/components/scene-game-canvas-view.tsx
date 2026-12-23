@@ -6,7 +6,7 @@ import {
   useEnvironmentLevelBiome,
 } from "@modules/environment"
 import { ScenePhysicsProvider } from "@modules/physics"
-import { usePlayerStore } from "@modules/player"
+import { SceneCeilingLightShafts } from "@modules/scene/components/scene-ceiling-light-shafts"
 import { SceneEnvironmentLighting } from "@modules/scene/components/scene-environment-lighting"
 import { SceneIsometricCamera } from "@modules/scene/components/scene-isometric-camera"
 import { SceneRenderSettings } from "@modules/scene/components/scene-render-settings"
@@ -21,7 +21,7 @@ import {
   VOXEL_MATERIAL_ROLE,
   voxelResolveSurfaceColorForRole,
 } from "@modules/voxel"
-import { Canvas, type Group, type Mesh, useFrame } from "@workspace/three"
+import { Canvas, type Mesh } from "@workspace/three"
 import { lazy, Suspense, useMemo, useRef } from "react"
 
 const ScenePhysicsPlayfield = lazy(() =>
@@ -104,9 +104,7 @@ export function SceneGameCanvasView({
         <SceneRenderSettings />
         <SceneIsometricCamera playerMesh={playerMesh} />
         <SceneEnvironmentLighting lighting={lighting} />
-        {atmosphere?.playerLight && (
-          <ScenePlayerLantern {...atmosphere.playerLight} />
-        )}
+        <SceneCeilingLightShafts />
         <Suspense fallback={null}>
           <SceneCanvasBackground color={gameEnvironment.canvasBackground} />
           <ScenePhysicsProvider>
@@ -130,27 +128,5 @@ export function SceneGameCanvasView({
         </Suspense>
       </Canvas>
     </div>
-  )
-}
-
-function ScenePlayerLantern({
-  color,
-  intensity,
-  distance,
-}: Readonly<{ color: string; intensity: number; distance: number }>) {
-  const ref = useRef<Group>(null)
-  useFrame(() => {
-    const p = usePlayerStore.getState().position
-    ref.current?.position.set(p.x, p.y + 2.5, p.z)
-  })
-  return (
-    <group ref={ref}>
-      <pointLight
-        color={color}
-        intensity={intensity}
-        distance={distance}
-        decay={2}
-      />
-    </group>
   )
 }

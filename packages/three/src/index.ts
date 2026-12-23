@@ -36,9 +36,12 @@ export type {
   Group,
   InstancedMesh,
   MeshBasicMaterial,
+  Object3D,
+  SpotLight,
 } from "three"
 export {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   AmbientLight,
   BoxGeometry,
   BufferAttribute,
@@ -46,6 +49,7 @@ export {
   Color,
   DataTexture,
   DirectionalLight,
+  GreaterDepth,
   GridHelper,
   LinearFilter,
   Matrix4,
@@ -55,6 +59,7 @@ export {
   NoToneMapping,
   OrthographicCamera,
   Quaternion,
+  RepeatWrapping,
   RGBAFormat,
   Scene,
   SRGBColorSpace,

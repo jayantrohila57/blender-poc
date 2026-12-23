@@ -7,7 +7,6 @@ import { create } from "zustand"
 type Atmosphere = Readonly<{
   tokens: Partial<GameEnvironmentTokens>
   maxPixelRatio?: number
-  playerLight?: Readonly<{ color: string; intensity: number; distance: number }>
 }>
 export const ENVIRONMENT_LEVEL_ATMOSPHERES: Partial<
   Record<EnvironmentBiomeId, Atmosphere>
@@ -15,28 +14,39 @@ export const ENVIRONMENT_LEVEL_ATMOSPHERES: Partial<
   caves: {
     maxPixelRatio: 1,
     tokens: {
-      canvasBackground: "#080b11",
-      ambientLight: "#9eaccd",
-      ambientLightIntensity: 0.46,
-      directionalLight: "#d3dcf4",
-      directionalLightIntensity: 0.68,
-      fog: "#080b11",
-      fogDensity: 0.009,
+      canvasBackground: "#080a0e",
+      ambientLight: "#b1b8c4",
+      ambientLightIntensity: 0.67,
+      directionalLight: "#b4bfce",
+      directionalLightIntensity: 0.66,
+      fog: "#0a0b10",
+      fogDensity: 0.006,
       grid: "transparent",
       selection: "#aacde4",
     },
-    playerLight: { color: "#e0e9ff", intensity: 20, distance: 12 },
   },
 }
+/** Fixed ceiling aperture, in game metres. The beam ends at the registered ground tile. */
+export type EnvironmentLightShaft = Readonly<{
+  id: string
+  tile: Readonly<{ tileX: number; tileZ: number }>
+  height: number
+  offset: readonly [number, number]
+  radius: number
+  color: string
+  intensity: number
+}>
 export const useEnvironmentLevelBiome = create<{
   biome: EnvironmentBiomeId | null
   decorations: readonly EnvironmentDecorationPlacement[]
-}>(() => ({ biome: null, decorations: [] }))
+  lightShafts: readonly EnvironmentLightShaft[]
+}>(() => ({ biome: null, decorations: [], lightShafts: [] }))
 export function environmentSetLevelBiome(
   biome: EnvironmentBiomeId | null,
-  decorations: readonly EnvironmentDecorationPlacement[] = []
+  decorations: readonly EnvironmentDecorationPlacement[] = [],
+  lightShafts: readonly EnvironmentLightShaft[] = []
 ) {
-  useEnvironmentLevelBiome.setState({ biome, decorations })
+  useEnvironmentLevelBiome.setState({ biome, decorations, lightShafts })
 }
 export function environmentGetLevelAtmosphere(
   biome: EnvironmentBiomeId | null

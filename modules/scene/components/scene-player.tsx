@@ -1,5 +1,6 @@
 "use client"
 
+import { useEnvironmentLevelBiome } from "@modules/environment"
 import { useGameplayDeathSequence } from "@modules/gameplay"
 import {
   PLAYER_PHYSICS,
@@ -19,6 +20,7 @@ import { sceneCreatePlayerSurface } from "@modules/scene/utils/scene-player-surf
 import { VOXEL_UNIT } from "@modules/voxel"
 import {
   CuboidCollider,
+  GreaterDepth,
   type Mesh,
   type MeshLambertMaterial,
   type RapierRigidBody,
@@ -45,6 +47,7 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
   const spawned = usePlayerStore((state) => state.motion.phase !== "respawning")
   const dying = useGameplayDeathSequence((s) => s.active !== null)
   const visible = spawned && !dying
+  const underground = useEnvironmentLevelBiome((s) => s.biome === "caves")
 
   useEffect(() => {
     playerInputPreferencesLoadFromStorage()
@@ -86,6 +89,21 @@ export function ScenePlayer({ color, playerMesh }: ScenePlayerProps) {
             emissiveIntensity={0}
           />
         </mesh>
+        {/* Only occluded fragments pass the reversed depth test; no player-following light. */}
+        {underground && visible && (
+          <mesh renderOrder={6}>
+            <boxGeometry
+              args={[footprintMeters, footprintMeters, footprintMeters]}
+            />
+            <meshBasicMaterial
+              color="#cbd2dc"
+              transparent
+              opacity={0.38}
+              depthFunc={GreaterDepth}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
       </RigidBody>
     </>
   )

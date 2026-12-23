@@ -67,6 +67,7 @@ export {
   environmentGenerateVolumeSync,
 } from "@modules/environment/utils/environment-generate-volume"
 export {
+  type EnvironmentLightShaft,
   environmentGetLevelAtmosphere,
   environmentSetLevelBiome,
   useEnvironmentLevelBiome,

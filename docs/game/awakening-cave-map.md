@@ -24,7 +24,7 @@ Save points are clusters of **3, 6, or 8 flush square water cells** (compact, po
 
 Every in-bounds cave column has a physical support surface. Normal ground is at y=0; the deepest bedrock floor is at y=-12. Pools, fissures and any accessible lower ground end in actual terrain, so a fall is resolved by physical impact and existing height-based damage (3 m threshold), not an endless void. Respawn uses the current save spring; failed underwater landings are excluded from the exploration trail.
 
-The authored geometry is stored once in sparse chunks. A 3×3 horizontal chunk window is active around the player, retaining spawn and the active checkpoint. Unloaded authored chunks remain serialized and are reactivated deterministically. With the new deep foundation there are 68,566 stored voxels, only 3,004 active at spawn; all 50,851 horizontal columns have support. The cave uses a local moving lantern, lower render pixel ratio, material-specific rock/mineral textures, and no giant rectangular zone outlines. The 490 registered nature-placement candidates are filtered to walkable local ground, excluded from checkpoints, encounters and pickups, and rendered in two instanced batches (regular and glowing). Large rock and crystal structures remain physical voxel terrain.
+The authored geometry is stored once in sparse chunks. A 3×3 horizontal chunk window is active around the player, retaining spawn and the active checkpoint. Unloaded authored chunks remain serialized and are reactivated deterministically. With the new deep foundation there are 68,566 stored voxels, only 3,004 active at spawn; all 50,851 horizontal columns have support. The cave uses fixed ceiling apertures rather than a player lantern, lower render pixel ratio, continuous mineral textures, and no giant rectangular zone outlines. The 490 registered nature-placement candidates are filtered to walkable local ground, excluded from checkpoints, encounters and pickups, and rendered in four instanced batches (regular, glowing, faceted stone and crystal prisms). Large rock and crystal structures remain physical voxel terrain.
 
 ## Verification
 
@@ -34,3 +34,12 @@ The authored geometry is stored once in sparse chunks. A 3×3 horizontal chunk w
 - Static foundation test: zero bottomless columns. Live drop into the lake resolved a real impact, HP dropped to zero and the cube recovered at its previous checkpoint without adding a footprint or distance.
 - Square springs: jump landing activated a 3-cell spring from its non-center tile, continuous rolling activated a second spring, and the new checkpoint marker/rest position survived IndexedDB reload in a separate QA adventure.
 - Local material and nature props rendered in Crystal Hollow and the awakening area; all workspace typechecks and 648-file Biome check passed.
+
+
+## Geological visual pass
+
+- Fourteen fixed overhead apertures are registered in the cave profile. Each has a warm or cool volumetric shaft, a narrow inner ray, subtle suspended dust, a real downward spotlight, and a soft contact pool. At most three neighboring sources render simultaneously, selected by local chunk; all are anchored to world coordinates. There is no player-following lantern or moving ground light.
+- Cave stone, bedrock and mineral deposits use shared world-space texture coordinates, seamless layered grain and varied mineral shading. Elevated rock faces have weathered, deterministic corners and central facets. These are purely visual; voxel collision and ground support are unchanged.
+- Pebbles and flowstone render as angular rock meshes; small crystals use tapered prisms. Cave glass formations use stronger mineral tint and restrained emissive color.
+- A faint depth-tested silhouette reveals the player only where it is occluded by rock, so darkness and fixed light sources do not make navigation unusable.
+- Verified at the awakening site, winding cave passage and Crystal Hollow (153 m traversed, soul fragment collected and save spring activated). No browser runtime errors; switching to First Valley restored ordinary outdoor lighting. All 14 workspace typechecks and the 650-file Biome check passed.

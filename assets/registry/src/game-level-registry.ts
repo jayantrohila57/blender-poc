@@ -1,6 +1,7 @@
 import type {
   EnvironmentBiomeId,
   EnvironmentDecorationPlacement,
+  EnvironmentLightShaft,
 } from "@modules/environment"
 import type {
   GameplayEncounter,
@@ -18,6 +19,7 @@ import type {
 import {
   AWAKENING_CAVE_DECORATIONS,
   AWAKENING_CAVE_GROUND,
+  AWAKENING_CAVE_LIGHT_SHAFTS,
   AWAKENING_CAVE_ZONES,
 } from "./game-cave-registry"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
@@ -42,6 +44,7 @@ export type GameLevelProfile = Readonly<{
   }>
   biome: EnvironmentBiomeId
   decorations?: readonly EnvironmentDecorationPlacement[]
+  lightShafts?: readonly EnvironmentLightShaft[]
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
@@ -216,6 +219,7 @@ export const GAME_LEVEL_REGISTRY = {
     },
     flatGround: AWAKENING_CAVE_GROUND,
     decorations: AWAKENING_CAVE_DECORATIONS,
+    lightShafts: AWAKENING_CAVE_LIGHT_SHAFTS,
     zones: AWAKENING_CAVE_ZONES,
     pickups: [
       {

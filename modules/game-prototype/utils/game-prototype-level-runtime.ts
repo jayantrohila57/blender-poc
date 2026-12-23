@@ -2,6 +2,7 @@ import { abilitiesRuntimeSetLevelAllowedIds } from "@modules/abilities"
 import {
   type EnvironmentBiomeId,
   type EnvironmentDecorationPlacement,
+  type EnvironmentLightShaft,
   environmentGetBiomeDefinition,
   environmentSetLevelBiome,
 } from "@modules/environment"
@@ -53,6 +54,7 @@ import { gamePrototypeBindGroundTraversal } from "./game-prototype-ground-traver
 type GamePrototypeLevelRules = Readonly<{
   biome: EnvironmentBiomeId
   decorations?: readonly EnvironmentDecorationPlacement[]
+  lightShafts?: readonly EnvironmentLightShaft[]
   blocks: readonly VoxelBlockId[]
   movements: readonly PlayerMovementState[]
   abilities: readonly string[]
@@ -72,7 +74,11 @@ export function gamePrototypeMountLevel(profile: GamePrototypeLevelRules) {
   const floor = environmentGetBiomeDefinition(profile.biome).surface.primary
   if (!profile.blocks.includes(floor))
     throw new Error("Level must allow its biome floor")
-  environmentSetLevelBiome(profile.biome, profile.decorations)
+  environmentSetLevelBiome(
+    profile.biome,
+    profile.decorations,
+    profile.lightShafts
+  )
   worldSetLevelBlockPolicy({ blocks: profile.blocks, floor })
   playerSetLevelMovementPolicy(profile.movements, profile.movementOverrides)
   abilitiesRuntimeSetLevelAllowedIds(profile.abilities)

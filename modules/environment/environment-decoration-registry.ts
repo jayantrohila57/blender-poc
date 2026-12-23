@@ -5,6 +5,7 @@ type Part = Readonly<{
   size: readonly [number, number, number]
   color: string
   glow?: boolean
+  shape?: "faceted-rock" | "crystal-prism"
 }>
 /** Tiny non-blocking surface props, expressed in tile units; large formations remain physical voxels. */
 export const ENVIRONMENT_DECORATION_REGISTRY = {
@@ -37,33 +38,48 @@ export const ENVIRONMENT_DECORATION_REGISTRY = {
     {
       offset: [-0.13, 0.27, 0],
       size: [0.21, 0.54, 0.21],
+      shape: "crystal-prism",
       color: "#80c7e9",
       glow: true,
     },
     {
       offset: [0.13, 0.18, 0.14],
       size: [0.18, 0.36, 0.18],
+      shape: "crystal-prism",
       color: "#b9e8f5",
       glow: true,
     },
     {
       offset: [0.2, 0.09, -0.13],
       size: [0.17, 0.18, 0.17],
+      shape: "crystal-prism",
       color: "#4f99c6",
       glow: true,
     },
-    { offset: [0, 0.035, 0], size: [0.5, 0.07, 0.48], color: "#788b9b" },
+    {
+      offset: [0, 0.035, 0],
+      size: [0.5, 0.07, 0.48],
+      shape: "faceted-rock",
+      color: "#788b9b",
+    },
   ],
   gravel: [
     {
       offset: [-0.15, 0.095, -0.08],
       size: [0.28, 0.19, 0.26],
+      shape: "faceted-rock",
       color: "#737981",
     },
-    { offset: [0.2, 0.065, 0.13], size: [0.19, 0.13, 0.2], color: "#a0a3a4" },
+    {
+      offset: [0.2, 0.065, 0.13],
+      size: [0.19, 0.13, 0.2],
+      shape: "faceted-rock",
+      color: "#a0a3a4",
+    },
     {
       offset: [0.05, 0.045, -0.24],
       size: [0.14, 0.09, 0.13],
+      shape: "faceted-rock",
       color: "#5c656d",
     },
   ],
@@ -74,9 +90,24 @@ export const ENVIRONMENT_DECORATION_REGISTRY = {
     { offset: [0.24, 0.04, -0.08], size: [0.16, 0.08, 0.16], color: "#cfc5b7" },
   ],
   flowstone: [
-    { offset: [0, 0.08, 0], size: [0.53, 0.16, 0.46], color: "#aba191" },
-    { offset: [-0.04, 0.21, 0.03], size: [0.36, 0.16, 0.31], color: "#c6baa4" },
-    { offset: [-0.03, 0.34, 0.02], size: [0.2, 0.12, 0.19], color: "#d1c6b5" },
+    {
+      offset: [0, 0.08, 0],
+      size: [0.53, 0.16, 0.46],
+      shape: "faceted-rock",
+      color: "#aba191",
+    },
+    {
+      offset: [-0.04, 0.21, 0.03],
+      size: [0.36, 0.16, 0.31],
+      shape: "faceted-rock",
+      color: "#c6baa4",
+    },
+    {
+      offset: [-0.03, 0.34, 0.02],
+      size: [0.2, 0.12, 0.19],
+      shape: "faceted-rock",
+      color: "#d1c6b5",
+    },
   ],
 } as const satisfies Record<string, readonly Part[]>
 export type EnvironmentDecorationKind =

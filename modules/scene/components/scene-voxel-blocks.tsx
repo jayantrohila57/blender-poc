@@ -1,6 +1,13 @@
 "use client"
 
+import { useEnvironmentLevelBiome } from "@modules/environment"
 import { useSceneWorldVoxelSync } from "@modules/scene/components/scene-world-voxel-sync-provider"
+import {
+  sceneCaveIsRock,
+  sceneCaveTint,
+  sceneCreateCaveGeometry,
+  sceneCreateCaveSurface,
+} from "@modules/scene/utils/scene-cave-rock"
 import type {
   SceneChunkMaterialGroup,
   SceneChunkMesh,
@@ -16,8 +23,23 @@ import { memo, useEffect, useMemo } from "react"
 const SceneVoxelChunkMesh = memo(function SceneVoxelChunkMesh({
   mesh,
   material,
-}: Readonly<{ mesh: SceneChunkMesh; material: MeshLambertMaterial }>) {
-  const geometry = useMemo(() => sceneCreateVoxelGeometry(mesh), [mesh])
+  cave,
+}: Readonly<{
+  mesh: SceneChunkMesh
+  material: MeshLambertMaterial
+  cave: boolean
+}>) {
+  const geometry = useMemo(
+    () =>
+      cave
+        ? sceneCreateCaveGeometry(
+            mesh,
+            sceneCaveIsRock(mesh.appearance.materialId) ||
+              mesh.appearance.materialId === "voxel-glass"
+          )
+        : sceneCreateVoxelGeometry(mesh),
+    [mesh, cave]
+  )
   useEffect(() => () => geometry.dispose(), [geometry])
 
   return (
@@ -42,16 +64,30 @@ function SceneVoxelMaterialGroup({
   batch,
 }: Readonly<{ batch: SceneChunkMaterialGroup }>) {
   const { color, opacity, materialId } = batch.appearance
+  const underground = useEnvironmentLevelBiome((s) => s.biome === "caves")
+  const cave = underground && Boolean(sceneCaveTint(materialId))
+  const crystal = underground && materialId === "voxel-glass"
   const surface = useMemo(
-    () => sceneCreateVoxelSurface(materialId),
-    [materialId]
+    () =>
+      cave
+        ? sceneCreateCaveSurface(materialId)
+        : sceneCreateVoxelSurface(materialId),
+    [materialId, cave]
   )
   useEffect(() => () => surface?.dispose(), [surface])
   const material = useMemo(() => {
-    const material = sceneCreateVoxelMaterial(color, opacity)
+    const material = sceneCreateVoxelMaterial(
+      cave ? (sceneCaveTint(materialId) ?? color) : color,
+      crystal ? 0.72 : opacity
+    )
     material.map = surface
+    material.vertexColors = cave || crystal
+    if (crystal) {
+      material.emissive.set("#376d88")
+      material.emissiveIntensity = 0.22
+    }
     return material
-  }, [color, opacity, surface])
+  }, [color, opacity, surface, cave, crystal, materialId])
   useEffect(() => () => material.dispose(), [material])
 
   return (
@@ -61,6 +97,7 @@ function SceneVoxelMaterialGroup({
           key={mesh.chunkKey}
           mesh={mesh}
           material={material}
+          cave={cave || crystal}
         />
       ))}
     </>
