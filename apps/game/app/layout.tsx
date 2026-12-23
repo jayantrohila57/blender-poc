@@ -16,21 +16,25 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Cube",
+  title: {
+    default: "Cube · Play",
+    template: "%s · Cube · Play",
+  },
   description:
-    "A minimal interactive 3D sandbox to explore, interact, and experiment with a virtual world directly in your browser.",
+    "Playable Cube sandbox: roll, jump, and explore a voxel world in the browser with live player and world inspectors.",
   applicationName: "Cube",
   keywords: [
     "Cube",
-    "3D Sandbox",
-    "Browser Game",
-    "Interactive 3D",
+    "browser game",
+    "voxel",
+    "3D sandbox",
     "WebGL",
-    "Three.js",
+    "interactive 3D",
   ],
   openGraph: {
     title: "Cube",
-    description: "Explore an interactive 3D world directly in your browser.",
+    description:
+      "Playable voxel sandbox with physics, rolling movement, and in-browser 3D viewport.",
     type: "website",
     siteName: "Cube",
   },

@@ -16,20 +16,31 @@ type LibraryAssetGridProps = Readonly<{
   view: "grid" | "list"
 }>
 
+function LibraryAssetGridPreviewSlot({
+  children,
+  className,
+}: Readonly<{ children: ReactNode; className?: string }>) {
+  return (
+    <div className={cn("relative overflow-hidden", className)}>
+      <div className="pointer-events-none absolute inset-0">{children}</div>
+    </div>
+  )
+}
+
 export function LibraryAssetGrid({ items, view }: LibraryAssetGridProps) {
   if (view === "list") {
     return (
-      <ul className="divide-border flex flex-col divide-y rounded-lg border">
+      <ul className="divide-border m-0 flex list-none flex-col divide-y rounded-lg border p-0">
         {items.map((item) => (
           <li key={item.id}>
             <Link
               href={item.href}
               className="hover:bg-muted/40 flex items-center gap-4 p-3 transition-colors"
             >
-              <div className="bg-muted/30 size-14 shrink-0 overflow-hidden rounded-md border">
+              <LibraryAssetGridPreviewSlot className="bg-muted/30 size-14 shrink-0 rounded-md border">
                 {item.preview}
-              </div>
-              <span className="text-sm font-medium">{item.title}</span>
+              </LibraryAssetGridPreviewSlot>
+              <span className="min-w-0 text-sm font-medium">{item.title}</span>
             </Link>
           </li>
         ))}
@@ -38,19 +49,22 @@ export function LibraryAssetGrid({ items, view }: LibraryAssetGridProps) {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul
+      className={cn(
+        "m-0 grid list-none gap-3 p-0",
+        "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      )}
+    >
       {items.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} className="min-w-0">
           <Link
             href={item.href}
-            className={cn(
-              "border-border hover:bg-muted/40 block overflow-hidden rounded-lg border transition-colors"
-            )}
+            className="border-border hover:bg-muted/40 block overflow-hidden rounded-lg border transition-colors"
           >
-            <div className="bg-muted/20 relative aspect-square overflow-hidden border-b">
+            <LibraryAssetGridPreviewSlot className="bg-muted/20 aspect-square w-full border-b">
               {item.preview}
-            </div>
-            <p className="truncate px-3 py-2 text-sm font-medium">
+            </LibraryAssetGridPreviewSlot>
+            <p className="truncate px-2.5 py-2 text-sm font-medium">
               {item.title}
             </p>
           </Link>

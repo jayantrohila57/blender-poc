@@ -3,6 +3,11 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
+      "@features/header": ["../../features/header/src/index.ts"],
+      "@features/sidebar": ["../../features/sidebar/src/index.ts"],
+      "@features/workspace-layout": [
+        "../../features/workspace-layout/src/index.ts"
+      ],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },

@@ -39,6 +39,7 @@ export function LibraryPreviewScene({
         makeDefault
         enablePan={!compact}
         enableZoom={!compact}
+        enableRotate={!compact}
         autoRotate={options.autoRotate}
         autoRotateSpeed={1.2}
         minPolarAngle={0.2}

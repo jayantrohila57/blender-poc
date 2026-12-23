@@ -14,10 +14,10 @@ const LibraryCatalogSidebar = dynamic(
   { ssr: false }
 )
 
-const ShellInsetLayout = dynamic(
+const LibraryInsetLayout = dynamic(
   () =>
-    import("@features/workspace-layout/shell-inset-layout").then((module) => ({
-      default: module.ShellInsetLayout,
+    import("./library-inset-layout").then((module) => ({
+      default: module.LibraryInsetLayout,
     })),
   { ssr: false }
 )
@@ -57,9 +57,12 @@ export function LibraryShellLayout({
         }
         rightSidebar={null}
       >
-        <ShellInsetLayout footerCaption={footerCaption} insetTitle={insetTitle}>
+        <LibraryInsetLayout
+          footerCaption={footerCaption}
+          insetTitle={insetTitle}
+        >
           {children}
-        </ShellInsetLayout>
+        </LibraryInsetLayout>
       </ShellSidebarProviders>
     </TooltipProvider>
   )

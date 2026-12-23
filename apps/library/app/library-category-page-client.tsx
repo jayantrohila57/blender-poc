@@ -55,6 +55,7 @@ export function LibraryCategoryPageClient({
             compact
             lazy
             interactive={false}
+            className="size-full"
           />
         ),
       })),
@@ -62,32 +63,39 @@ export function LibraryCategoryPageClient({
   )
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 overflow-y-auto p-4 md:p-6">
-      <LibraryBreadcrumbs
-        segments={[
-          { label: "Library", href: "/c/blocks" },
-          { label: assetCatalogueCategoryLabel(category) },
-        ]}
-        trailing={<LibraryViewToggle view={view} onViewChange={setView} />}
-      />
-      <header className="space-y-1">
-        <h1 className="text-lg font-semibold tracking-tight">
-          {meta?.label ?? category}
-        </h1>
-        {meta?.description ? (
-          <p className="text-muted-foreground text-sm">{meta.description}</p>
-        ) : null}
-        <p className="text-muted-foreground text-xs tabular-nums">
-          {entries.length} asset{entries.length === 1 ? "" : "s"}
-        </p>
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <header className="border-border shrink-0 space-y-3 border-b px-4 py-3 md:px-6">
+        <LibraryBreadcrumbs
+          segments={[
+            { label: "Library", href: "/" },
+            { label: assetCatalogueCategoryLabel(category) },
+          ]}
+          trailing={<LibraryViewToggle view={view} onViewChange={setView} />}
+        />
+        <div className="space-y-0.5">
+          <h1 className="text-base font-semibold tracking-tight">
+            {meta?.label ?? category}
+          </h1>
+          {meta?.description ? (
+            <p className="text-muted-foreground text-sm">{meta.description}</p>
+          ) : null}
+          <p className="text-muted-foreground text-xs tabular-nums">
+            {entries.length} asset{entries.length === 1 ? "" : "s"}
+          </p>
+        </div>
       </header>
-      {entries.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          No assets match your search.
-        </p>
-      ) : (
-        <LibraryAssetGrid items={gridItems} view={view} />
-      )}
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
+        <div className="mx-auto w-full max-w-7xl">
+          {entries.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No assets match your search.
+            </p>
+          ) : (
+            <LibraryAssetGrid items={gridItems} view={view} />
+          )}
+        </div>
+      </div>
     </div>
   )
 }

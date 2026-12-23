@@ -1,5 +1,6 @@
 "use client"
 
+import type { ShellSidebarNavItem } from "@features/sidebar"
 import { ShellSidebarProviders } from "@features/sidebar/shell-sidebar-providers"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import dynamic from "next/dynamic"
@@ -13,16 +14,47 @@ const ShellAppSidebar = dynamic(
   { ssr: false }
 )
 
+const ShellInsetLayout = dynamic(
+  () =>
+    import("@features/workspace-layout/shell-inset-layout").then((module) => ({
+      default: module.ShellInsetLayout,
+    })),
+  { ssr: false }
+)
+
 type ShellLabLayoutProps = Readonly<{
   children: ReactNode
+  extraNavItems?: readonly ShellSidebarNavItem[]
+  insetTitle: string
+  sidebarAppLabel: string
+  footerCaption: string
 }>
 
-/** App chrome with nav only — lab owns scenario list and inspectors. */
-export function ShellLabLayout({ children }: ShellLabLayoutProps) {
+/** Left app sidebar + center inset; lab routes supply inspectors inside the viewport. */
+export function ShellLabLayout({
+  children,
+  extraNavItems,
+  insetTitle,
+  sidebarAppLabel,
+  footerCaption,
+}: ShellLabLayoutProps) {
   return (
     <TooltipProvider>
-      <ShellSidebarProviders leftSidebar={<ShellAppSidebar />}>
-        {children}
+      <ShellSidebarProviders
+        leftSidebar={
+          <ShellAppSidebar
+            appLabel={sidebarAppLabel}
+            extraNavItems={extraNavItems}
+          />
+        }
+        rightSidebar={null}
+      >
+        <ShellInsetLayout
+          footerCaption={footerCaption}
+          insetTitle={insetTitle}
+        >
+          {children}
+        </ShellInsetLayout>
       </ShellSidebarProviders>
     </TooltipProvider>
   )

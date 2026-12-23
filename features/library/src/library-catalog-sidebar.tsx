@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  SHELL_CHROME_FOOTER_CLASS,
   SHELL_CHROME_HEADER_CLASS,
   SHELL_SIDEBAR_CHROME_OVERRIDE_CLASS,
 } from "@features/header"
@@ -9,11 +10,13 @@ import { Input } from "@workspace/ui/components/input"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -65,7 +68,7 @@ export function LibraryCatalogSidebar({
           "gap-2"
         )}
       >
-        <SidebarTrigger />
+        <SidebarTrigger className="hidden md:inline-flex" />
         <div
           className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden"
           data-slot="library-sidebar-brand"
@@ -76,8 +79,8 @@ export function LibraryCatalogSidebar({
           </span>
         </div>
       </SidebarHeader>
-      <SidebarContent className="gap-0 p-2">
-        <div className="mb-2 px-1 group-data-[collapsible=icon]:hidden">
+      <SidebarContent className="gap-0 overflow-hidden p-0">
+        <div className="shrink-0 p-2 pb-0 group-data-[collapsible=icon]:hidden">
           <div className="relative">
             <SearchIcon className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
             <Input
@@ -90,7 +93,7 @@ export function LibraryCatalogSidebar({
           </div>
         </div>
         {groups.map((group) => (
-          <SidebarGroup key={group.id}>
+          <SidebarGroup key={group.id} className="p-2 py-1">
             <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
               {group.label}
             </SidebarGroupLabel>
@@ -111,12 +114,10 @@ export function LibraryCatalogSidebar({
                       >
                         <Icon />
                         <span className="truncate">{category.label}</span>
-                        {category.count !== undefined ? (
-                          <span className="text-muted-foreground ml-auto text-xs tabular-nums group-data-[collapsible=icon]:hidden">
-                            {category.count}
-                          </span>
-                        ) : null}
                       </SidebarMenuButton>
+                      {category.count !== undefined ? (
+                        <SidebarMenuBadge>{category.count}</SidebarMenuBadge>
+                      ) : null}
                     </SidebarMenuItem>
                   )
                 })}
@@ -124,7 +125,15 @@ export function LibraryCatalogSidebar({
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
-        <SidebarMenu className="mt-auto">
+      </SidebarContent>
+      <SidebarFooter
+        className={cn(
+          SHELL_CHROME_FOOTER_CLASS,
+          SHELL_SIDEBAR_CHROME_OVERRIDE_CLASS,
+          "p-2"
+        )}
+      >
+        <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               isActive={settingsActive}
@@ -136,7 +145,7 @@ export function LibraryCatalogSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-      </SidebarContent>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

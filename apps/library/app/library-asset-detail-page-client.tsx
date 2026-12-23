@@ -62,11 +62,11 @@ export function LibraryAssetDetailPageClient({
   const categoryHref = `/c/${entry.category}`
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_17rem] md:p-6">
+    <div className="mx-auto grid h-full min-h-0 w-full max-w-6xl gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_17rem] md:p-6">
       <div className="flex min-w-0 flex-col gap-4">
         <LibraryBreadcrumbs
           segments={[
-            { label: "Library", href: "/c/blocks" },
+            { label: "Library", href: "/" },
             {
               label: assetCatalogueCategoryLabel(entry.category),
               href: categoryHref,

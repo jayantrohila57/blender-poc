@@ -1,5 +1,6 @@
 "use client"
 
+import type { ShellSidebarNavItem } from "@features/sidebar"
 import { ShellSidebarProviders } from "@features/sidebar/shell-sidebar-providers"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import dynamic from "next/dynamic"
@@ -33,7 +34,11 @@ type ShellAppLayoutProps = Readonly<{
   /** Inset main stage — game, settings, tutorial, or other full-bleed views. */
   children: ReactNode
   leftSidebar?: ReactNode
-  rightSidebar?: ReactNode
+  rightSidebar?: ReactNode | null
+  extraNavItems?: readonly ShellSidebarNavItem[]
+  insetTitle: string
+  sidebarAppLabel: string
+  footerCaption: string
 }>
 
 /**
@@ -44,14 +49,29 @@ export function ShellAppLayout({
   children,
   leftSidebar,
   rightSidebar,
+  extraNavItems,
+  insetTitle,
+  sidebarAppLabel,
+  footerCaption,
 }: ShellAppLayoutProps) {
+  const resolvedLeft = leftSidebar ?? (
+    <ShellAppSidebar appLabel={sidebarAppLabel} extraNavItems={extraNavItems} />
+  )
+  const resolvedRight =
+    rightSidebar === undefined ? <ShellSecondarySidebar /> : rightSidebar
+
   return (
     <TooltipProvider>
       <ShellSidebarProviders
-        leftSidebar={leftSidebar ?? <ShellAppSidebar />}
-        rightSidebar={rightSidebar ?? <ShellSecondarySidebar />}
+        leftSidebar={resolvedLeft}
+        rightSidebar={resolvedRight}
       >
-        <ShellInsetLayout>{children}</ShellInsetLayout>
+        <ShellInsetLayout
+          footerCaption={footerCaption}
+          insetTitle={insetTitle}
+        >
+          {children}
+        </ShellInsetLayout>
       </ShellSidebarProviders>
     </TooltipProvider>
   )

@@ -1,10 +1,9 @@
 "use client"
 
 import { ShellLabLayout } from "@features/app-shell"
-import { SHELL_INSET_MAIN_CLASS } from "@features/header"
-import { SidebarInset } from "@workspace/ui/components/sidebar"
-import { cn } from "@workspace/ui/lib/utils"
 import dynamic from "next/dynamic"
+import { APP_SHELL_CHROME } from "@/lib/app-shell-identity"
+import { LAB_SHELL_NAV_ITEMS } from "@/lib/lab-shell-nav"
 
 const MapLabShell = dynamic(
   () =>
@@ -23,12 +22,11 @@ const MapLabShell = dynamic(
 
 export function MapLabPageClient() {
   return (
-    <ShellLabLayout>
-      <SidebarInset
-        className={cn(SHELL_INSET_MAIN_CLASS, "min-h-0 min-w-0 flex-1")}
-      >
-        <MapLabShell />
-      </SidebarInset>
+    <ShellLabLayout
+      extraNavItems={LAB_SHELL_NAV_ITEMS}
+      {...APP_SHELL_CHROME}
+    >
+      <MapLabShell />
     </ShellLabLayout>
   )
 }

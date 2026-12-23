@@ -2,6 +2,7 @@
 
 import { ShellPageClient } from "@features/app-shell"
 import dynamic from "next/dynamic"
+import { APP_SHELL_CHROME } from "@/lib/app-shell-identity"
 
 const ShellSettingsPage = dynamic(
   () =>
@@ -13,7 +14,7 @@ const ShellSettingsPage = dynamic(
 
 export function SettingsPageClient() {
   return (
-    <ShellPageClient>
+    <ShellPageClient {...APP_SHELL_CHROME}>
       <ShellSettingsPage />
     </ShellPageClient>
   )

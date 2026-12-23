@@ -3,6 +3,7 @@
 import { ShellSecondarySidebar } from "@features/sidebar"
 import { ShellSceneInset } from "@modules/shell"
 import dynamic from "next/dynamic"
+import { APP_SHELL_CHROME } from "@/lib/app-shell-identity"
 import { ShellSecondaryInspectors } from "../components/shell-secondary-inspectors"
 
 const ShellAppLayout = dynamic(
@@ -32,6 +33,7 @@ export function HomePageClient() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <ShellAppLayout
+        {...APP_SHELL_CHROME}
         rightSidebar={
           <ShellSecondarySidebar>
             <ShellSecondaryInspectors />

@@ -1,12 +1,12 @@
 "use client"
 
-import { SHELL_INSET_HEADER_CLASS } from "@features/header/shell.constants"
 import { cn } from "@workspace/ui/lib/utils"
+import { SHELL_INSET_HEADER_CLASS } from "./shell.constants"
 
-export function ShellAppHeader() {
+export function ShellAppHeader({ title }: Readonly<{ title: string }>) {
   return (
     <header className={cn(SHELL_INSET_HEADER_CLASS)}>
-      <span className="text-sm font-medium tracking-tight">Cube</span>
+      <span className="text-sm font-medium tracking-tight">{title}</span>
     </header>
   )
 }

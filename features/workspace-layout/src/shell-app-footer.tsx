@@ -3,10 +3,12 @@
 import { SHELL_INSET_FOOTER_CLASS } from "@features/header"
 import { cn } from "@workspace/ui/lib/utils"
 
-export function ShellAppFooter() {
+export function ShellAppFooter({
+  caption,
+}: Readonly<{ caption: string }>) {
   return (
     <footer className={cn(SHELL_INSET_FOOTER_CLASS)}>
-      <span>Interactive 3D sandbox</span>
+      <span>{caption}</span>
     </footer>
   )
 }

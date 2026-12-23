@@ -24,15 +24,22 @@ const ShellAppFooter = dynamic(
 type ShellInsetLayoutProps = Readonly<{
   /** Active main view: game canvas, settings, tutorial, etc. */
   children: ReactNode
+  /** Center header label (app-specific). */
+  insetTitle: string
+  footerCaption: string
 }>
 
 /** Center column chrome: header, flex inset body (`children`), footer. */
-export function ShellInsetLayout({ children }: ShellInsetLayoutProps) {
+export function ShellInsetLayout({
+  children,
+  insetTitle,
+  footerCaption,
+}: ShellInsetLayoutProps) {
   return (
     <>
-      <ShellAppHeader />
+      <ShellAppHeader title={insetTitle} />
       <div className={cn(SHELL_INSET_BODY_CLASS)}>{children}</div>
-      <ShellAppFooter />
+      <ShellAppFooter caption={footerCaption} />
     </>
   )
 }

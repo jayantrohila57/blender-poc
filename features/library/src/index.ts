@@ -11,6 +11,7 @@ export {
   type LibrarySidebarCategoryItem,
   type LibrarySidebarGroupItem,
 } from "./library-catalog-sidebar"
+export { LibraryInsetLayout } from "./library-inset-layout"
 export {
   LibraryPreviewToolbar,
   type LibraryPreviewToolbarState,

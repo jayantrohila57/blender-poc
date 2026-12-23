@@ -67,7 +67,7 @@ export function LibraryPreviewViewport({
     <Canvas
       className="size-full"
       dpr={compact ? [1, 1.5] : [1, 2]}
-      frameloop={compact ? "demand" : "always"}
+      frameloop="always"
       gl={{ alpha: true, antialias: !compact }}
       orthographic={options.orthographic}
       camera={camera}
@@ -90,7 +90,8 @@ export function LibraryPreviewViewport({
   const body = (
     <div
       className={cn(
-        "relative size-full overflow-hidden",
+        "relative size-full min-h-0 overflow-hidden",
+        compact && "pointer-events-none",
         options.backgroundClass === "muted" ? "bg-muted/30" : "bg-transparent",
         fullscreen && "bg-background fixed inset-0 z-50",
         className

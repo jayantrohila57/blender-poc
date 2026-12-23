@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
 } from "@workspace/ui/components/breadcrumb"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 
 export type LibraryBreadcrumbSegment = Readonly<{
   label: string
@@ -28,25 +28,35 @@ export function LibraryBreadcrumbs({
   if (segments.length === 0) return null
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <Breadcrumb>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList>
           {segments.map((segment, index) => {
             const isLast = index === segments.length - 1
-            const segmentKey = segment.href ?? segment.label
             return (
-              <span key={segmentKey} className="contents">
+              <Fragment
+                key={
+                  segment.href
+                    ? `${segment.href}:${segment.label}`
+                    : segment.label
+                }
+              >
                 <BreadcrumbItem>
                   {isLast || !segment.href ? (
-                    <BreadcrumbPage>{segment.label}</BreadcrumbPage>
+                    <BreadcrumbPage className="truncate">
+                      {segment.label}
+                    </BreadcrumbPage>
                   ) : (
-                    <BreadcrumbLink render={<Link href={segment.href} />}>
+                    <BreadcrumbLink
+                      className="truncate"
+                      render={<Link href={segment.href} />}
+                    >
                       {segment.label}
                     </BreadcrumbLink>
                   )}
                 </BreadcrumbItem>
                 {!isLast ? <BreadcrumbSeparator /> : null}
-              </span>
+              </Fragment>
             )
           })}
         </BreadcrumbList>

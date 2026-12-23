@@ -29,7 +29,10 @@ export function ShellSettingsMenu({ extraItems = [] }: ShellSettingsMenuProps) {
     <SidebarMenu>
       {extraItems.map((item) => {
         const Icon = item.icon
-        const active = pathname === item.href
+        const active =
+          item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href || pathname.startsWith(`${item.href}/`)
         return (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
