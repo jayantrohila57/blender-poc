@@ -1,12 +1,20 @@
 import type { GameplayElementId } from "@modules/gameplay/gameplay-element-id.types"
-import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 import type { VoxelTileCoord } from "@modules/voxel"
+import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
 
 export type AbilityCategory =
-  "physical" | "elemental" | "utility" | "passive" | "combined"
+  | "physical"
+  | "elemental"
+  | "utility"
+  | "passive"
+  | "combined"
 
 export type AbilityTargetingMode =
-  "self" | "direction" | "tile" | "entity" | "area"
+  | "self"
+  | "direction"
+  | "tile"
+  | "entity"
+  | "area"
 
 export type AbilityResourceCosts = Readonly<{
   hp?: number

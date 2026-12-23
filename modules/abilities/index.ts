@@ -24,14 +24,11 @@ export {
   ABILITY_DEFINITION_BY_ID,
   ABILITY_DEFINITIONS,
 } from "@modules/abilities/utils/ability-default-registry"
+export { abilitiesInterruptActive, abilitiesTickLifecycle } from "@modules/abilities/utils/ability-lifecycle-tick"
 export {
-  abilitiesInterruptActive,
-  abilitiesTickLifecycle,
-} from "@modules/abilities/utils/ability-lifecycle-tick"
-export {
-  type AbilityRequestInput,
   abilityRequestActivate,
   abilityRequestCancel,
+  type AbilityRequestInput,
 } from "@modules/abilities/utils/ability-request-activate"
 export {
   abilityRestoreSessionDocument,

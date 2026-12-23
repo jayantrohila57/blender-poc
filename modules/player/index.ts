@@ -62,7 +62,6 @@ export {
   usePlayerStore,
   usePlayerTuning,
 } from "@modules/player/stores/player-store"
-export { playerTryBeginForcedSlide } from "@modules/player/utils/player-ability-motion"
 export type {
   PlayerAction,
   PlayerDirectionalInputPending,
@@ -149,6 +148,7 @@ export {
   playerKeyboardBindingsNormalize,
   playerKeyboardBindingsValidate,
 } from "@modules/player/utils/player-keyboard-bindings"
+export { playerTryBeginForcedSlide } from "@modules/player/utils/player-ability-motion"
 export { playerRequestRespawn } from "@modules/player/utils/player-recovery"
 export {
   playerRegisterResourceActionHandler,

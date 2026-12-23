@@ -2,32 +2,34 @@ import type {
   AbilityActivateResult,
   AbilityActivationContext,
 } from "@modules/abilities/abilities.types"
+import { ABILITY_DEFINITION_BY_ID } from "@modules/abilities/utils/ability-default-registry"
 import {
   abilitiesPeekRuntime,
   abilitiesRuntimePatch,
   abilitiesRuntimeSetDiagnostic,
 } from "@modules/abilities/stores/abilities-runtime-store"
-import { ABILITY_DEFINITION_BY_ID } from "@modules/abilities/utils/ability-default-registry"
+import {
+  abilityCommitCosts,
+  abilityResolveCosts,
+} from "@modules/abilities/utils/ability-resource-bridge"
+import { abilityExecuteEffects } from "@modules/abilities/utils/ability-execute-effects"
 import {
   abilityPublishActivated,
   abilityPublishCompleted,
   abilityPublishCooldownStarted,
   abilityPublishFailed,
-  abilityPublishInterrupted,
 } from "@modules/abilities/utils/ability-events"
-import { abilityExecuteEffects } from "@modules/abilities/utils/ability-execute-effects"
-import {
-  abilityCommitCosts,
-  abilityResolveCosts,
-} from "@modules/abilities/utils/ability-resource-bridge"
 import { abilityValidateActivation } from "@modules/abilities/utils/ability-validate-activation"
+import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import type { VoxelTileCoord } from "@modules/voxel"
 import {
   gameplayAttributesPeekSnapshot,
   gameplayAttributesRemoveModifier,
   gameplayAttributesRemoveStatusEffect,
 } from "@modules/gameplay/utils/gameplay-player-attributes-api"
-import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
-import type { VoxelTileCoord } from "@modules/voxel"
+import {
+  abilityPublishInterrupted,
+} from "@modules/abilities/utils/ability-events"
 
 export type AbilityRequestInput = Readonly<{
   abilityId: string
@@ -123,9 +125,7 @@ export function abilityRequestActivate(
 export function abilityRequestCancel(abilityId: string): AbilityActivateResult {
   const runtime = abilitiesPeekRuntime()
   const active = runtime.active.filter((entry) => entry.abilityId !== abilityId)
-  const removed = runtime.active.filter(
-    (entry) => entry.abilityId === abilityId
-  )
+  const removed = runtime.active.filter((entry) => entry.abilityId === abilityId)
   if (!removed.length) return { ok: false, reason: "not-active" }
   const definition = ABILITY_DEFINITION_BY_ID[abilityId]
   if (definition && !definition.cancellable) {

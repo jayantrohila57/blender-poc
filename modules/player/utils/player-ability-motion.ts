@@ -1,8 +1,5 @@
-import {
-  playerGrounded,
-  usePlayerStore,
-} from "@modules/player/stores/player-store"
 import type { PlayerInputDirection } from "@modules/player/utils/player-directional-input"
+import { playerGrounded, usePlayerStore } from "@modules/player/stores/player-store"
 
 /** Request a forced slide burst (ability dash). Does not mutate pose beyond motion state. */
 export function playerTryBeginForcedSlide(

@@ -5,11 +5,11 @@ import type {
   AbilityDefinition,
   AbilityEffectSpec,
 } from "@modules/abilities/abilities.types"
+import type { GameplaySecondaryProperties } from "@modules/gameplay/gameplay-player-attributes.types"
 import {
   abilitiesPeekRuntime,
   abilitiesRuntimePatch,
 } from "@modules/abilities/stores/abilities-runtime-store"
-import type { GameplaySecondaryProperties } from "@modules/gameplay/gameplay-player-attributes.types"
 import {
   gameplayAttributesAddModifier,
   gameplayAttributesAddStatusEffect,
@@ -60,8 +60,7 @@ function runEffect(
     case "apply_modifier":
     case "enhanced_jump_buff": {
       const label = spec.modifierLabel ?? definition.label
-      const duration =
-        spec.modifierDurationSeconds ?? definition.durationSeconds
+      const duration = spec.modifierDurationSeconds ?? definition.durationSeconds
       const modId = gameplayAttributesAddModifier({
         id: `ability:${definition.id}:${context.atMs}`,
         label,
