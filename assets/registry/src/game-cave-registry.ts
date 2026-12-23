@@ -9,6 +9,8 @@ import type {
   WorldZoneDefinition,
 } from "@modules/world"
 
+import { AWAKENING_STORY } from "./game-encounter-registry"
+
 const rect = (
   minTileX: number,
   maxTileX: number,
@@ -168,7 +170,7 @@ export const AWAKENING_CAVE_GROUND = {
       bounds: rect(40, 40, -4, 4),
       height: 3,
       block: VOXEL_BLOCK.BEDROCK,
-      requiredFlag: "story:awakening:revelation",
+      requiredFlag: AWAKENING_STORY.revelation,
     },
   },
 } as const satisfies WorldFlatGroundProfile

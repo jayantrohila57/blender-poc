@@ -65,7 +65,10 @@ function Resource({
   )
 }
 
-export function GamePlayHud({ label }: Readonly<{ label: string }>) {
+export function GamePlayHud({
+  label,
+  embedded = false,
+}: Readonly<{ label: string; embedded?: boolean }>) {
   const { hp, ep, mp, level, xpTotal, statusEffects } =
     useGameplayPlayerAttributes(
       useShallow((s) => ({
@@ -82,7 +85,7 @@ export function GamePlayHud({ label }: Readonly<{ label: string }>) {
   return (
     <section
       aria-label="Player resources"
-      className="cube-overlay pointer-events-none absolute top-4 left-4 z-20 flex w-[min(10rem,45%)] flex-col gap-3 p-3 sm:top-6 sm:left-6 sm:w-52"
+      className={`cube-overlay pointer-events-none flex flex-col gap-3 p-3 ${embedded ? "w-full" : "absolute top-4 left-4 z-20 w-[min(10rem,45%)] sm:top-6 sm:left-6 sm:w-52"}`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs font-medium">
         <h1 className="truncate">{label}</h1>

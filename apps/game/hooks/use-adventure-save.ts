@@ -38,7 +38,7 @@ export function useAdventureSave(
         .then((outcome) => {
           if (outcome === "not-ready" && force)
             setSaveNotice("Stop moving on a safe tile to save.")
-          if (outcome === "saved") setSaveNotice("Saved locally")
+          if (outcome === "saved" && force) setSaveNotice("Saved locally")
           return outcome !== "not-ready"
         })
         .catch((e) => {
@@ -52,6 +52,11 @@ export function useAdventureSave(
     },
     [controller, ready]
   )
+  useEffect(() => {
+    if (saveNotice !== "Saved locally") return
+    const timer = window.setTimeout(() => setSaveNotice(""), 2200)
+    return () => window.clearTimeout(timer)
+  }, [saveNotice])
   useEffect(() => {
     if (!controller || !ready) return
     const attempt = () => {

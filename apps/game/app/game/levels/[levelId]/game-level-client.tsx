@@ -3,6 +3,7 @@
 import {
   GAME_CONTENT_REGISTRY,
   GAME_LEVEL_REGISTRY,
+  type GameLevelProfile,
   gameLevelById,
 } from "@assets/registry"
 import {
@@ -145,13 +146,16 @@ export function GameLevelClient({
           </div>
         </div>
       )}
-      {ready && showResourceHud && <GamePlayHud label={level.label} />}
+      <GameProgressRail
+        ready={ready}
+        level={level}
+        showResourceHud={showResourceHud}
+      />
       <ExplorationMapSlot ready={ready} ground={level.flatGround} />
       <GameZoneBanner />
       <GamePickupFeedback />
       <GameCheckpointFeedback />
       <GameStoryEncounter />
-      <GameChapterObjective level={level} ready={ready} />
       <GameChapterEnding
         chapter={level.chapter}
         onContinue={advanceChapter}
@@ -290,5 +294,23 @@ function GamePoseDiagnostic() {
       World {position.x.toFixed(2)}, {position.y.toFixed(2)},{" "}
       {position.z.toFixed(2)}
     </output>
+  )
+}
+
+function GameProgressRail({
+  ready,
+  level,
+  showResourceHud,
+}: Readonly<{
+  ready: boolean
+  level: GameLevelProfile
+  showResourceHud: boolean
+}>) {
+  if (!ready) return null
+  return (
+    <div className="pointer-events-none absolute top-4 left-4 z-20 flex max-h-[calc(100%-2rem)] w-[min(10rem,45%)] flex-col gap-2 sm:top-6 sm:left-6 sm:w-52">
+      {showResourceHud && <GamePlayHud label={level.label} embedded />}
+      <GameChapterObjective level={level} ready={ready} />
+    </div>
   )
 }

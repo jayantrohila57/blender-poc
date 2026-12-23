@@ -29,10 +29,41 @@ function ExplorationMap({
   const discovered = useWorldZones((s) => s.discoveredIds)
   const checkpoint = useGameplayRuntime((s) => s.checkpointTile)
   const { bounds, spawn, destination } = ground
-  const minX = Math.min(spawn.tileX, destination.tileX, tile.tileX)
-  const maxX = Math.max(spawn.tileX, destination.tileX, tile.tileX)
-  const minZ = Math.min(spawn.tileZ, destination.tileZ, tile.tileZ)
-  const maxZ = Math.max(spawn.tileZ, destination.tileZ, tile.tileZ)
+  const extent = useMemo(() => {
+    const result = {
+      minX: Math.min(spawn.tileX, destination.tileX),
+      maxX: Math.max(spawn.tileX, destination.tileX),
+      minZ: Math.min(spawn.tileZ, destination.tileZ),
+      maxZ: Math.max(spawn.tileZ, destination.tileZ),
+    }
+    for (const p of visited) {
+      result.minX = Math.min(result.minX, p.tileX)
+      result.maxX = Math.max(result.maxX, p.tileX)
+      result.minZ = Math.min(result.minZ, p.tileZ)
+      result.maxZ = Math.max(result.maxZ, p.tileZ)
+    }
+    return result
+  }, [spawn, destination, visited])
+  const minX = Math.min(
+    extent.minX,
+    tile.tileX,
+    checkpoint?.tileX ?? tile.tileX
+  )
+  const maxX = Math.max(
+    extent.maxX,
+    tile.tileX,
+    checkpoint?.tileX ?? tile.tileX
+  )
+  const minZ = Math.min(
+    extent.minZ,
+    tile.tileZ,
+    checkpoint?.tileZ ?? tile.tileZ
+  )
+  const maxZ = Math.max(
+    extent.maxZ,
+    tile.tileZ,
+    checkpoint?.tileZ ?? tile.tileZ
+  )
   const frames = {
     world: {
       span: Math.max(
@@ -253,7 +284,7 @@ export function MapExplorationOverlay({
           <dd data-explore-distance>{Math.round(distance)} m</dd>
         </div>
         <div className="flex justify-between gap-2">
-          <dt>Remaining</dt>
+          <dt>Exit distance</dt>
           <dd data-explore-remaining>{Math.round(remaining)} m</dd>
         </div>
         <div className="flex justify-between gap-2">

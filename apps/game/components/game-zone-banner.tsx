@@ -1,11 +1,13 @@
 "use client"
 
+import { useGameplayRuntime } from "@modules/gameplay"
 import { usePlayerStore } from "@modules/player"
 import { useWorldZones } from "@modules/world"
 import { useEffect, useState } from "react"
 
 /** Announce a genuine entry once. No pause, interaction or persistent popup. */
 export function GameZoneBanner() {
+  const complete = useGameplayRuntime((s) => s.allObjectivesComplete)
   const entry = useWorldZones((s) => s.entry)
   const playerReady = usePlayerStore((s) => s.motion.phase !== "respawning")
   const definitions = useWorldZones((s) => s.definitions)
@@ -16,7 +18,13 @@ export function GameZoneBanner() {
     return () => window.clearTimeout(timer)
   }, [entry, playerReady])
   const zone = definitions.find((item) => item.id === entry?.id)
-  if (!playerReady || !zone || !entry || dismissed === entry.sequence)
+  if (
+    complete ||
+    !playerReady ||
+    !zone ||
+    !entry ||
+    dismissed === entry.sequence
+  )
     return null
   return (
     <section

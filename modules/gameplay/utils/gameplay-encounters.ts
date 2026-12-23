@@ -7,6 +7,8 @@ import { create } from "zustand"
 export type GameplayDialogue = Readonly<{
   minimumLevel: number
   flag: string
+  /** Prerequisite story flags or idempotent reward IDs from the shared registry. */
+  requiredRewardIds?: readonly string[]
   lines: readonly string[]
 }>
 export type GameplayEncounter = Readonly<{
@@ -37,11 +39,17 @@ export function gameplayEncounterInRange(
 }
 export function gameplayEncounterDialogue(
   entry: GameplayEncounter,
-  level: number
+  level: number,
+  rewards = useGameplayPlayerAttributes.getState().grantedRewardIds
 ) {
   return [...entry.dialogues]
     .reverse()
-    .find((dialogue) => level >= dialogue.minimumLevel)
+    .find(
+      (dialogue) =>
+        level >= dialogue.minimumLevel &&
+        (rewards[dialogue.flag] ||
+          (dialogue.requiredRewardIds ?? []).every((id) => rewards[id]))
+    )
 }
 export function gameplayCompleteEncounter(id: string, flag: string) {
   const entry = useGameplayEncounters

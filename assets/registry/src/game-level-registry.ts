@@ -23,7 +23,11 @@ import {
   AWAKENING_CAVE_ZONES,
 } from "./game-cave-registry"
 import { GAME_CONTENT_REGISTRY } from "./game-content-registry"
-import { GAME_GOD_DIALOGUES } from "./game-encounter-registry"
+import {
+  AWAKENING_CHAPTER_JOURNEY,
+  AWAKENING_STORY,
+  GAME_GOD_DIALOGUES,
+} from "./game-encounter-registry"
 import {
   FIRST_VALLEY_DIALOGUES,
   FIRST_VALLEY_GROUND,
@@ -41,6 +45,16 @@ export type GameLevelProfile = Readonly<{
     ending: string
     nextLevelId?: string
     nextLabel?: string
+    journey?: Readonly<{
+      introductionFlag: string
+      revelationFlag: string
+      fragmentRewardIds: readonly string[]
+      minimumLevel: number
+      introduction: Readonly<{ title: string; hint: string }>
+      exploration: Readonly<{ title: string; hint: string }>
+      revelation: Readonly<{ title: string; hint: string }>
+      exit: Readonly<{ title: string; hint: string }>
+    }>
   }>
   biome: EnvironmentBiomeId
   decorations?: readonly EnvironmentDecorationPlacement[]
@@ -193,6 +207,7 @@ export const GAME_LEVEL_REGISTRY = {
         "You have uncovered enough to leave the cave. The world beyond awaits.",
       nextLevelId: "first-valley",
       nextLabel: "Step outside",
+      journey: AWAKENING_CHAPTER_JOURNEY,
     },
     biome: "caves",
     blocks: [
@@ -218,6 +233,15 @@ export const GAME_LEVEL_REGISTRY = {
       allowDrops: true,
     },
     flatGround: AWAKENING_CAVE_GROUND,
+    objectives: [
+      {
+        id: "cave-threshold",
+        kind: "reach_tile",
+        title: "Reach the Threshold",
+        requiredFlag: AWAKENING_STORY.revelation,
+        tile: AWAKENING_CAVE_GROUND.destination,
+      },
+    ],
     decorations: AWAKENING_CAVE_DECORATIONS,
     lightShafts: AWAKENING_CAVE_LIGHT_SHAFTS,
     zones: AWAKENING_CAVE_ZONES,
@@ -238,17 +262,17 @@ export const GAME_LEVEL_REGISTRY = {
         tile: { tileX: 5, tileZ: 2 },
       },
       {
-        id: "cave-echo",
+        id: AWAKENING_STORY.fragments[0],
         item: GAME_CONTENT_REGISTRY.pickups.soulEcho,
         tile: { tileX: -98, tileZ: -55 },
       },
       {
-        id: "cave-reservoir",
+        id: AWAKENING_STORY.fragments[2],
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
         tile: { tileX: -53, tileZ: 68 },
       },
       {
-        id: "cave-resolve",
+        id: AWAKENING_STORY.fragments[1],
         item: GAME_CONTENT_REGISTRY.pickups.soulResolve,
         tile: { tileX: 10, tileZ: -81 },
       },
@@ -338,7 +362,7 @@ export const GAME_LEVEL_REGISTRY = {
         color: "#e5d5a4",
         dialogues: [GAME_GOD_DIALOGUES[1]],
         lockedLine:
-          "Our connection is still weak. Gather the three soul fragments and return at Level 2.",
+          "Our connection is not yet strong enough. Gather all three soul fragments and return at Level 2. If we have not spoken before, meet me where you first awakened.",
       },
     ],
   },
