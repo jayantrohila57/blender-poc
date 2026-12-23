@@ -2,7 +2,10 @@ import type { EnvironmentBiomeId } from "@modules/environment/environment-biome-
 import type { WorldPlayableTileBounds } from "@modules/world"
 
 export type EnvironmentWorldSizePresetId =
-  "small-48" | "medium-128" | "large-500" | "xlarge-1000"
+  | "small-48"
+  | "medium-128"
+  | "large-500"
+  | "xlarge-1000"
 
 export type EnvironmentBiomeRegion = Readonly<{
   biomeId: EnvironmentBiomeId

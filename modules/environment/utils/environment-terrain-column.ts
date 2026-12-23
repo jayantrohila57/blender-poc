@@ -50,10 +50,7 @@ export function environmentSurfaceBlockId(
   if (waterLevel !== null && topCellY <= waterLevel) {
     return VOXEL_BLOCK.WATER
   }
-  if (
-    biome.water.swampCoverage > 0.4 &&
-    noise < biome.water.swampCoverage * 0.35
-  ) {
+  if (biome.water.swampCoverage > 0.4 && noise < biome.water.swampCoverage * 0.35) {
     return VOXEL_BLOCK.MUD
   }
   const veg = biome.vegetation.density * config.generationDensity
@@ -87,7 +84,8 @@ export function environmentIsRiverChannel(
 ): boolean {
   if (biome.water.riverDensity <= 0) return false
   const ridge = Math.abs(
-    tileX * 0.12 + terrainValueNoise(config.seed + 21, tileZ, tileX) * 2
+    tileX * 0.12 +
+      terrainValueNoise(config.seed + 21, tileZ, tileX) * 2
   )
   return ridge < 0.32 + biome.water.riverDensity * 0.2
 }

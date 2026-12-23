@@ -49,11 +49,7 @@ export const ENVIRONMENT_STRUCTURE_TEMPLATES: readonly EnvironmentStructureTempl
       kind: "tree-palm",
       label: "Palm",
       placement: {
-        allowedSurfaceBlocks: [
-          VOXEL_BLOCK.GRASS,
-          VOXEL_BLOCK.SAND,
-          VOXEL_BLOCK.MUD,
-        ],
+        allowedSurfaceBlocks: [VOXEL_BLOCK.GRASS, VOXEL_BLOCK.SAND, VOXEL_BLOCK.MUD],
         minClearanceCellsAbove: 4,
         slopeMaxDelta: 1,
       },

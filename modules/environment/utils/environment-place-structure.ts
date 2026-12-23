@@ -1,5 +1,5 @@
-import type { EnvironmentBiomeDefinition } from "@modules/environment/environment-biome.types"
 import { ENVIRONMENT_STRUCTURE_TEMPLATES } from "@modules/environment/environment-structure-registry"
+import type { EnvironmentBiomeDefinition } from "@modules/environment/environment-biome.types"
 import type { EnvironmentWorldGenerationConfig } from "@modules/environment/environment-world-generation.types"
 import { terrainHash } from "@modules/terrain"
 import {

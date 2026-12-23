@@ -2,14 +2,14 @@
 
 import {
   ENVIRONMENT_BIOME_IDS,
-  ENVIRONMENT_MIXED_BIOME_DEMO_CONFIG,
   ENVIRONMENT_WORLD_SIZE_PRESETS,
+  environmentCreateBiomeDemoConfig,
+  environmentLoadSessionAsync,
   type EnvironmentBiomeId,
   type EnvironmentGenerationDiagnostics,
   type EnvironmentWorldGenerationConfig,
   type EnvironmentWorldSizePresetId,
-  environmentCreateBiomeDemoConfig,
-  environmentLoadSessionAsync,
+  ENVIRONMENT_MIXED_BIOME_DEMO_CONFIG,
 } from "@modules/environment"
 import { playerRequestRespawn, playerSetInputBlocked } from "@modules/player"
 import { SceneCanvasShellFallback } from "@modules/scene"
@@ -47,10 +47,7 @@ const SIZE_PRESET_IDS = Object.keys(
   ENVIRONMENT_WORLD_SIZE_PRESETS
 ) as EnvironmentWorldSizePresetId[]
 
-function sliderValue(
-  value: number | readonly number[],
-  fallback: number
-): number {
+function sliderValue(value: number | readonly number[], fallback: number): number {
   if (typeof value === "number") return value
   return value[0] ?? fallback
 }

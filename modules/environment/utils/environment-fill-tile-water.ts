@@ -1,10 +1,6 @@
 import type { EnvironmentBiomeDefinition } from "@modules/environment/environment-biome.types"
-import {
-  VOXEL_BLOCK,
-  type VoxelCellCoord,
-  voxelChunkCoord,
-  voxelChunkKey,
-} from "@modules/voxel"
+import { VOXEL_BLOCK, type VoxelCellCoord } from "@modules/voxel"
+import { voxelChunkCoord, voxelChunkKey } from "@modules/voxel"
 import { WORLD_FLOOR_CELL_Y } from "@modules/world/world.constants"
 import type { WorldVoxelVolume } from "@modules/world/world-voxel.types"
 

@@ -1,5 +1,5 @@
-import type { EnvironmentBiomeDefinition } from "@modules/environment/environment-biome.types"
 import type { EnvironmentBiomeId } from "@modules/environment/environment-biome-id.types"
+import type { EnvironmentBiomeDefinition } from "@modules/environment/environment-biome.types"
 import { VOXEL_BLOCK } from "@modules/voxel"
 
 const EXPOSURE_TEMPERATE = {

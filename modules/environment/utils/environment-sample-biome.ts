@@ -1,6 +1,6 @@
 import type { EnvironmentBiomeDefinition } from "@modules/environment/environment-biome.types"
-import type { EnvironmentBiomeId } from "@modules/environment/environment-biome-id.types"
 import { environmentGetBiomeDefinition } from "@modules/environment/environment-biome-registry"
+import type { EnvironmentBiomeId } from "@modules/environment/environment-biome-id.types"
 import type { EnvironmentWorldGenerationConfig } from "@modules/environment/environment-world-generation.types"
 import { terrainFbm, terrainHash } from "@modules/terrain"
 
@@ -18,14 +18,11 @@ function regionWeight(
   let best = biomeId === primaryBiomeId ? 0.15 : 0
   for (const region of regions) {
     if (region.biomeId !== biomeId) continue
-    const dist = Math.hypot(
-      tileX - region.centerTileX,
-      tileZ - region.centerTileZ
-    )
+    const dist = Math.hypot(tileX - region.centerTileX, tileZ - region.centerTileZ)
     const inner = region.radiusTiles
     const outer = inner + Math.max(1, region.transitionTiles)
     if (dist >= outer) continue
-    const t = dist <= inner ? 1 : 1 - (dist - inner) / (outer - inner)
+  const t = dist <= inner ? 1 : 1 - (dist - inner) / (outer - inner)
     best = Math.max(best, t)
   }
   return best
@@ -44,12 +41,12 @@ export function environmentSampleBiomeId(
   }
 
   let winner = primaryBiomeId
-  let bestScore =
-    regionWeight(config, primaryBiomeId, tileX, tileZ) + macro * 0.08
+  let bestScore = regionWeight(config, primaryBiomeId, tileX, tileZ) + macro * 0.08
 
   for (const region of regions) {
     const weight = regionWeight(config, region.biomeId, tileX, tileZ)
-    const jitter = (terrainHash(config.seed, tileX, tileZ) % 1000) / 10_000
+    const jitter =
+      (terrainHash(config.seed, tileX, tileZ) % 1000) / 10_000
     const score = weight + jitter
     if (score > bestScore) {
       bestScore = score
