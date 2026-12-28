@@ -41,3 +41,11 @@ import { Button } from "@workspace/ui/components/button"
 import { LabShell } from "@modules/lab"
 import { ShellPageClient } from "@features/app-shell"
 ```
+
+## Project completion
+
+**MVP: 75% (3/4)** · **Overall: 50% (4/8)** — milestone-based estimate, 2026-12-28.
+
+MVP evidence: playable sandbox, shared game systems, and developer scenarios; level-specific runtime restrictions remain pending. Overall evidence: sandbox, architecture, scenario tooling, and asset catalogue. Remaining checkpoints: integrated level progression, broader content, performance/compatibility verification, and release readiness. See [architecture](docs/monorepo-architecture.md).
+
+Milestones are equally weighted; this is an evidence-based scope snapshot, not a time estimate or certification of untested functionality.
